@@ -7,7 +7,11 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 1. Install dependencies
 
    ```bash
-   npm install
+   npx expo install @expo/vector-icons
+   npm i @shopify/flash-list
+   npm i @expo/react-native-action-sheet
+   npm i @gorhom/bottom-sheet
+   npx expo install expo-image react-native-safe-area-context react-native-gesture-handler react-native-reanimated
    ```
 
 2. Start the app
