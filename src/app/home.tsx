@@ -1,10 +1,10 @@
-import { Redirect } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useAuth } from "../features/auth";
+import { useAuth } from '@/features/auth';
+import { Redirect } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function Home() {
   const { user, signOut } = useAuth();
-  if (!user) return <Redirect href="/auth/login" />;
+  if (!user) return <Redirect href="/login" />;
 
   return (
     <View style={styles.container}>
@@ -17,8 +17,13 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", justifyContent: "center", gap: 24 },
-  title: { fontSize: 20, fontWeight: "600" },
-  button: { paddingVertical: 12, paddingHorizontal: 24, borderRadius: 8, backgroundColor: "#208AEF" },
-  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "500" },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24 },
+  title: { fontSize: 20, fontWeight: '600' },
+  button: {
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    backgroundColor: '#208AEF',
+  },
+  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '500' },
 });
