@@ -1,7 +1,8 @@
 import { BrandHeader, Card, Screen } from '@/shared/ui';
 import { spacing } from '@/themes';
-import { GoogleSigninButton } from '@react-native-google-signin/google-signin';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { ContactSchoolLink } from '../components/ContactSchoolLink';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { WelcomeText } from '../components/WelcomeText';
 import { useLoginViewsModel } from '../viewsModels/useLoginViewsModels';
 
@@ -13,14 +14,10 @@ export function LoginScreen() {
       <Card style={styles.card}>
         <BrandHeader />
         <WelcomeText />
-
-        <GoogleSigninButton
-          size={GoogleSigninButton.Size.Wide}
-          color={GoogleSigninButton.Color.Dark}
-          onPress={handleGoogleLogin}
-          disabled={isLoading}
-        />
-        {isLoading && <ActivityIndicator />}
+        <View style={styles.actions}>
+          <GoogleSignInButton onPress={handleGoogleLogin} loading={isLoading} />
+          <ContactSchoolLink />
+        </View>
       </Card>
     </Screen>
   );
@@ -35,5 +32,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xl,
     paddingVertical: spacing.xl,
+  },
+  actions: {
+    width: '100%',
+    alignItems: 'center',
+    gap: spacing.lg,
   },
 });

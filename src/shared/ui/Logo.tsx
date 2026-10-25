@@ -1,11 +1,14 @@
 import { Image } from 'react-native';
 
-export function Logo({ size = 88 }: { size?: number }) {
+type Props = { size?: number };
+
+export function Logo({ size = 140 }: Props) {
   return (
     <Image
-      source={require('../../../assets/images/logo.png')}
-      style={{ width: size, height: size * 0.82 }}
+      source={require('../../../assets/images/logo-icon.png')}
+      style={{ width: size, height: size }}
       resizeMode="contain"
+      accessibilityLabel="Logo Close IA"
     />
   );
 }

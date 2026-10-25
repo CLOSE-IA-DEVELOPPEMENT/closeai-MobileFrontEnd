@@ -1,7 +1,7 @@
 import { colors, typography } from '@/themes';
 import { StyleSheet, Text, TextProps } from 'react-native';
 
-type Variant = 'brand' | 'tagline' | 'title' | 'body';
+type Variant = 'brand' | 'tagline' | 'title' | 'body' | 'button' | 'caption' | 'link';
 type Props = TextProps & { variant?: Variant };
 
 export function AppText({ variant = 'body', style, ...rest }: Props) {
@@ -28,5 +28,19 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.textSecondary,
     textAlign: 'center',
+  },
+  button: {
+    fontSize: typography.size.button,
+    fontWeight: typography.weight.semibold,
+    color: colors.textPrimary,
+  },
+  caption: {
+    fontSize: typography.size.caption,
+    color: colors.textSecondary,
+  },
+  link: {
+    fontSize: typography.size.body,
+    fontWeight: typography.weight.semibold,
+    color: colors.link,
   },
 });
