@@ -10,7 +10,7 @@ export function LoginScreen() {
   const { isLoading, handleGoogleLogin } = useLoginViewsModel();
 
   return (
-    <Screen showShapes style={styles.container}>
+    <Screen background="shapes" style={styles.container}>
       <Card style={styles.card}>
         <BrandHeader />
         <WelcomeText />
@@ -30,12 +30,12 @@ const styles = StyleSheet.create({
   },
   card: {
     alignItems: 'center',
-    gap: spacing.xl,
+    gap: spacing.lg,
     paddingVertical: spacing.xl,
   },
   actions: {
     width: '100%',
     alignItems: 'center',
-    gap: spacing.lg,
+    gap: spacing.md,
   },
 });

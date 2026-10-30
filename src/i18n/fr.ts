@@ -6,8 +6,8 @@ export const fr = {
   },
   login: {
     title: 'Bienvenue\u00A0!',
-    subtitle:
-      'Connectez-vous pour accéder à votre espace et profiter de toutes les fonctionnalités de votre plateforme scolaire.',
+   subtitle:
+  'Connectez-vous avec votre compte Google d’établissement pour accéder à votre espace.',
     googleButton: 'Se connecter avec Google',
     noAccount: 'Vous n’avez pas de compte\u00A0?',
     contactSchool: 'Contactez votre établissement',
