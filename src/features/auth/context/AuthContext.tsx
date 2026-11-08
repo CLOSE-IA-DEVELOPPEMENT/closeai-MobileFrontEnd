@@ -21,11 +21,22 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+// Bypass de développement : permet de tester les écrans sans passer par Google.
+// Actif uniquement en mode développement (__DEV__) ET si EXPO_PUBLIC_DEV_BYPASS_AUTH=true.
+// Dans un build de production, __DEV__ vaut false : le bypass n'existe pas.
+const DEV_BYPASS_ENABLED = __DEV__ && process.env.EXPO_PUBLIC_DEV_BYPASS_AUTH === 'true';
+const DEV_USER: AuthUser = {
+  id: 'dev-user',
+  name: 'Utilisateur de test',
+  email: 'test@dev.local',
+  photo: null,
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   // La session est volontairement gardée en mémoire (state React) uniquement :
   // elle est perdue à chaque fermeture de l'application, ce qui permet de
   // tester la connexion en boucle.
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(DEV_BYPASS_ENABLED ? DEV_USER : null);
 
   const value = useMemo<AuthContextValue>(
     () => ({
