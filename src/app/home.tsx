@@ -1,7 +1,6 @@
 import { useAuth } from '@/features/auth';
-import { Redirect } from 'expo-router';
+import { Link, Redirect } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-
 export default function Home() {
   const { user, signOut } = useAuth();
   if (!user) return <Redirect href="/login" />;
@@ -12,6 +11,7 @@ export default function Home() {
       <Pressable onPress={signOut} style={styles.button}>
         <Text style={styles.buttonText}>Se déconnecter</Text>
       </Pressable>
+      <Link href="/dev-documents">Tester les documents</Link>
     </View>
   );
 }
