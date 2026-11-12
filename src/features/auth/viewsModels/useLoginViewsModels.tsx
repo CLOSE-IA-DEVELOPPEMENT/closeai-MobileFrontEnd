@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { Alert } from "react-native";
 import {
   GoogleSignin,
   isErrorWithCode,
   isSuccessResponse,
   statusCodes,
 } from "@react-native-google-signin/google-signin";
+import { useState } from "react";
+import { Alert } from "react-native";
 import "../config/googleSignin";
 import { useAuth } from "../context/AuthContext";
 
@@ -38,6 +38,7 @@ export function useLoginViewsModel() {
       );
     } catch (error) {
       if (isErrorWithCode(error)) {
+        console.warn('Google sign-in error:', error);
         if (error.code === statusCodes.IN_PROGRESS) return;
 
         if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {

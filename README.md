@@ -12,6 +12,9 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm i @expo/react-native-action-sheet
    npm i @gorhom/bottom-sheet
    npx expo install expo-image react-native-safe-area-context react-native-gesture-handler react-native-reanimated
+   npx expo install @react-native-google-signin/google-signin
+   npx expo install expo-document-picker expo-image-picker expo-camera expo-secure-store
+
    ```
 
 2. Start the app
