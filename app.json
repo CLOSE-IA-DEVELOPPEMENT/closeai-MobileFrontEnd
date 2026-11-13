@@ -34,6 +34,10 @@
           "imageWidth": 76
         }
       ],
+      ["expo-image-picker", {
+  "photosPermission": "Close IA accède à vos photos uniquement pour importer vos documents.",
+  "cameraPermission": "Close IA utilise l’appareil photo uniquement pour photographier vos documents."
+}],
       "expo-image",
       "expo-font",
       "expo-status-bar",
@@ -41,6 +45,7 @@
       "@react-native-google-signin/google-signin",
       "expo-secure-store"
     ],
+    
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
