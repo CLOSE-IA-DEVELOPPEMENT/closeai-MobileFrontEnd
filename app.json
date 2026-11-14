@@ -3,6 +3,7 @@
     "name": "DevMobile",
     "slug": "DevMobile",
     "version": "1.0.0",
+    "owner": "ruchnelle",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "devmobile",
@@ -53,7 +54,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "2af1bb80-5031-4eb6-ac3c-29e2b611b8e4"
+        "projectId": "051f9d80-7bf6-4ace-b330-8acb422204ec"
       }
     }
   }
