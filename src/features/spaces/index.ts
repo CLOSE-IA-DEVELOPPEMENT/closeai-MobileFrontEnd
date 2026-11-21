@@ -1,3 +1,3 @@
-export { SpaceDetailScreen } from './screens/SpaceDetailScreen';
-export { SpacesScreen } from './screens/SpacesScreen';
-export type { NewSpaceInput, Space, SpaceDocument } from './types';
+export type { NewSpaceInput, Space, SpaceSummary } from './models/space.type';
+export { SpaceDetailScreen } from './views/screens/SpaceDetailScreen';
+export { SpacesScreen } from './views/screens/SpacesScreen';

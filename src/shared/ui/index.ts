@@ -5,4 +5,5 @@ export * from './Card';
 export * from './Logo';
 export * from './OrnamentDivider';
 export * from './Screen';
+export * from './ScreenHeader';
 export * from './SoftBackground';

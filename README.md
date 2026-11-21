@@ -1,63 +1,50 @@
-# Welcome to your Expo app 👋
+# Close IA : application mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application mobile (Expo / React Native) de chat IA fondé sur le RAG : espaces documentaires, import de PDF et d'images, suivi du statut de traitement.
+Projet combiné Architecture Web avancée et Développement mobile, Institut Saint Jean Ingénieur.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npx expo install @expo/vector-icons
-   npm i @shopify/flash-list
-   npm i @expo/react-native-action-sheet
-   npm i @gorhom/bottom-sheet
-   npx expo install expo-image react-native-safe-area-context react-native-gesture-handler react-native-reanimated
-   npx expo install @react-native-google-signin/google-signin
-   npx expo install expo-document-picker expo-image-picker expo-camera expo-secure-store
-
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Démarrage
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env      # puis renseigner EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Les modules natifs (Google Sign-In, sélecteur de documents, caméra, SecureStore) imposent un development build EAS : Expo Go ne suffit pas.
+Sans `EXPO_PUBLIC_API_URL`, les services renvoient des données simulées.
 
-### Other setup steps
+## Architecture : MVVM par fonctionnalité
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```
+src/
+├── app/                      Routes Expo Router (très fines : elles affichent un écran)
+│   ├── (auth)/login.tsx
+│   └── (main)/               Groupe protégé (vérification de session dans _layout.tsx)
+│       ├── home.tsx
+│       └── spaces/[id]/      index.tsx (détail) et import.tsx
+├── features/
+│   └── <auth | spaces | documents>/
+│       ├── models/           Model : types et erreurs métier
+│       ├── services/         Model : accès aux données (API, SecureStore, sélecteur de fichiers)
+│       ├── viewmodels/       ViewModel : état et logique de l'écran (hooks useXxxViewModel)
+│       ├── views/
+│       │   ├── screens/      View : écrans
+│       │   └── components/   View : composants propres à la fonctionnalité
+│       ├── config/ utils/    Règles et fonctions utilitaires
+│       └── index.ts          API publique de la fonctionnalité
+├── shared/ui/                Composants visuels réutilisables
+├── themes/                   Couleurs, espacements, typographie
+└── i18n/                     Textes en français
+```
 
-## Learn more
+Règles de dépendance :
 
-To learn more about developing your project with Expo, look at the following resources:
+- Une View appelle uniquement son ViewModel et ses composants. Elle ne touche jamais un service.
+- Un ViewModel appelle les services et renvoie à la View un état prêt à afficher.
+- Un service ne connaît ni les vues ni les ViewModels.
+- Une fonctionnalité n'en utilise une autre que par son `index.ts` (exemple : `spaces` lit les compteurs de documents via `@/features/documents`).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Fichiers à ne pas toucher à deux
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+`package.json`, `app.json`, `eas.json`, et les blocs de textes des autres dans `src/i18n/fr.ts`.

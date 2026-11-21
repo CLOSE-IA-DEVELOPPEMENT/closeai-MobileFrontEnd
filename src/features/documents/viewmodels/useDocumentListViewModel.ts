@@ -7,7 +7,7 @@ import {
     isFinalStatus,
     type DocumentItem,
     type DocumentsErrorKind,
-} from '../types/document.type';
+} from '../models/document.type';
 
 const POLL_INTERVAL_MS = 5000;
 

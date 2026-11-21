@@ -1,3 +1,3 @@
-export { AuthProvider, useAuth } from './context/AuthContext';
-export { LoginScreen } from './screens/LoginScreen';
-
+export type { AuthUser } from './models/auth.user';
+export { AuthProvider, useAuth } from './viewmodels/AuthContext';
+export { LoginScreen } from './views/screens/LoginScreen';

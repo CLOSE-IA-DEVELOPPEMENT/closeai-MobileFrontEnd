@@ -1,6 +1,6 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { guessMimeType, normalizeMimeType } from '../config/importRules';
-import type { ImportSource, PickedFile } from '../types/import.types';
+import type { ImportSource, PickedFile } from '../models/import.types';
 
 export type PickResult =
   | { kind: 'picked'; file: PickedFile }

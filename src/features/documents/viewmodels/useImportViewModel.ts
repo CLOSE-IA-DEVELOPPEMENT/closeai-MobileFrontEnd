@@ -8,7 +8,7 @@ import {
     type ImportErrorKind,
     type ImportSource,
     type PickedFile,
-} from '../types/import.types';
+} from '../models/import.types';
 
 export function useImportViewModel(spaceId: string) {
   const [file, setFile] = useState<PickedFile | null>(null);

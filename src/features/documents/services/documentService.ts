@@ -5,13 +5,13 @@ import {
   type DocumentItem,
   type DocumentStatus,
   type DocumentsErrorKind,
-} from '../types/document.type';
+} from '../models/document.type';
 import {
   createUploadError,
   type ImportErrorKind,
   type PickedFile,
   type UploadError,
-} from '../types/import.types';
+} from '../models/import.types';
 
 // ---------- Réglages de simulation (développement seulement) ----------
 const MOCK_LIST_ERROR = process.env.EXPO_PUBLIC_MOCK_DOCUMENTS_ERROR as DocumentsErrorKind | undefined;

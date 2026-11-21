@@ -107,10 +107,6 @@ export const fr = {
     cancel: 'Annuler',
     documentsCount: (count: number) => (count === 1 ? '1 document' : `${count} documents`),
     processing: (count: number) => `${count} en traitement`,
-    processingBanner: (count: number) =>
-      count === 1
-        ? '1 document en cours de traitement'
-        : `${count} documents en cours de traitement`,
     emptyTitle: 'Aucun espace',
     emptyMessage: 'Créez votre premier espace pour y regrouper vos documents.',
     notFound: 'Cet espace n’existe plus.',
@@ -142,17 +138,6 @@ export const fr = {
     detail: {
       importAction: 'Importer',
       back: 'Retour aux espaces',
-      emptyTitle: 'Aucun document',
-      emptyMessage: 'Importez vos cours, règlements ou exercices pour commencer.',
-      importError: 'Impossible d’importer ces documents. Réessayez.',
-    },
-    status: {
-      pending: 'En attente',
-      ocr: 'Reconnaissance du texte',
-      segmenting: 'Découpage',
-      indexing: 'Indexation',
-      available: 'Disponible',
-      error: 'Erreur de traitement',
     },
   },
 } as const;

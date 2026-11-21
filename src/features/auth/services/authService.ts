@@ -1,5 +1,5 @@
-import type { AuthUser } from '../context/AuthContext';
-import { createAuthError, type AuthErrorKind } from '../types/auth.errors';
+import type { AuthUser } from '../models/auth.user';
+import { createAuthError, type AuthErrorKind } from '../models/auth.errors';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 const MOCK_ERROR = process.env.EXPO_PUBLIC_MOCK_AUTH_ERROR as AuthErrorKind | undefined;
