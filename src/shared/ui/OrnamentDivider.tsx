@@ -14,5 +14,5 @@ export function OrnamentDivider() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   line: { width: 56, height: 1, backgroundColor: colors.borderStrong },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.primary },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.accent },
 });

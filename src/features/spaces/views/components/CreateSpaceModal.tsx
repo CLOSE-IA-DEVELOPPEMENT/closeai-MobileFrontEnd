@@ -1,6 +1,6 @@
 import { fr } from '@/i18n';
 import { AppText, Card } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { colors, fontFamilyFor, radius, spacing } from '@/themes';
 import { useState, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
@@ -173,20 +173,21 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: spacing.lg,
-    backgroundColor: 'rgba(45, 59, 82, 0.35)',
+    backgroundColor: colors.overlay,
   },
   sheet: { gap: spacing.md, paddingVertical: spacing.lg },
-  heading: { fontSize: 20, fontWeight: '700', color: colors.textPrimary },
+  heading: { fontSize: 20, fontWeight: '600', color: colors.primary },
   field: { gap: spacing.xs + 2 },
   label: { fontWeight: '600', color: colors.textPrimary },
   input: {
     borderWidth: 1,
     borderColor: colors.borderStrong,
     borderRadius: radius.sm,
-    backgroundColor: colors.surfaceTint,
+    backgroundColor: colors.background,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     fontSize: 15,
+    fontFamily: fontFamilyFor('400'),
     color: colors.textPrimary,
   },
   multiline: { minHeight: 72, textAlignVertical: 'top' },
@@ -194,7 +195,7 @@ const styles = StyleSheet.create({
   error: { color: colors.danger, textAlign: 'left' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.xs },
   secondary: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, borderRadius: radius.pill },
-  secondaryText: { color: colors.textSecondary, fontWeight: '500' },
+  secondaryText: { color: colors.link, fontWeight: '600' },
   primary: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm + 2,

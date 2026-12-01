@@ -24,7 +24,7 @@ export function FileInfoCard({ file }: { file: PickedFile }) {
         {hasPreview ? (
           <Image source={{ uri: file.uri }} style={styles.image} contentFit="cover" />
         ) : (
-          <Ionicons name="document-text-outline" size={40} color={colors.primaryDark} />
+          <Ionicons name="document-text-outline" size={40} color={colors.primary} />
         )}
       </View>
 
@@ -32,7 +32,7 @@ export function FileInfoCard({ file }: { file: PickedFile }) {
         <AppText variant="button" style={styles.title}>
           {text.selectedTitle}
         </AppText>
-        <AppText variant="link" numberOfLines={2} ellipsizeMode="middle">
+        <AppText variant="button" style={styles.fileName} numberOfLines={2} ellipsizeMode="middle">
           {file.name}
         </AppText>
         <AppText variant="caption">{details}</AppText>
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
@@ -63,14 +63,15 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: radius.md,
-    backgroundColor: colors.shapes.lightBlue,
+    backgroundColor: colors.peach,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   image: { width: '100%', height: '100%' },
   texts: { flex: 1, gap: 4 },
-  title: { fontWeight: typography.weight.bold },
+  title: { fontWeight: typography.weight.semibold, color: colors.primaryPressed },
+  fileName: { fontSize: 14, color: colors.link },
   valid: {
     flexDirection: 'row',
     alignItems: 'center',

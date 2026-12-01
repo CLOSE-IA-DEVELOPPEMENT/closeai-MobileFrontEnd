@@ -1,6 +1,6 @@
 export type SpaceLanguage = 'fr' | 'en';
 export type SpaceVisibility = 'school' | 'private';
-export type FolderTone = 'blue' | 'green' | 'sand';
+export type FolderTone = 'bordeaux' | 'orange' | 'jaune' | 'brun';
 
 // Un espace tel qu'il est enregistré.
 export type Space = {

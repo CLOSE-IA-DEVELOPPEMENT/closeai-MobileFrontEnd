@@ -5,20 +5,29 @@ import { AppText } from './AppText';
 import { Logo } from './Logo';
 import { OrnamentDivider } from './OrnamentDivider';
 
-export function BrandHeader() {
+type Props = {
+  logoSize?: number;
+  logoDisc?: 'peach' | 'white';
+  withDivider?: boolean;
+  // Version du démarrage : nom en 36 px.
+  large?: boolean;
+};
+
+// Logo, nom (« Close » bordeaux, « IA » orange) et slogan.
+export function BrandHeader({ logoSize = 64, logoDisc = 'peach', withDivider = true, large = false }: Props) {
   return (
     <View style={styles.container}>
-      <Logo />
+      <Logo size={logoSize} disc={logoDisc} />
       <View style={styles.names}>
-        <AppText variant="brand">
+        <AppText variant="brand" style={large && styles.large}>
           {fr.brand.name}{' '}
-          <AppText variant="brand" style={styles.accent}>
+          <AppText variant="brand" style={[styles.accent, large && styles.large]}>
             {fr.brand.accent}
           </AppText>
         </AppText>
         <AppText variant="tagline">{fr.brand.tagline}</AppText>
       </View>
-      <OrnamentDivider />
+      {withDivider ? <OrnamentDivider /> : null}
     </View>
   );
 }
@@ -26,5 +35,6 @@ export function BrandHeader() {
 const styles = StyleSheet.create({
   container: { alignItems: 'center', gap: spacing.md },
   names: { alignItems: 'center', gap: spacing.xs },
-  accent: { color: colors.primaryDark },
+  accent: { color: colors.accent },
+  large: { fontSize: 36 },
 });

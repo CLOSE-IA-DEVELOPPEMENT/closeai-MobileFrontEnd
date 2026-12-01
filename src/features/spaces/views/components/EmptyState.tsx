@@ -12,7 +12,7 @@ export function EmptyState({ icon, title, message }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.iconBox}>
-        <Ionicons name={icon} size={30} color={colors.primaryDark} />
+        <Ionicons name={icon} size={30} color={colors.primary} />
       </View>
       <AppText style={styles.title}>{title}</AppText>
       <AppText variant="body">{message}</AppText>
@@ -33,10 +33,10 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: radius.md,
-    backgroundColor: colors.folder.blue.tile,
+    backgroundColor: colors.peach,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,
   },
-  title: { fontSize: 18, fontWeight: '600', color: colors.textPrimary },
+  title: { fontSize: 18, fontWeight: '600', color: colors.primary },
 });

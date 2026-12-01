@@ -1,5 +1,5 @@
-import { SpacesScreen } from '@/features/spaces';
+import { HomeScreen } from '@/features/home';
 
 export default function HomeRoute() {
-  return <SpacesScreen />;
+  return <HomeScreen />;
 }

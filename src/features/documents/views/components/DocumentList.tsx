@@ -26,7 +26,7 @@ export function DocumentList({ spaceId }: Props) {
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.primaryDark} accessibilityLabel={fr.documents.loading} />
+        <ActivityIndicator color={colors.primary} accessibilityLabel={fr.documents.loading} />
       </View>
     );
   }
@@ -55,7 +55,7 @@ export function DocumentList({ spaceId }: Props) {
       ListHeaderComponent={error ? <ErrorMessage kind={error} /> : undefined}
       ListEmptyComponent={
         <View style={styles.center}>
-          <Ionicons name="folder-open-outline" size={40} color={colors.borderStrong} />
+          <Ionicons name="folder-open-outline" size={40} color={colors.iconInactive} />
           <AppText variant="button">{fr.documents.empty}</AppText>
           <AppText variant="caption">{fr.documents.emptyHint}</AppText>
         </View>
@@ -64,8 +64,8 @@ export function DocumentList({ spaceId }: Props) {
         <RefreshControl
           refreshing={isRefreshing}
           onRefresh={refresh}
-          colors={[colors.primaryDark]}
-          tintColor={colors.primaryDark}
+          colors={[colors.primary]}
+          tintColor={colors.primary}
         />
       }
     />
@@ -79,13 +79,13 @@ const styles = StyleSheet.create({
   separator: { height: spacing.sm },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, padding: spacing.lg },
   error: {
-    backgroundColor: '#FDECEA',
+    backgroundColor: colors.dangerSurface,
     borderWidth: 1,
-    borderColor: '#F5C6C2',
+    borderColor: colors.dangerBorder,
     borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
-  errorText: { color: '#B3261E', textAlign: 'center' },
+  errorText: { color: colors.danger, textAlign: 'center' },
   retry: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
 });

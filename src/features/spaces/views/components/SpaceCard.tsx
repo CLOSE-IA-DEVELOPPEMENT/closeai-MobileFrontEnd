@@ -20,7 +20,7 @@ export function SpaceCard({ space, tone, onPress }: Props) {
     >
       <Card style={styles.card}>
         <View style={[styles.tile, { backgroundColor: palette.tile }]}>
-          <Ionicons name="folder" size={26} color={palette.icon} />
+          <Ionicons name="folder-open-outline" size={26} color={palette.icon} />
         </View>
 
         <View style={styles.info}>
@@ -30,7 +30,7 @@ export function SpaceCard({ space, tone, onPress }: Props) {
             </AppText>
             {space.processingCount > 0 && (
               <View style={styles.processingPill}>
-                <Ionicons name="sync" size={12} color={colors.info} />
+                <Ionicons name="hourglass-outline" size={12} color={colors.info} />
                 <AppText style={styles.processingText}>
                   {fr.spaces.processing(space.processingCount)}
                 </AppText>
@@ -46,7 +46,7 @@ export function SpaceCard({ space, tone, onPress }: Props) {
           <Meta icon="lock-closed-outline" text={fr.spaces.visibility[space.visibility]} />
         </View>
 
-        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+        <Ionicons name="chevron-forward" size={20} color={colors.iconInactive} />
       </Card>
     </Pressable>
   );
@@ -82,9 +82,9 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   name: {
     flexShrink: 1,
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '600',
-    color: colors.textPrimary,
+    color: colors.primaryPressed,
   },
   processingPill: {
     flexDirection: 'row',

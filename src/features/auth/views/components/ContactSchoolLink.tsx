@@ -10,7 +10,9 @@ export function ContactSchoolLink() {
     <View style={styles.container}>
       <AppText variant="caption">{fr.login.noAccount}</AppText>
       <Pressable onPress={handlePress} accessibilityRole="link" hitSlop={8}>
-        <AppText variant="link">{fr.login.contactSchool}</AppText>
+        <AppText variant="link" style={styles.link}>
+          {fr.login.contactSchool}
+        </AppText>
       </Pressable>
     </View>
   );
@@ -18,4 +20,5 @@ export function ContactSchoolLink() {
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', gap: spacing.xs },
+  link: { textDecorationLine: 'underline' },
 });

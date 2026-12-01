@@ -48,3 +48,14 @@ Règles de dépendance :
 ## Fichiers à ne pas toucher à deux
 
 `package.json`, `app.json`, `eas.json`, et les blocs de textes des autres dans `src/i18n/fr.ts`.
+
+## Charte graphique et parcours (mise à jour)
+
+- **Palette et police** : `src/themes/color.ts` (couleurs de la charte : bordeaux = structure, orange = action, jaune = preuve, crème = fond), `src/themes/typography.ts` (Poppins, fichiers dans `assets/fonts`). Le texte passe par `AppText`, qui choisit la bonne graisse.
+- **Parcours** : démarrage (`/`) -> présentation en 3 pages (`/onboarding`, la dernière demande d'accepter les conditions) -> connexion (`/login`) -> accueil (`/home`). La présentation n'est montrée qu'une fois (acceptation enregistrée dans `expo-secure-store`). « Passer » mène à la dernière page.
+- **Accueil** (`src/features/home`) : chaque zone mène à son écran. Toutes les destinations sont centralisées dans `src/shared/navigation/routes.ts`. Les écrans pas encore réalisés (Assistance AR, Profil, Recherche, Conversations, Hors ligne et synchronisation, Nouvelle conversation, Notifications) pointent vers `/coming-soon` : pour brancher un vrai écran, il suffit de changer la ligne correspondante dans `routes.ts`.
+- **Statut de connexion** (`src/features/connection`) : point vert / jaune / rouge sur l'avatar et pastille texte. Il teste l'accès réseau par une petite requête toutes les 10 secondes (adresse modifiable avec `EXPO_PUBLIC_CONNECTIVITY_URL`).
+- **Compteurs de l'accueil** : « Documents » est réel ; « Discussions » et « Hors ligne » valent 0 tant que ces fonctionnalités n'existent pas.
+- **Rôle affiché** : `AuthUser.role` (optionnel) sera fourni par le backend. Le compte de test local a le rôle « Étudiant ».
+- **Barre d'onglets** (`BottomTabBar`) : seulement sur Conversations, Espaces et Recherche. Seul « Espaces » est réalisé pour l'instant.
+- Le bouton ☰ ouvre pour l'instant la confirmation de déconnexion, en attendant l'écran « Menu latéral ».

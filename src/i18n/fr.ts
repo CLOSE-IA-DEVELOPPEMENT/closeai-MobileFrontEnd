@@ -4,6 +4,119 @@ export const fr = {
     accent: 'IA',
     tagline: 'Votre savoir, à portée de main',
   },
+  splash: {
+    loading: 'Un instant…',
+  },
+
+  onboarding: {
+    skip: 'Passer',
+    next: 'Suivant',
+    accept: 'J’accepte',
+    pageOf: (page: number, total: number) => `Page ${page} sur ${total}`,
+    slides: [
+      {
+        title: 'Posez vos questions à votre assistant IA',
+        body: 'Importez vos PDF et vos images, puis échangez avec notre intelligence artificielle en langage naturel. Elle vous répond à partir des ressources de votre établissement.',
+      },
+      {
+        title: 'Chaque réponse cite ses sources',
+        body: 'Touchez une référence pour ouvrir le document à la bonne page et voir le passage qui justifie la réponse. Si l’assistant ne trouve pas de preuve, il vous le dit.',
+      },
+      {
+        title: 'Consultez même sans réseau',
+        body: 'Choisissez les espaces à garder sur votre téléphone. Hors ligne, vous retrouvez vos documents, vos conversations et leurs sources.',
+      },
+    ],
+    preview: {
+      answerBefore: 'Le délai légal de rétractation est fixé à 14 jours francs ',
+      answerMiddle: ', prolongeable si l’information n’a pas été fournie ',
+      answerAfter: '.',
+      sourceLabel: 'SOURCE [1] · p. 12',
+      sourceFile: 'Reglement_interieur.pdf',
+    },
+    offline: {
+      badge: 'Hors ligne',
+      storage: 'Stockage local',
+      docName: 'Règlement intérieur',
+      docState: 'Dispo hors ligne',
+    },
+    consent: {
+      before: 'En continuant, vous acceptez les ',
+      terms: 'Conditions d’utilisation',
+      middle: ' et la ',
+      privacy: 'Confidentialité',
+      after: ' de Close IA (usage scolaire encadré, vérification des sources citées).',
+    },
+    legal: {
+      close: 'Fermer',
+      terms: {
+        title: 'Conditions d’utilisation',
+        body: '1. Utilisation de Close IA\nClose IA répond à vos questions à partir des documents de votre établissement et cite ses sources.\n\n2. Vos documents\nVous restez responsable des droits d’utilisation des documents que vous importez.\n\n3. Les réponses de l’assistant\nLes réponses peuvent contenir des erreurs. Vérifiez toujours les sources citées.\n\n4. Votre compte\nVous vous connectez avec votre compte Google d’établissement. Close IA ne stocke jamais votre mot de passe.',
+      },
+      privacy: {
+        title: 'Confidentialité',
+        body: 'Ce que Close IA conserve\nVos conversations, leurs références et vos documents importés.\n\nQui peut voir vos données\nLes administrateurs de votre école voient les statistiques et les signalements. Vos réponses ne sont produites qu’à partir des documents auxquels vous avez droit.\n\nDurée de conservation\nVotre historique est conservé 24 mois.\n\nVos demandes\nPour toute demande sur vos données, contactez votre établissement.',
+      },
+    },
+  },
+
+  home: {
+    greeting: (name: string) => `Bonjour, ${name}`,
+    greetingAnonymous: 'Bonjour',
+    ready: 'Vos documents scolaires et votre assistant sont prêts.',
+    searchPlaceholder: 'Rechercher un document…',
+    searchLabel: 'Rechercher un document',
+    filters: 'Filtres',
+    glance: 'Votre espace en un coup d’œil',
+    documents: 'Documents',
+    discussions: 'Discussions',
+    offline: 'Hors ligne',
+    ask: 'Poser une question à Close IA',
+    recent: 'Reprendre rapidement',
+    seeAll: 'Tout voir',
+    camera: 'Ouvrir l’assistance caméra',
+    notifications: 'Notifications',
+    profile: 'Ouvrir mon profil',
+    menu: 'Menu',
+    statLabel: (count: number, label: string) => `${count} ${label.toLowerCase()}`,
+  },
+
+  connection: {
+    stable: 'Connexion stable',
+    unstable: 'Connexion instable',
+    offline: 'Hors ligne',
+  },
+
+  roles: {
+    platform_admin: 'Administrateur plateforme',
+    school_admin: 'Administrateur école',
+    staff: 'Personnel',
+    student: 'Étudiant',
+    guest: 'Parent / invité',
+  },
+
+  tabs: {
+    conversations: 'Conversations',
+    spaces: 'Espaces',
+    search: 'Recherche',
+  },
+
+  destinations: {
+    assistanceAR: 'Assistance AR',
+    profile: 'Profil',
+    search: 'Recherche',
+    conversations: 'Conversations',
+    offlineSync: 'Hors ligne et synchronisation',
+    newConversation: 'Nouvelle conversation',
+    notifications: 'Notifications',
+  },
+
+  comingSoon: {
+    title: 'Bientôt disponible',
+    message: 'Cet écran sera disponible dans une prochaine version.',
+    back: 'Retour',
+  },
+
   login: {
     title: 'Bienvenue\u00A0!',
     subtitle:

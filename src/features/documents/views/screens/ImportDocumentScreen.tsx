@@ -1,6 +1,6 @@
 import { fr } from '@/i18n';
 import { AppText, Screen, ScreenHeader } from '@/shared/ui';
-import { colors, radius, spacing, statusColors } from '@/themes';
+import { colors, radius, spacing } from '@/themes';
 import { useActionSheet } from '@expo/react-native-action-sheet';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
@@ -89,14 +89,18 @@ export function ImportDocumentScreen({ spaceId, spaceName }: Props) {
         : undefined;
 
   return (
-    <Screen background="shapes">
+    <Screen edges={['left', 'right', 'bottom']}>
+      <ScreenHeader title={text.title} onBack={() => router.back()} backLabel={text.back} compact>
+        {spaceName ? (
+          <View style={styles.spacePill}>
+            <AppText variant="caption" style={styles.spacePillText} numberOfLines={1}>
+              {`${text.space} ${spaceName}`}
+            </AppText>
+          </View>
+        ) : null}
+      </ScreenHeader>
+
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader
-          title={text.title}
-          subtitle={spaceName ? `${text.space} ${spaceName}` : undefined}
-          onBack={() => router.back()}
-          backLabel={text.back}
-        />
 
         {file ? null : <AppText variant="body">{text.prompt}</AppText>}
 
@@ -126,24 +130,24 @@ export function ImportDocumentScreen({ spaceId, spaceName }: Props) {
           <View style={styles.block}>
             <SourceCard
               icon="document-text-outline"
-              iconColor={colors.primaryDark}
-              tileColor={colors.shapes.lightBlue}
+              iconColor={colors.folder.bordeaux.icon}
+              tileColor={colors.folder.bordeaux.tile}
               title={text.sources.file.title}
               description={text.sources.file.description}
               onPress={() => select('file')}
             />
             <SourceCard
               icon="image-outline"
-              iconColor={statusColors.success.text}
-              tileColor={colors.shapes.green}
+              iconColor={colors.folder.jaune.icon}
+              tileColor={colors.folder.jaune.tile}
               title={text.sources.gallery.title}
               description={text.sources.gallery.description}
               onPress={() => select('gallery')}
             />
             <SourceCard
               icon="camera-outline"
-              iconColor={colors.textPrimary}
-              tileColor={colors.shapes.sand}
+              iconColor={colors.folder.orange.icon}
+              tileColor={colors.folder.orange.tile}
               title={text.sources.camera.title}
               description={text.sources.camera.description}
               onPress={() => select('camera')}
@@ -152,7 +156,7 @@ export function ImportDocumentScreen({ spaceId, spaceName }: Props) {
         )}
 
         <View style={styles.info} accessible accessibilityLabel={`${text.formats} ${text.maxSize.replace('{size}', String(MAX_FILE_SIZE_MB))}`}>
-          <Ionicons name="information-circle" size={24} color={colors.textSecondary} />
+          <Ionicons name="information-circle" size={24} color={colors.primary} />
           <View style={styles.infoTexts}>
             <AppText variant="caption">{text.formats}</AppText>
             <AppText variant="caption">{text.maxSize.replace('{size}', String(MAX_FILE_SIZE_MB))}</AppText>
@@ -170,15 +174,22 @@ export function ImportDocumentScreen({ spaceId, spaceName }: Props) {
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
   block: { gap: spacing.md },
+  spacePill: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    paddingVertical: 4,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.peach,
+  },
+  spacePillText: { color: colors.primary, fontWeight: '600' },
   info: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.surfaceTint,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.peach,
   },
   infoTexts: { flex: 1, gap: 2 },
   note: { textAlign: 'center' },

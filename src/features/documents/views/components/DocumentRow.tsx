@@ -17,11 +17,11 @@ export function DocumentRow({ item }: { item: DocumentItem }) {
       accessible
       accessibilityLabel={`${item.name}, ${fr.documents.statusLabel} : ${statusLabel}`}
     >
-      <View style={styles.icon}>
+      <View style={[styles.icon, isImage && styles.iconImage]}>
         <Ionicons
           name={isImage ? 'image-outline' : 'document-text-outline'}
           size={22}
-          color={colors.primaryDark}
+          color={isImage ? colors.onAccent : colors.primary}
         />
       </View>
       <View style={styles.texts}>
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing.md,
     padding: spacing.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
@@ -52,9 +52,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: radius.sm,
-    backgroundColor: colors.surfaceTint,
+    // PDF : tuile pêche et icône bordeaux. Image : tuile jaune et icône bordeaux très foncé.
+    backgroundColor: colors.peach,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconImage: { backgroundColor: colors.proof },
   texts: { flex: 1, gap: spacing.xs },
 });

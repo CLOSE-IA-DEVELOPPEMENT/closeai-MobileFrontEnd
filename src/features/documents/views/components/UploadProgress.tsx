@@ -27,7 +27,7 @@ export function UploadProgress({ progress }: { progress: number }) {
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
-  track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.link },
+  track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.peach, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.accent },
   text: { textAlign: 'center' },
 });

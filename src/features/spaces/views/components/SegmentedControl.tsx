@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
               <Ionicons
                 name={option.icon}
                 size={16}
-                color={selected ? colors.textPrimary : colors.textSecondary}
+                color={selected ? colors.white : colors.primary}
               />
             )}
             <AppText
@@ -49,12 +49,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
 }
 
 const styles = StyleSheet.create({
-  track: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: radius.pill,
-    backgroundColor: colors.neutralSurface,
-  },
+  track: { flexDirection: 'row', gap: spacing.sm },
   segment: {
     flex: 1,
     flexDirection: 'row',
@@ -63,15 +58,10 @@ const styles = StyleSheet.create({
     gap: spacing.xs + 2,
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
+    backgroundColor: colors.peach,
   },
-  selected: {
-    backgroundColor: colors.surface,
-    shadowColor: colors.textPrimary,
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  label: { color: colors.textSecondary, fontWeight: '500' },
-  labelSelected: { color: colors.textPrimary },
+  // Option choisie : fond bordeaux, texte blanc. Les autres : fond pêche, texte bordeaux.
+  selected: { backgroundColor: colors.primary },
+  label: { color: colors.primary, fontWeight: '600' },
+  labelSelected: { color: colors.white },
 });

@@ -23,8 +23,10 @@ export function GoogleSignInButton({ onPress, loading = false, disabled = false 
       style={({ pressed }) => [styles.button, pressed && styles.pressed, inactive && styles.inactive]}
     >
       <View style={styles.content}>
-        {loading ? <ActivityIndicator color={colors.primaryDark} /> : <GoogleLogo size={20} />}
-        <AppText variant="button">{fr.login.googleButton}</AppText>
+        {loading ? <ActivityIndicator color={colors.primary} /> : <GoogleLogo size={20} />}
+        <AppText variant="button" style={styles.label}>
+          {fr.login.googleButton}
+        </AppText>
       </View>
     </Pressable>
   );
@@ -33,21 +35,17 @@ export function GoogleSignInButton({ onPress, loading = false, disabled = false 
 const styles = StyleSheet.create({
   button: {
     width: '100%',
-    minHeight: 48,
+    minHeight: 56,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
-    shadowColor: colors.textPrimary,
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
   },
-  pressed: { backgroundColor: colors.surfaceTint },
+  pressed: { backgroundColor: colors.background },
+  label: { color: colors.primary },
   inactive: { opacity: 0.75 },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
 });

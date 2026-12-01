@@ -8,8 +8,7 @@ import { WelcomeText } from '../components/WelcomeText';
 import { useLoginViewModel } from '../../viewmodels/useLoginViewModel';
 
 export function LoginScreen() {
- const { isLoading, error, handleGoogleLogin } = useLoginViewModel();
-  
+  const { isLoading, error, handleGoogleLogin } = useLoginViewModel();
 
   return (
     <Screen background="shapes" style={styles.container}>
@@ -17,9 +16,9 @@ export function LoginScreen() {
         <BrandHeader />
         <WelcomeText />
         <View style={styles.actions}>
-         <GoogleSignInButton onPress={handleGoogleLogin} loading={isLoading} />
-{error && <LoginErrorMessage kind={error} />}
-<ContactSchoolLink />
+          <GoogleSignInButton onPress={handleGoogleLogin} loading={isLoading} />
+          {error && <LoginErrorMessage kind={error} />}
+          <ContactSchoolLink />
         </View>
       </Card>
     </Screen>

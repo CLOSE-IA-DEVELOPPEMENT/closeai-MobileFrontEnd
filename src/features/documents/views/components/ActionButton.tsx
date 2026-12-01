@@ -17,7 +17,7 @@ type Props = {
 
 export function ActionButton({ label, onPress, variant = 'primary', icon, loading = false, disabled = false }: Props) {
   const inactive = disabled || loading;
-  const textColor = variant === 'primary' ? colors.white : colors.link;
+  const textColor = variant === 'primary' ? colors.white : variant === 'secondary' ? colors.primary : colors.link;
 
   return (
     <Pressable
@@ -51,8 +51,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
-  primary: { backgroundColor: colors.link },
-  secondary: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.borderStrong },
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.primary },
   text: { minHeight: 44 },
   pressed: { opacity: 0.85 },
   inactive: { opacity: 0.6 },

@@ -1,46 +1,50 @@
-import { colors, typography } from '@/themes';
-import { StyleSheet, Text, TextProps } from 'react-native';
+import { colors, fontFamilyFor, typography } from '@/themes';
+import { StyleSheet, Text, TextProps, TextStyle } from 'react-native';
 
 type Variant = 'brand' | 'tagline' | 'title' | 'body' | 'button' | 'caption' | 'link';
 type Props = TextProps & { variant?: Variant };
 
+// Texte de l'application : applique la police Poppins selon la graisse demandée
+// (fontWeight dans la variante ou dans le style passé).
 export function AppText({ variant = 'body', style, ...rest }: Props) {
-  return <Text style={[styles[variant], style]} {...rest} />;
+  const { fontWeight, ...flat } = (StyleSheet.flatten([styles[variant], style]) ?? {}) as TextStyle;
+  return <Text style={[flat, { fontFamily: fontFamilyFor(fontWeight) }]} {...rest} />;
 }
 
 const styles = StyleSheet.create({
   brand: {
     fontSize: typography.size.brand,
     fontWeight: typography.weight.bold,
-    color: colors.textPrimary,
-    letterSpacing: -0.5,
+    color: colors.primary,
   },
   tagline: {
     fontSize: typography.size.micro,
-    fontWeight: typography.weight.medium,
-    color: colors.textMuted,
-    letterSpacing: 1.6,
+    fontWeight: typography.weight.semibold,
+    color: colors.textSecondary,
+    letterSpacing: 1.4,
     textTransform: 'uppercase',
     textAlign: 'center',
   },
   title: {
     fontSize: typography.size.welcome,
     fontWeight: typography.weight.bold,
-    color: colors.textPrimary,
+    color: colors.primary,
   },
   body: {
     fontSize: typography.size.body,
     lineHeight: 21,
+    fontWeight: typography.weight.regular,
     color: colors.textSecondary,
     textAlign: 'center',
   },
   button: {
     fontSize: typography.size.button,
-    fontWeight: typography.weight.medium,
+    fontWeight: typography.weight.semibold,
     color: colors.textPrimary,
   },
   caption: {
     fontSize: typography.size.caption,
+    fontWeight: typography.weight.regular,
     color: colors.textSecondary,
   },
   link: {

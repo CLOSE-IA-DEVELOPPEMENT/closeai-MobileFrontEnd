@@ -1,5 +1,5 @@
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing, typography } from '@/themes';
+import { colors, radius, softShadow, spacing, typography } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -31,7 +31,7 @@ export function SourceCard({ icon, iconColor, tileColor, title, description, onP
         </AppText>
         <AppText variant="caption">{description}</AppText>
       </View>
-      <Ionicons name="chevron-forward" size={22} color={colors.textSecondary} />
+      <Ionicons name="chevron-forward" size={22} color={colors.iconInactive} />
     </Pressable>
   );
 }
@@ -42,17 +42,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    shadowColor: colors.textPrimary,
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    ...softShadow,
   },
-  pressed: { backgroundColor: colors.surfaceTint },
+  pressed: { backgroundColor: colors.background },
   tile: {
     width: 64,
     height: 64,
@@ -61,5 +57,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   texts: { flex: 1, gap: 2 },
-  title: { fontWeight: typography.weight.bold },
+  title: { fontWeight: typography.weight.semibold, color: colors.primaryPressed },
 });
