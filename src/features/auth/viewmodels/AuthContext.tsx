@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import type { AuthUser } from "../models/auth.user";
+import { setAccessToken } from "@/shared/api/httpClient";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -33,7 +34,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       signIn: (newUser) => setUser(newUser),
-      signOut: () => setUser(null),
+           signOut: () => {
+        setAccessToken(null);
+        setUser(null);
+      },
     }),
     [user],
   );

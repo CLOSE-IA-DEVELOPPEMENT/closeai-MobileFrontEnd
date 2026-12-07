@@ -1,4 +1,4 @@
-import { httpClient, isApiConfigured } from '@/features/documents/services/api/httpClient';
+import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
 import axios from 'axios';
 import {
   createDocumentsError,

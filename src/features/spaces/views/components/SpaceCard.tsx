@@ -4,18 +4,20 @@ import { colors, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { FolderTone, SpaceSummary } from '../../models/space.type';
+import type { FolderTone, Space } from '../../models/space.type';
+import { spaceDetailsLine } from '../../utils/spaceDetails';
 
-type Props = { space: SpaceSummary; tone: FolderTone; onPress: () => void };
+type Props = { space: Space; tone: FolderTone; onPress: () => void };
 
 export function SpaceCard({ space, tone, onPress }: Props) {
   const palette = colors.folder[tone];
+  const processing = space.processingCount ?? 0;
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={space.name}
+      accessibilityLabel={`${space.name}. ${spaceDetailsLine(space)}`}
       style={({ pressed }) => pressed && styles.pressed}
     >
       <Card style={styles.card}>
@@ -28,19 +30,21 @@ export function SpaceCard({ space, tone, onPress }: Props) {
             <AppText style={styles.name} numberOfLines={1}>
               {space.name}
             </AppText>
-            {space.processingCount > 0 && (
+            {processing > 0 && (
               <View style={styles.processingPill}>
                 <Ionicons name="hourglass-outline" size={12} color={colors.info} />
-                <AppText style={styles.processingText}>
-                  {fr.spaces.processing(space.processingCount)}
-                </AppText>
+                <AppText style={styles.processingText}>{fr.spaces.processing(processing)}</AppText>
               </View>
             )}
           </View>
 
           <View style={styles.metaRow}>
-            <Meta icon="document-text-outline" text={fr.spaces.documentsCount(space.documentCount)} />
-            <View style={styles.separator} />
+            {space.documentCount !== null && (
+              <>
+                <Meta icon="document-text-outline" text={fr.spaces.documentsCount(space.documentCount)} />
+                <View style={styles.separator} />
+              </>
+            )}
             <Meta icon="globe-outline" text={fr.spaces.language[space.language]} />
           </View>
           <Meta icon="lock-closed-outline" text={fr.spaces.visibility[space.visibility]} />

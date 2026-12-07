@@ -1,4 +1,5 @@
 import { DocumentList } from '@/features/documents';
+import { spaceDetailsLine } from '../../utils/spaceDetails'
 import { fr } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, Screen, ScreenHeader } from '@/shared/ui';
@@ -28,10 +29,8 @@ export function SpaceDetailScreen({ spaceId }: Props) {
     });
   };
 
-  const subtitle = space
-    ? `${fr.spaces.documentsCount(space.documentCount)} · ${fr.spaces.language[space.language]} · ${fr.spaces.visibility[space.visibility]}`
-    : undefined;
-
+    const subtitle = space ? spaceDetailsLine(space) : undefined;
+   
   return (
     <Screen edges={['left', 'right', 'bottom']}>
       <ScreenHeader

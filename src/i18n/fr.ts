@@ -204,15 +204,11 @@ export const fr = {
     },
   },
 
-  spaces: {
+   spaces: {
     title: 'Mes espaces',
     subtitle: (count: number) =>
-      count === 0
-        ? 'Aucun espace pour le moment'
-        : count === 1
-          ? '1 espace disponible'
-          : `${count} espaces disponibles`,
-    newSpace: 'Nouvel espace',
+      count <= 1 ? `${count} espace disponible` : `${count} espaces disponibles`,
+    subtitleLoading: 'Chargement…',
     menu: 'Menu',
     signOutTitle: 'Se déconnecter',
     signOutMessage: 'Voulez-vous vraiment vous déconnecter\u00A0?',
@@ -220,11 +216,17 @@ export const fr = {
     cancel: 'Annuler',
     documentsCount: (count: number) => (count === 1 ? '1 document' : `${count} documents`),
     processing: (count: number) => `${count} en traitement`,
-    emptyTitle: 'Aucun espace',
-    emptyMessage: 'Créez votre premier espace pour y regrouper vos documents.',
+    emptyTitle: 'Pas d’espaces dans votre école',
+    emptyMessage:
+      'Les espaces documentaires de votre établissement apparaîtront ici dès qu’ils seront publiés.',
     notFound: 'Cet espace n’existe plus.',
     loadError: 'Impossible de charger vos données. Réessayez.',
-    saveError: 'Impossible d’enregistrer. Réessayez.',
+    retry: 'Réessayer',
+    errors: {
+      network: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
+      forbidden: 'Votre compte n’a pas accès à ces espaces. Contactez votre école.',
+      unknown: 'Impossible de charger vos espaces. Réessayez.',
+    },
     language: {
       fr: 'Français',
       en: 'Anglais',
@@ -232,21 +234,6 @@ export const fr = {
     visibility: {
       school: 'École',
       private: 'Privé',
-    },
-    create: {
-      title: 'Nouvel espace',
-      name: 'Nom',
-      namePlaceholder: 'Ex. Mathématiques 4ème année',
-      nameRequired: 'Donnez un nom à cet espace.',
-      description: 'Description',
-      descriptionPlaceholder: 'Décrivez le contenu de l’espace (facultatif)',
-      language: 'Langue',
-      visibility: 'Confidentialité',
-      visibilityHint: {
-        school: 'Partagé avec les membres de votre établissement.',
-        private: 'Visible uniquement par vous.',
-      },
-      submit: 'Créer l’espace',
     },
     detail: {
       importAction: 'Importer',

@@ -1,51 +1,70 @@
+import { fr } from '@/i18n';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import type { NewSpaceInput, Space, SpaceSummary } from '../models/space.type';
-import { listSpaces, newId, saveSpace } from '../services/spaceService';
-import { toSpaceSummary } from './toSpaceSummary';
+import { useCallback, useRef, useState } from 'react';
+import { isSpacesError, type Space, type SpacesErrorKind } from '../models/space.type';
+import { listSpaces } from '../services/spaceService';
+
+
+type LoadMode = 'initial' | 'pull' | 'silent';
 
 export function useSpacesViewModel() {
-  const [spaces, setSpaces] = useState<SpaceSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [spaces, setSpaces] = useState<Space[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [error, setError] = useState<SpacesErrorKind | null>(null);
 
-  // Recharge la liste à chaque retour sur l'écran (par exemple après un import),
-  // pour que les compteurs de documents restent justes.
-  useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
-      listSpaces()
-        .then((stored) => Promise.all(stored.map(toSpaceSummary)))
-        .then((loaded) => {
-          if (cancelled) return;
-          setSpaces(loaded);
-          setError(false);
-        })
-        .catch(() => {
-          if (!cancelled) setError(true);
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
-        });
-      return () => {
-        cancelled = true;
-      };
-    }, []),
-  );
+  const inFlight = useRef(false);
+  const isFocused = useRef(false);
+  const loadedOnce = useRef(false);
 
-  // Lève une erreur si l'enregistrement échoue : c'est à la vue de la signaler.
-  const createSpace = useCallback(async (input: NewSpaceInput) => {
-    const space: Space = {
-      id: newId(),
-      name: input.name,
-      description: input.description,
-      language: input.language,
-      visibility: input.visibility,
-      createdAt: new Date().toISOString(),
-    };
-    await saveSpace(space);
-    setSpaces((previous) => [...previous, { ...space, documentCount: 0, processingCount: 0 }]);
+  const load = useCallback(async (mode: LoadMode) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    if (mode === 'pull') setIsRefreshing(true);
+
+    try {
+      const data = await listSpaces();
+      if (!isFocused.current) return;
+      setSpaces(data);
+      setError(null);
+    } catch (caught) {
+      if (!isFocused.current) return;
+      // Rechargement silencieux : une erreur passagère ne remplace pas la liste affichée.
+      if (mode !== 'silent') setError(isSpacesError(caught) ? caught.kind : 'unknown');
+    } finally {
+      inFlight.current = false;
+      if (isFocused.current) {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
+    }
   }, []);
 
-  return { spaces, loading, error, createSpace };
+  // La liste est rechargée à chaque retour sur l'écran : un espace publié entre-temps apparaît.
+  useFocusEffect(
+    useCallback(() => {
+      isFocused.current = true;
+      void load(loadedOnce.current ? 'silent' : 'initial');
+      loadedOnce.current = true;
+      return () => {
+        isFocused.current = false;
+      };
+    }, [load]),
+  );
+
+  const refresh = useCallback(() => load('pull'), [load]);
+
+  const retry = useCallback(() => {
+    setError(null);
+    setIsLoading(true);
+    void load('initial');
+  }, [load]);
+
+  const subtitle = isLoading
+    ? fr.spaces.subtitleLoading
+    : error && spaces.length === 0
+      ? ''
+      : fr.spaces.subtitle(spaces.length);
+
+  return { spaces, subtitle, isLoading, isRefreshing, error, refresh, retry };
 }

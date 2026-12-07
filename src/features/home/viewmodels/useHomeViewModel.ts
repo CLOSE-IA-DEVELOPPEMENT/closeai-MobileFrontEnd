@@ -9,7 +9,7 @@ import { getInitials } from '../utils/initials';
 export function useHomeViewModel() {
   const { user } = useAuth();
   const connection = useConnectionStatus();
-  const { spaces, loading } = useSpacesViewModel();
+  const { spaces, isLoading } = useSpacesViewModel();
 
   const displayName = user?.name?.trim() || user?.email.split('@')[0] || null;
   const recentSpaces = [...spaces]
@@ -22,9 +22,9 @@ export function useHomeViewModel() {
     photo: user?.photo ?? null,
     roleLabel: user?.role ? fr.roles[user.role] : null,
     connection,
-    loading,
+    loading: isLoading,
     stats: {
-      documents: spaces.reduce((total, space) => total + space.documentCount, 0),
+      documents: spaces.reduce((total, space) => total + (space.documentCount ?? 0), 0),
       discussions: 0,
       offline: 0,
     },

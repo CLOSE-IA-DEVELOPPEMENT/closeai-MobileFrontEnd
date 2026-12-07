@@ -1,46 +1,78 @@
-import * as SecureStore from 'expo-secure-store';
-import type { Space } from '../models/space.type';
+import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
+import axios from 'axios';
+import { createSpacesError, type Space, type SpacesErrorKind } from '../models/space.type';
 
-// SecureStore n'expose pas la liste de ses clés : on tient donc un index explicite.
-// Chaque espace est une petite valeur JSON séparée (limite historique d'une valeur ≈ 2 Ko).
-// Clés autorisées : lettres, chiffres, « . », « - » et « _ ».
-// Les documents ne sont plus stockés ici : ils passent par le service de la fonctionnalité documents.
-const SPACE_INDEX_KEY = 'spaces.index';
-const spaceKey = (spaceId: string) => `space.${spaceId}`;
+// ---------- Réglages de simulation (développement seulement) ----------
+const MOCK_ERROR = process.env.EXPO_PUBLIC_MOCK_SPACES_ERROR as SpacesErrorKind | undefined;
+const MOCK_EMPTY = process.env.EXPO_PUBLIC_MOCK_SPACES_EMPTY === 'true';
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Identifiants courts et alphanumériques (12 caractères).
-export function newId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const MOCK_SPACES: Space[] = [
+  { id: 'space-1', name: 'Règlement intérieur', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-02T09:00:00Z', documentCount: 3, processingCount: 0 },
+  { id: 'space-2', name: 'Mathématiques 4ème année', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-05T10:30:00Z', documentCount: 12, processingCount: 2 },
+  { id: 'space-3', name: 'Procédures d’atelier', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-09T14:00:00Z', documentCount: 5, processingCount: 0 },
+  { id: 'space-4', name: 'English for engineers', description: '', language: 'en', visibility: 'private', createdAt: '2026-11-12T08:15:00Z', documentCount: 0, processingCount: 0 },
+];
+
+// ---------- Conversion de la réponse du serveur ----------
+// Seul endroit à adapter quand le contrat de l'API sera définitif.
+function mapApiSpace(raw: Record<string, unknown>): Space {
+  return {
+    id: String(raw.id),
+    name: typeof raw.name === 'string' ? raw.name : '',
+    description: typeof raw.description === 'string' ? raw.description : '',
+    language: raw.language === 'en' ? 'en' : 'fr',
+    visibility: raw.visibility === 'private' ? 'private' : 'school',
+    createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date(0).toISOString(),
+    documentCount: typeof raw.documentCount === 'number' ? raw.documentCount : null,
+    processingCount: typeof raw.processingCount === 'number' ? raw.processingCount : null,
+  };
 }
 
-async function readJson<T>(key: string, fallback: T): Promise<T> {
-  const raw = await SecureStore.getItemAsync(key);
-  if (raw === null) return fallback;
+function toSpacesError(error: unknown) {
+  if (axios.isAxiosError(error)) {
+    if (!error.response) return createSpacesError('network'); // coupure ou délai dépassé
+    if (error.response.status === 401 || error.response.status === 403) {
+      return createSpacesError('forbidden');
+    }
+  }
+  return createSpacesError('unknown');
+}
+
+// ---------- Fonctions utilisées par l'application ----------
+
+// Les espaces de l'école de l'utilisateur. L'école n'est jamais envoyée par le mobile :
+// le serveur la déduit du jeton de session et ne renvoie que les espaces autorisés.
+export async function listSpaces(): Promise<Space[]> {
+  if (!isApiConfigured) {
+    if (!__DEV__) throw createSpacesError('unknown');
+    await wait(900);
+    if (MOCK_ERROR) throw createSpacesError(MOCK_ERROR);
+    return MOCK_EMPTY ? [] : MOCK_SPACES;
+  }
+
   try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
+    const { data } = await httpClient.get<Record<string, unknown>[]>('/spaces');
+    return data.map(mapApiSpace);
+  } catch (error) {
+    throw toSpacesError(error);
   }
 }
 
-async function writeJson(key: string, value: unknown): Promise<void> {
-  await SecureStore.setItemAsync(key, JSON.stringify(value));
-}
-
+// Renvoie null si l'espace n'existe pas ou n'est pas accessible à cet utilisateur.
 export async function getSpace(spaceId: string): Promise<Space | null> {
-  return readJson<Space | null>(spaceKey(spaceId), null);
-}
+  if (!isApiConfigured) {
+    if (!__DEV__) throw createSpacesError('unknown');
+    await wait(300);
+    if (MOCK_ERROR) throw createSpacesError(MOCK_ERROR);
+    return MOCK_EMPTY ? null : (MOCK_SPACES.find((space) => space.id === spaceId) ?? null);
+  }
 
-export async function listSpaces(): Promise<Space[]> {
-  const ids = await readJson<string[]>(SPACE_INDEX_KEY, []);
-  const spaces = await Promise.all(ids.map((id) => getSpace(id)));
-  return spaces.filter((space): space is Space => space !== null);
-}
-
-export async function saveSpace(space: Space): Promise<void> {
-  await writeJson(spaceKey(space.id), space);
-  const ids = await readJson<string[]>(SPACE_INDEX_KEY, []);
-  if (!ids.includes(space.id)) {
-    await writeJson(SPACE_INDEX_KEY, [...ids, space.id]);
+  try {
+    const { data } = await httpClient.get<Record<string, unknown>>(`/spaces/${spaceId}`);
+    return mapApiSpace(data);
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+    throw toSpacesError(error);
   }
 }

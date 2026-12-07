@@ -2,25 +2,26 @@ export type SpaceLanguage = 'fr' | 'en';
 export type SpaceVisibility = 'school' | 'private';
 export type FolderTone = 'bordeaux' | 'orange' | 'jaune' | 'brun';
 
-// Un espace tel qu'il est enregistré.
+
 export type Space = {
   id: string;
   name: string;
   description: string;
   language: SpaceLanguage;
   visibility: SpaceVisibility;
-  createdAt: string;
+  createdAt: string; // date ISO 8601
+  
+  documentCount: number | null;
+  processingCount: number | null;
 };
 
-// Un espace tel qu'il est affiché : les compteurs viennent de la fonctionnalité documents.
-export type SpaceSummary = Space & {
-  documentCount: number;
-  processingCount: number;
-};
+export type SpacesErrorKind = 'network' | 'forbidden' | 'unknown';
+export type SpacesError = Error & { kind: SpacesErrorKind };
 
-export type NewSpaceInput = {
-  name: string;
-  description: string;
-  language: SpaceLanguage;
-  visibility: SpaceVisibility;
-};
+export function createSpacesError(kind: SpacesErrorKind): SpacesError {
+  return Object.assign(new Error(kind), { kind });
+}
+
+export function isSpacesError(value: unknown): value is SpacesError {
+  return typeof value === 'object' && value !== null && 'kind' in value;
+}

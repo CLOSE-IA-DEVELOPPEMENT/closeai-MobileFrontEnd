@@ -1,12 +1,12 @@
 import { fr } from '@/i18n';
-import type { SpaceSummary } from '@/features/spaces';
+import { spaceDetailsLine, type Space } from '@/features/spaces';
 import { AppText, Card } from '@/shared/ui';
 import { colors, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
-  space: SpaceSummary;
+  space: Space;
   tone: keyof typeof colors.folder;
   onPress: () => void;
 };
@@ -14,7 +14,7 @@ type Props = {
 // Ligne « Reprendre rapidement » : un espace récent.
 export function RecentRow({ space, tone, onPress }: Props) {
   const palette = colors.folder[tone];
-  const details = `${fr.spaces.documentsCount(space.documentCount)} · ${fr.spaces.language[space.language]} · ${fr.spaces.visibility[space.visibility]}`;
+   const details = spaceDetailsLine(space);
 
   return (
     <Pressable

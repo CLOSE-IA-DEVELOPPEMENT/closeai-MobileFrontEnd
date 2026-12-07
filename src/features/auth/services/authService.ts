@@ -1,11 +1,12 @@
 import type { AuthUser } from '../models/auth.user';
 import { createAuthError, type AuthErrorKind } from '../models/auth.errors';
+import { setAccessToken } from '@/shared/api/httpClient';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 const MOCK_ERROR = process.env.EXPO_PUBLIC_MOCK_AUTH_ERROR as AuthErrorKind | undefined;
+const ALLOW_MOCK = process.env.EXPO_PUBLIC_ALLOW_MOCK_AUTH === 'true';
 
-// Codes renvoyés par le backend, traduits en erreurs de l'application.
-// Contrat proposé : à valider avec le membre qui développe l'API.
+
 const BACKEND_CODES: Record<string, AuthErrorKind> = {
   ACCOUNT_NOT_FOUND: 'account_not_found',
   ACCOUNT_SUSPENDED: 'account_suspended',
@@ -14,9 +15,9 @@ const BACKEND_CODES: Record<string, AuthErrorKind> = {
 };
 
 export async function signInWithGoogle(idToken: string, googleUser: AuthUser): Promise<AuthUser> {
-  // Sans API configurée : accepté uniquement en développement.
+  
   if (!API_URL) {
-    if (!__DEV__) throw createAuthError('unknown');
+    if (!__DEV__ && !ALLOW_MOCK) throw createAuthError('unknown');
     if (MOCK_ERROR) throw createAuthError(MOCK_ERROR);
     return googleUser;
   }
@@ -37,8 +38,9 @@ export async function signInWithGoogle(idToken: string, googleUser: AuthUser): P
     throw createAuthError(BACKEND_CODES[String(body?.code)] ?? 'unknown');
   }
 
-  // TODO : quand le backend existe, stocker l'accessToken avec expo-secure-store
-  // et l'envoyer dans l'en-tête Authorization des requêtes suivantes.
-  const data = await response.json();
+  
+    const data = await response.json();
+ 
+  setAccessToken(typeof data.accessToken === 'string' ? data.accessToken : null);
   return data.user as AuthUser;
 }

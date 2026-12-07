@@ -13,6 +13,7 @@
         "buildType": "apk"
       },
       "env": {
+        "EXPO_PUBLIC_ALLOW_MOCK_AUTH": "true",
     "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "467188275153-lj39hh67s79es07hhke30tkd64skt55t.apps.googleusercontent.com"
   }
     },

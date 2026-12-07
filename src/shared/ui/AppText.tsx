@@ -4,8 +4,7 @@ import { StyleSheet, Text, TextProps, TextStyle } from 'react-native';
 type Variant = 'brand' | 'tagline' | 'title' | 'body' | 'button' | 'caption' | 'link';
 type Props = TextProps & { variant?: Variant };
 
-// Texte de l'application : applique la police Poppins selon la graisse demandée
-// (fontWeight dans la variante ou dans le style passé).
+
 export function AppText({ variant = 'body', style, ...rest }: Props) {
   const { fontWeight, ...flat } = (StyleSheet.flatten([styles[variant], style]) ?? {}) as TextStyle;
   return <Text style={[flat, { fontFamily: fontFamilyFor(fontWeight) }]} {...rest} />;
