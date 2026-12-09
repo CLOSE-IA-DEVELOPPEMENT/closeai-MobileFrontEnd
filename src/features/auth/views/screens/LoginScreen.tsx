@@ -17,7 +17,7 @@ export function LoginScreen() {
         <WelcomeText />
         <View style={styles.actions}>
           <GoogleSignInButton onPress={handleGoogleLogin} loading={isLoading} />
-          {error && <LoginErrorMessage kind={error} />}
+          {error && <LoginErrorMessage kind={error.kind} detail={error.detail} />}
           <ContactSchoolLink />
         </View>
       </Card>

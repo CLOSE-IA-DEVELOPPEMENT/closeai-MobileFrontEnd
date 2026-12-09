@@ -4,7 +4,8 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-    "NPM_CONFIG_LEGACY_PEER_DEPS": "true"
+    "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+    "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "836578310478-pe594bfg1jilhbtecn5t6paiuuajbr3s.apps.googleusercontent.com"
   }
     },
     "preview": {
@@ -14,7 +15,7 @@
       },
       "env": {
         "EXPO_PUBLIC_ALLOW_MOCK_AUTH": "true",
-    "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "467188275153-lj39hh67s79es07hhke30tkd64skt55t.apps.googleusercontent.com"
+    "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "836578310478-pe594bfg1jilhbtecn5t6paiuuajbr3s.apps.googleusercontent.com"
   }
     },
     "production": {}

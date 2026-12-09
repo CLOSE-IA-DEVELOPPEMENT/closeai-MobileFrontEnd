@@ -1,15 +1,14 @@
 import type { AuthUser } from '../models/auth.user';
 
+const DEV_BYPASS_ENABLED = __DEV__ && process.env.EXPO_PUBLIC_DEV_BYPASS_AUTH === 'true';
 
-const GOOGLE_SIGNIN_ENABLED = false ;
+export const USE_GOOGLE_SIGNIN = !DEV_BYPASS_ENABLED;
 
-
-export const USE_GOOGLE_SIGNIN = !__DEV__ || GOOGLE_SIGNIN_ENABLED;
-
-// Compte utilisé quand Google est désactivé.
+// Compte utilisé uniquement quand EXPO_PUBLIC_DEV_BYPASS_AUTH=true en développement.
 export const TEST_USER: AuthUser = {
   id: 'test-user',
   name: 'Utilisateur de test',
   email: 'test@dev.local',
   photo: null,
+  role: 'student',
 };

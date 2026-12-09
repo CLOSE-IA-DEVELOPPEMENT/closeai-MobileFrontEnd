@@ -9,4 +9,6 @@ export type AuthUser = {
   photo: string | null;
   // Renseigné par le backend après la connexion (rôle dans l'école de l'utilisateur).
   role?: UserRole | null;
+  schoolId?: string | null;
+  schoolName?: string | null;
 };

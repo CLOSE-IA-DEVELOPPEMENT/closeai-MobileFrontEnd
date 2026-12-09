@@ -1,8 +1,8 @@
+import { apiBaseUrl } from '@/shared/api/httpClient';
 import type { ConnectionStatus } from '../models/connection.type';
 
-// Adresse jointe pour tester la connexion (réponse vide 204, très légère).
-// Elle peut être remplacée par l'adresse de contrôle du backend quand il existera.
-const PROBE_URL = process.env.EXPO_PUBLIC_CONNECTIVITY_URL ?? 'https://clients3.google.com/generate_204';
+const CUSTOM_PROBE_URL = process.env.EXPO_PUBLIC_CONNECTIVITY_URL?.trim();
+const FALLBACK_PROBE_URL = 'https://clients3.google.com/generate_204';
 const TIMEOUT_MS = 5000; // au-delà : connexion jugée instable
 const SLOW_MS = 1500; // réponse lente : connexion jugée instable
 
@@ -11,8 +11,17 @@ export async function probeConnection(): Promise<ConnectionStatus> {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const startedAt = Date.now();
 
+  const useBackendHealth = !CUSTOM_PROBE_URL && Boolean(apiBaseUrl);
+  const targetUrl = CUSTOM_PROBE_URL || (apiBaseUrl ? `${apiBaseUrl}/health` : FALLBACK_PROBE_URL);
+
   try {
-    await fetch(PROBE_URL, { method: 'HEAD', signal: controller.signal });
+    const response = await fetch(targetUrl, {
+      method: useBackendHealth ? 'GET' : 'HEAD',
+      signal: controller.signal,
+    });
+    if (useBackendHealth && !response.ok) {
+      return 'unstable';
+    }
     return Date.now() - startedAt > SLOW_MS ? 'unstable' : 'stable';
   } catch {
     // Délai dépassé : le réseau existe mais répond trop lentement.

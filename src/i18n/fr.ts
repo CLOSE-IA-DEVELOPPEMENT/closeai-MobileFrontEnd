@@ -137,6 +137,13 @@ export const fr = {
         'Cette adresse n’est pas autorisée. Utilisez votre adresse email d’établissement.',
       session_expired: 'Votre session a expiré. Reconnectez-vous.',
       play_services: 'Google Play Services est indisponible ou obsolète sur cet appareil.',
+      google_config:
+        'La connexion Google n’est pas correctement configurée pour cette version de l’application (ID client Google ou build natif requis).',
+      google_token_invalid:
+        'Le jeton Google n’a pas pu être validé par le serveur. Vérifiez votre compte Google puis réessayez.',
+      rate_limited: 'Trop de tentatives de connexion. Patientez une minute puis réessayez.',
+      server_error:
+        'Le serveur a rencontré une erreur ou l’adresse de l’API est incorrecte. Vérifiez le backend puis réessayez.',
       unknown: 'La connexion a échoué. Réessayez.',
     },
   },

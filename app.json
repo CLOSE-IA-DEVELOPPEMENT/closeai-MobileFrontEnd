@@ -3,11 +3,17 @@
     "name": "Close IA",
     "slug": "DevMobile",
     "version": "1.0.0",
-    "owner": "ruchnelle",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "devmobile",
     "userInterfaceStyle": "light",
+    "ios": {
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#FFF8E1",
@@ -16,7 +22,11 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.hilphasteam.DevMobile"
+      "package": "com.hilphasteam.DevMobile",
+      "usesCleartextTraffic": true,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "static",
@@ -51,10 +61,15 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {},
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
-        "projectId": "051f9d80-7bf6-4ace-b330-8acb422204ec"
+        "projectId": "575fa877-5a77-43d4-8c31-74d381ddf19a"
       }
-    }
+    },
+    "owner": "dossivil"
   }
 }

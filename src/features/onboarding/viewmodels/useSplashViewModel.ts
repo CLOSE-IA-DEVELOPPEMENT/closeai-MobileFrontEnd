@@ -11,11 +11,13 @@ const SPLASH_DURATION_MS = 1800;
 // Session ouverte -> accueil · présentation déjà acceptée -> connexion · sinon -> présentation.
 export function useSplashViewModel() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isReady } = useAuth();
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     let cancelled = false;
+
+    if (!isReady) return;
 
     const run = async () => {
       const [accepted] = await Promise.all([
@@ -37,9 +39,9 @@ export function useSplashViewModel() {
     return () => {
       cancelled = true;
     };
-    // Le démarrage ne se joue qu'une fois.
+    // On attend la session enregistrée, puis on ne redirige qu'une fois.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isReady]);
 
   return { progress };
 }

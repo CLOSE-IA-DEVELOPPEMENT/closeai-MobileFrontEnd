@@ -1,20 +1,27 @@
 import { useState } from 'react';
 import { TEST_USER, USE_GOOGLE_SIGNIN } from '../config/authMode';
 import { isAuthError, type AuthErrorKind } from '../models/auth.errors';
-import { pickGoogleAccount } from '../services/googleSignInService';
+import { pickGoogleAccount, signOutGoogle } from '../services/googleSignInService';
 import { signInWithGoogle } from '../services/authService';
 import { useAuth } from './AuthContext';
 
+export type LoginErrorState = {
+  kind: AuthErrorKind;
+  detail?: string;
+};
+
 export function useLoginViewModel() {
-  const { signIn } = useAuth();
+  const { signIn, authError, clearAuthError } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<AuthErrorKind | null>(null);
+  const [error, setError] = useState<LoginErrorState | null>(null);
 
   const handleGoogleLogin = async () => {
     if (isLoading) return;
     setIsLoading(true);
     setError(null);
+    clearAuthError();
 
+    let pickedAccount = false;
     try {
       // Mode test (voir config/authMode.ts) : on ouvre la session sans passer par Google.
       if (!USE_GOOGLE_SIGNIN) {
@@ -24,16 +31,31 @@ export function useLoginViewModel() {
 
       const account = await pickGoogleAccount();
       if (!account) return; // fenêtre Google fermée : rien à faire
+      pickedAccount = true;
 
-      // Le backend vérifie le jeton et rattache le compte à une école.
-      const appUser = await signInWithGoogle(account.idToken, account.user);
+      // Le backend vérifie le jeton, puis n'ouvre la session que si le compte existe déjà en BD.
+      const appUser = await signInWithGoogle(account.idToken);
       signIn(appUser);
     } catch (caught) {
-      setError(isAuthError(caught) ? caught.kind : 'unknown');
+      if (pickedAccount) {
+        // Efface le cache Google local pour permettre de choisir un autre compte au prochain essai.
+        void signOutGoogle();
+      }
+      if (isAuthError(caught)) {
+        setError({ kind: caught.kind, detail: caught.detail });
+      } else {
+        setError({
+          kind: 'unknown',
+          detail: caught instanceof Error ? caught.message : String(caught),
+        });
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  return { isLoading, error, handleGoogleLogin };
+  const activeError: LoginErrorState | null =
+    error ?? (authError ? { kind: authError } : null);
+
+  return { isLoading, error: activeError, handleGoogleLogin };
 }
