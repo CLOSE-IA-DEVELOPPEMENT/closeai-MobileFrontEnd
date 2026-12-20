@@ -12,3 +12,9 @@ export type AuthUser = {
   schoolId?: string | null;
   schoolName?: string | null;
 };
+
+// Seuls les administrateurs ont la permission « spaces.write » côté serveur :
+// les autres rôles consultent les espaces sans pouvoir y importer de documents.
+export function canManageSpaces(role: UserRole | null | undefined): boolean {
+  return role === 'platform_admin' || role === 'school_admin';
+}

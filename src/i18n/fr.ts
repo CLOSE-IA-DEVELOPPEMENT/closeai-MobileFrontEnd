@@ -153,6 +153,7 @@ export const fr = {
     loading: 'Chargement des documents',
     empty: 'Aucun document dans cet espace.',
     emptyHint: 'Importez un PDF ou une image pour commencer.',
+    emptyHintReadOnly: 'Les documents publiés par votre école apparaîtront ici.',
     retry: 'Réessayer',
     errors: {
       network: 'Impossible de joindre le serveur. Vérifiez votre connexion internet.',

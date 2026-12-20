@@ -7,7 +7,7 @@ import type { DocumentsErrorKind } from '../../models/document.type';
 import { useDocumentListViewModel } from '../../viewmodels/useDocumentListViewModel';
 import { DocumentRow } from './DocumentRow';
 
-type Props = { spaceId: string };
+type Props = { spaceId: string; canImport?: boolean };
 
 function ErrorMessage({ kind }: { kind: DocumentsErrorKind }) {
   return (
@@ -19,7 +19,7 @@ function ErrorMessage({ kind }: { kind: DocumentsErrorKind }) {
   );
 }
 
-export function DocumentList({ spaceId }: Props) {
+export function DocumentList({ spaceId, canImport = true }: Props) {
   const { items, isLoading, isRefreshing, error, refresh, retry } =
     useDocumentListViewModel(spaceId);
 
@@ -57,7 +57,9 @@ export function DocumentList({ spaceId }: Props) {
         <View style={styles.center}>
           <Ionicons name="folder-open-outline" size={40} color={colors.iconInactive} />
           <AppText variant="button">{fr.documents.empty}</AppText>
-          <AppText variant="caption">{fr.documents.emptyHint}</AppText>
+          <AppText variant="caption">
+            {canImport ? fr.documents.emptyHint : fr.documents.emptyHintReadOnly}
+          </AppText>
         </View>
       }
       refreshControl={

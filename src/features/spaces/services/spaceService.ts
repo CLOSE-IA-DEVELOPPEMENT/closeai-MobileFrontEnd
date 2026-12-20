@@ -22,7 +22,8 @@ function mapApiSpace(raw: Record<string, unknown>): Space {
     name: typeof raw.name === 'string' ? raw.name : '',
     description: typeof raw.description === 'string' ? raw.description : '',
     language: raw.language === 'en' ? 'en' : 'fr',
-    visibility: raw.visibility === 'private' ? 'private' : 'school',
+    // Le serveur envoie « privacy » : PRIVATE, SCHOOL ou GROUPS (espace d'école réservé à des groupes).
+    visibility: raw.privacy === 'PRIVATE' ? 'private' : 'school',
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date(0).toISOString(),
     documentCount: typeof raw.documentCount === 'number' ? raw.documentCount : null,
     processingCount: typeof raw.processingCount === 'number' ? raw.processingCount : null,
@@ -68,11 +69,12 @@ export async function getSpace(spaceId: string): Promise<Space | null> {
     return MOCK_EMPTY ? null : (MOCK_SPACES.find((space) => space.id === spaceId) ?? null);
   }
 
+  // Le serveur n'a pas de route « un seul espace » : on le cherche dans la liste autorisée.
   try {
-    const { data } = await httpClient.get<Record<string, unknown>>(`/spaces/${spaceId}`);
-    return mapApiSpace(data);
+    const { data } = await httpClient.get<Record<string, unknown>[]>('/spaces');
+    const found = data.find((raw) => String(raw.id) === spaceId);
+    return found ? mapApiSpace(found) : null;
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 404) return null;
     throw toSpacesError(error);
   }
 }

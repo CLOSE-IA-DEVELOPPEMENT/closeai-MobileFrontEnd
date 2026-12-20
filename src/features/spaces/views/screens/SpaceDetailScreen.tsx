@@ -1,3 +1,4 @@
+import { canManageSpaces, useAuth } from '@/features/auth';
 import { DocumentList } from '@/features/documents';
 import { spaceDetailsLine } from '../../utils/spaceDetails'
 import { fr } from '@/i18n';
@@ -14,6 +15,8 @@ type Props = { spaceId: string };
 // Détail d'un espace et de ses documents (écran de détail : flèche retour, pas d'onglets).
 export function SpaceDetailScreen({ spaceId }: Props) {
   const router = useRouter();
+  const { user } = useAuth();
+  const canImport = canManageSpaces(user?.role);
   const { space, loading, error } = useSpaceDetailViewModel(spaceId);
 
   const goBack = () => {
@@ -51,9 +54,11 @@ export function SpaceDetailScreen({ spaceId }: Props) {
       ) : (
         <>
           <View style={styles.listArea}>
-            <DocumentList spaceId={spaceId} />
+            <DocumentList spaceId={spaceId} canImport={canImport} />
           </View>
-          <FloatingButton label={fr.spaces.detail.importAction} icon="add" onPress={handleImport} />
+          {canImport ? (
+            <FloatingButton label={fr.spaces.detail.importAction} icon="add" onPress={handleImport} />
+          ) : null}
         </>
       )}
     </Screen>

@@ -74,8 +74,18 @@ async function mockUpload(spaceId: string, file: PickedFile, { onProgress, signa
 }
 
 // ---------- Appels au vrai serveur ----------
-// Les noms ci-dessous sont des hypothèses : à valider avec le Swagger du backend.
+// Contrat du backend : GET et POST /spaces/:id/sources (voir son Swagger sur /api/docs).
+// Statuts du serveur : PENDING, PROCESSING (OCR, découpage, indexation), AVAILABLE, ERROR.
+const API_STATUS: Record<string, DocumentStatus> = {
+  PENDING: 'pending',
+  PROCESSING: 'indexing',
+  AVAILABLE: 'available',
+  ERROR: 'error',
+};
+
 function mapApiStatus(value: string): DocumentStatus {
+  const known = API_STATUS[value.toUpperCase()];
+  if (known) return known;
   const status = value.toLowerCase() as DocumentStatus;
   if (STEPS.includes(status) || status === 'error') return status;
   if (__DEV__) console.warn('[documents] statut inconnu :', value);
@@ -86,7 +96,7 @@ function mapApiDocument(raw: any, spaceId: string): DocumentItem {
   return {
     id: String(raw.id),
     spaceId,
-    name: String(raw.name),
+    name: String(raw.title ?? raw.originalName ?? raw.name ?? ''),
     mimeType: String(raw.mimeType),
     sizeBytes: Number(raw.sizeBytes ?? 0),
     status: mapApiStatus(String(raw.status)),
@@ -98,6 +108,12 @@ function toUploadError(error: unknown): UploadError {
   if (axios.isCancel(error)) return createUploadError('cancelled');
   if (axios.isAxiosError(error)) {
     if (!error.response) return createUploadError('network'); // coupure ou délai dépassé
+    // Le serveur répond 400 avec un message pour un format ou une taille refusés.
+    const message = String((error.response.data as { message?: unknown } | undefined)?.message ?? '');
+    if (error.response.status === 400) {
+      if (/taille maximale/i.test(message)) return createUploadError('file_too_large');
+      if (/format non accepté/i.test(message)) return createUploadError('unsupported_format');
+    }
     switch (error.response.status) {
       case 401:
       case 403:
@@ -126,7 +142,7 @@ export async function listDocuments(spaceId: string): Promise<DocumentItem[]> {
   }
 
   try {
-    const { data } = await httpClient.get<unknown[]>(`/spaces/${spaceId}/documents`);
+    const { data } = await httpClient.get<unknown[]>(`/spaces/${spaceId}/sources`);
     return data.map((raw) => mapApiDocument(raw, spaceId));
   } catch (error) {
     if (axios.isAxiosError(error)) {
@@ -153,7 +169,7 @@ export async function uploadDocument(
   form.append('file', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
 
   try {
-    await httpClient.post(`/spaces/${spaceId}/documents`, form, {
+    await httpClient.post(`/spaces/${spaceId}/sources`, form, {
       headers: { 'Content-Type': 'multipart/form-data' },
       timeout: UPLOAD_TIMEOUT_MS,
       signal: options.signal,
