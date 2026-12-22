@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TEST_USER, USE_GOOGLE_SIGNIN } from '../config/authMode';
+import { USE_GOOGLE_SIGNIN } from '../config/authMode';
 import { isAuthError, type AuthErrorKind } from '../models/auth.errors';
 import { pickGoogleAccount, signOutGoogle } from '../services/googleSignInService';
 import { signInWithGoogle } from '../services/authService';
@@ -25,7 +25,12 @@ export function useLoginViewModel() {
     try {
       // Mode test (voir config/authMode.ts) : on ouvre la session sans passer par Google.
       if (!USE_GOOGLE_SIGNIN) {
-        signIn(TEST_USER);
+        // Jamais dans l'application publiée : le compte de test n'y est pas embarqué.
+        if (__DEV__) {
+          // eslint-disable-next-line @typescript-eslint/no-require-imports
+          const { TEST_USER } = require('../mocks/devSession') as typeof import('../mocks/devSession');
+          signIn(TEST_USER);
+        }
         return;
       }
 

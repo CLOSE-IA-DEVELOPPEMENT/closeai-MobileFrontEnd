@@ -1,18 +1,11 @@
 import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
 import axios from 'axios';
-import { createSpacesError, type Space, type SpacesErrorKind } from '../models/space.type';
+import { createSpacesError, type Space } from '../models/space.type';
 
-// ---------- Réglages de simulation (développement seulement) ----------
-const MOCK_ERROR = process.env.EXPO_PUBLIC_MOCK_SPACES_ERROR as SpacesErrorKind | undefined;
-const MOCK_EMPTY = process.env.EXPO_PUBLIC_MOCK_SPACES_EMPTY === 'true';
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const MOCK_SPACES: Space[] = [
-  { id: 'space-1', name: 'Règlement intérieur', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-02T09:00:00Z', documentCount: 3, processingCount: 0 },
-  { id: 'space-2', name: 'Mathématiques 4ème année', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-05T10:30:00Z', documentCount: 12, processingCount: 2 },
-  { id: 'space-3', name: 'Procédures d’atelier', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-09T14:00:00Z', documentCount: 5, processingCount: 0 },
-  { id: 'space-4', name: 'English for engineers', description: '', language: 'en', visibility: 'private', createdAt: '2026-11-12T08:15:00Z', documentCount: 0, processingCount: 0 },
-];
+// Données simulées : chargées en développement seulement, jamais dans l'application publiée.
+// Elles vivent dans ../mocks et ne servent que si EXPO_PUBLIC_API_URL n'est pas renseignée.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const mock: typeof import('../mocks/spaceMock') | null = __DEV__ ? require('../mocks/spaceMock') : null;
 
 // ---------- Conversion de la réponse du serveur ----------
 // Seul endroit à adapter quand le contrat de l'API sera définitif.
@@ -46,10 +39,8 @@ function toSpacesError(error: unknown) {
 // le serveur la déduit du jeton de session et ne renvoie que les espaces autorisés.
 export async function listSpaces(): Promise<Space[]> {
   if (!isApiConfigured) {
-    if (!__DEV__) throw createSpacesError('unknown');
-    await wait(900);
-    if (MOCK_ERROR) throw createSpacesError(MOCK_ERROR);
-    return MOCK_EMPTY ? [] : MOCK_SPACES;
+    if (!mock) throw createSpacesError('unknown');
+    return mock.listSpacesMock();
   }
 
   try {
@@ -63,10 +54,8 @@ export async function listSpaces(): Promise<Space[]> {
 // Renvoie null si l'espace n'existe pas ou n'est pas accessible à cet utilisateur.
 export async function getSpace(spaceId: string): Promise<Space | null> {
   if (!isApiConfigured) {
-    if (!__DEV__) throw createSpacesError('unknown');
-    await wait(300);
-    if (MOCK_ERROR) throw createSpacesError(MOCK_ERROR);
-    return MOCK_EMPTY ? null : (MOCK_SPACES.find((space) => space.id === spaceId) ?? null);
+    if (!mock) throw createSpacesError('unknown');
+    return mock.getSpaceMock(spaceId);
   }
 
   // Le serveur n'a pas de route « un seul espace » : on le cherche dans la liste autorisée.
