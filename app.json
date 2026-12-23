@@ -57,7 +57,22 @@
       "expo-secure-store",
       "react-native-blob-util",
       "expo-sharing",
-      "@config-plugins/react-native-pdf"
+      "@config-plugins/react-native-pdf",
+      "expo-sqlite",
+           [
+        "expo-audio",
+        {
+          "microphonePermission": "Close IA utilise le micro pour vos questions vocales.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Close IA utilise le micro pour vos questions vocales.",
+          "speechRecognitionPermission": "Close IA transforme votre voix en texte."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
