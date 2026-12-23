@@ -21,4 +21,7 @@ export const routes = {
   offlineSync: soon(fr.destinations.offlineSync),
   newConversation: soon(fr.destinations.newConversation),
   notifications: soon(fr.destinations.notifications),
+    history: soon(fr.menu.history),
+  settings: soon(fr.menu.settings),
+  about: soon(fr.menu.about),
 } as const;

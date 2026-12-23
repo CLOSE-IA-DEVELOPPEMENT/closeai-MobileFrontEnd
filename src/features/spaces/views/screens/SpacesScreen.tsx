@@ -1,4 +1,4 @@
-import { useConfirmSignOut } from '@/features/auth';
+import { useDrawer } from '@/features/menu'; 
 import { fr } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { BottomTabBar, Screen, ScreenHeader, TAB_BAR_TOTAL_HEIGHT } from '@/shared/ui';
@@ -12,10 +12,10 @@ import { SpacesSkeletonList } from '../components/SpaceCardSkeleton';
 import { SpacesEmptyState } from '../components/SpacesEmptyState';
 import { SpacesErrorBanner, SpacesErrorState } from '../components/SpacesErrorState';
 
-// Onglet « Espaces » : les espaces documentaires de l'école, publiés côté serveur.
+
 export function SpacesScreen() {
   const router = useRouter();
-  const confirmSignOut = useConfirmSignOut();
+  const { open: openMenu } = useDrawer(); 
   const { spaces, subtitle, isLoading, isRefreshing, error, refresh, retry } = useSpacesViewModel();
 
   return (
@@ -23,7 +23,7 @@ export function SpacesScreen() {
       <ScreenHeader
         title={fr.spaces.title}
         subtitle={subtitle}
-        onMenu={confirmSignOut}
+        onMenu={openMenu} // CHANGÉ (3/3) : remplace confirmSignOut
         menuLabel={fr.spaces.menu}
       />
 

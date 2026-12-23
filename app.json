@@ -54,7 +54,9 @@
       "expo-status-bar",
       "expo-web-browser",
       "@react-native-google-signin/google-signin",
-      "expo-secure-store"
+      "expo-secure-store",
+      "react-native-blob-util",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,6 +1,6 @@
 import { toneFor } from '@/features/spaces';
 import { fr } from '@/i18n';
-import { useConfirmSignOut } from '@/features/auth';
+import { useDrawer } from '@/features/menu'; 
 import { routes } from '@/shared/navigation/routes';
 import { AppText, Screen } from '@/shared/ui';
 import { colors, radius, spacing } from '@/themes';
@@ -14,10 +14,10 @@ import { RecentRow } from '../components/RecentRow';
 import { SearchBar } from '../components/SearchBar';
 import { StatCard } from '../components/StatCard';
 
-// Accueil : chaque zone mène à un écran (voir shared/navigation/routes.ts).
+
 export function HomeScreen() {
   const router = useRouter();
-  const confirmSignOut = useConfirmSignOut();
+  const { open: openMenu } = useDrawer(); 
   const vm = useHomeViewModel();
 
   return (
@@ -26,7 +26,7 @@ export function HomeScreen() {
         initials={vm.initials}
         photo={vm.photo}
         connection={vm.connection}
-        onMenu={confirmSignOut}
+        onMenu={openMenu} 
         onCamera={() => router.push(routes.assistanceAR)}
         onNotifications={() => router.push(routes.notifications)}
         onProfile={() => router.push(routes.profile)}

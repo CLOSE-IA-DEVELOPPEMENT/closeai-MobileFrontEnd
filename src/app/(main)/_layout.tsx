@@ -1,11 +1,16 @@
 import { useAuth } from '@/features/auth';
+import { DrawerProvider } from '@/features/menu';
 import { Redirect, Stack } from 'expo-router';
 
-// Groupe de routes protégées : sans session, on revient à la connexion.
+
 export default function MainLayout() {
   const { user, isReady } = useAuth();
   if (!isReady) return null;
   if (!user) return <Redirect href="/login" />;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <DrawerProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </DrawerProvider>
+  );
 }

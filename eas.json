@@ -6,6 +6,7 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+       "android": { "buildType": "apk" },
       "env": {
         "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "836578310478-pe594bfg1jilhbtecn5t6paiuuajbr3s.apps.googleusercontent.com"
@@ -21,7 +22,9 @@
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "836578310478-pe594bfg1jilhbtecn5t6paiuuajbr3s.apps.googleusercontent.com",
         "EXPO_PUBLIC_API_URL": "https://anyplace-proved-enslave.ngrok-free.dev/api"
       }
+      
     },
+    
     "production": {
       "autoIncrement": true,
       "env": {
