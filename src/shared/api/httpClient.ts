@@ -24,6 +24,9 @@ export function getAccessToken(): string | null {
 export function setUnauthorizedHandler(handler: ((code?: string) => void) | null) {
   unauthorizedHandler = handler;
 }
+export function notifyUnauthorized(code?: string) {
+  unauthorizedHandler?.(code);
+}
 
 httpClient.interceptors.request.use((config) => {
   if (accessToken && !config.headers.Authorization) {

@@ -56,7 +56,8 @@
       "@react-native-google-signin/google-signin",
       "expo-secure-store",
       "react-native-blob-util",
-      "expo-sharing"
+      "expo-sharing",
+      "@config-plugins/react-native-pdf"
     ],
     "experiments": {
       "typedRoutes": true,

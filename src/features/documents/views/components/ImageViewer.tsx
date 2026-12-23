@@ -1,0 +1,25 @@
+import { colors } from '@/themes';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
+
+type Props = { uri: string; label: string; onError: () => void };
+
+
+export function ImageViewer({ uri, label, onError }: Props) {
+  return (
+    <View style={styles.container}>
+      <Image
+        source={{ uri }}
+        contentFit="contain"
+        style={styles.image}
+        accessibilityLabel={label}
+        onError={() => onError()}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.peach },
+  image: { flex: 1 },
+});

@@ -2,20 +2,26 @@ import { fr } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { colors, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { DocumentItem } from '../../models/document.type';
 import { formatDate, formatFileSize } from '../../utils/format';
 import { StatusBadge } from './StatusBadge';
 
-export function DocumentRow({ item }: { item: DocumentItem }) {
+type Props = { item: DocumentItem; onPress?: (item: DocumentItem) => void };
+
+export function DocumentRow({ item, onPress }: Props) {
   const isImage = item.mimeType.startsWith('image/');
   const statusLabel = fr.documents.status[item.status];
 
   return (
-    <View
-      style={styles.row}
+    <Pressable
+      onPress={onPress ? () => onPress(item) : undefined}
+      disabled={!onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessible
+      accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${item.name}, ${fr.documents.statusLabel} : ${statusLabel}`}
+      accessibilityHint={onPress ? fr.documents.openHint : undefined}
     >
       <View style={[styles.icon, isImage && styles.iconImage]}>
         <Ionicons
@@ -33,7 +39,7 @@ export function DocumentRow({ item }: { item: DocumentItem }) {
         </AppText>
         <StatusBadge status={item.status} />
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -58,5 +64,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconImage: { backgroundColor: colors.proof },
+  pressed: { opacity: 0.9 },
   texts: { flex: 1, gap: spacing.xs },
 });

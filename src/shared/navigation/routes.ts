@@ -1,9 +1,17 @@
 import { fr } from '@/i18n';
 import type { Href } from 'expo-router';
 
-// Écran provisoire pour les écrans pas encore réalisés.
-// Quand un écran est prêt, il suffit de remplacer la ligne correspondante ci-dessous.
+
 const soon = (title: string): Href => ({ pathname: '/coming-soon', params: { title } });
+// Ce qu'il faut pour ouvrir un document dans le visualiseur.
+export type DocumentTarget = {
+  documentId: string;
+  spaceId: string;
+  name: string;
+  kind: 'pdf' | 'image';
+  page: number | null; 
+    version: string | null; 
+};
 
 export const routes = {
   splash: '/',
@@ -12,7 +20,19 @@ export const routes = {
   home: '/home',
   spaces: '/spaces',
   spaceDetail: (id: string): Href => ({ pathname: '/spaces/[id]', params: { id } }),
-
+    reference: (id: string): Href => ({ pathname: '/references/[id]', params: { id } }),
+ 
+    document: (target: DocumentTarget): Href => ({
+    pathname: '/documents/[id]',
+    params: {
+      id: target.documentId,
+      spaceId: target.spaceId,
+      name: target.name,
+      kind: target.kind,
+      page: target.page === null ? '' : String(target.page),
+      version: target.version ?? '',
+    },
+  }),
  
   assistanceAR: soon(fr.destinations.assistanceAR),
   profile: soon(fr.destinations.profile),

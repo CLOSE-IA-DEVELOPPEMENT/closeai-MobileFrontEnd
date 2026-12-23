@@ -3,9 +3,11 @@ import { AppText } from '@/shared/ui';
 import { colors, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import type { DocumentsErrorKind } from '../../models/document.type';
+import type { DocumentItem, DocumentsErrorKind } from '../../models/document.type';
 import { useDocumentListViewModel } from '../../viewmodels/useDocumentListViewModel';
 import { DocumentRow } from './DocumentRow';
+import { routes } from '@/shared/navigation/routes';
+import { useRouter } from 'expo-router';
 
 type Props = { spaceId: string; canImport?: boolean };
 
@@ -20,8 +22,21 @@ function ErrorMessage({ kind }: { kind: DocumentsErrorKind }) {
 }
 
 export function DocumentList({ spaceId, canImport = true }: Props) {
+    const router = useRouter();
   const { items, isLoading, isRefreshing, error, refresh, retry } =
     useDocumentListViewModel(spaceId);
+
+  const openDocument = (item: DocumentItem) =>
+    router.push(
+      routes.document({
+        documentId: item.id,
+        spaceId: item.spaceId,
+        name: item.name,
+        kind: item.mimeType.startsWith('image/') ? 'image' : 'pdf',
+        page: null,
+        version: null,
+      }),
+    );
 
   if (isLoading) {
     return (
@@ -48,7 +63,7 @@ export function DocumentList({ spaceId, canImport = true }: Props) {
       style={styles.list}
       data={items}
       keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <DocumentRow item={item} />}
+           renderItem={({ item }) => <DocumentRow item={item} onPress={openDocument} />}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       contentContainerStyle={items.length === 0 ? styles.emptyContent : styles.content}
       // Erreur alors qu'on a déjà une liste : bandeau au-dessus, la liste reste visible.

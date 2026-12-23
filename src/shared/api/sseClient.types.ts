@@ -1,10 +1,28 @@
 import type { Reference } from '@/features/references';
 
-// Événements que le client de streaming remet au chat (Mobile 1), dans l'ordre d'arrivée.
-// Format à confirmer avec le backend (voir la liste de questions du sprint 2).
+
 export type StreamEvent =
-  | { type: 'text'; delta: string } // morceau de texte à ajouter à la réponse
+  | { type: 'text'; delta: string } 
   | { type: 'references'; references: Reference[] } // les sources citées [1] [2]…
-  | { type: 'insufficient' } // « je ne trouve pas d'information suffisante » : aucune référence
+  | { type: 'insufficient' } 
   | { type: 'done' } // fin normale du flux
-  | { type: 'error'; message: string; code?: string }; // erreur signalée par le serveur
+  | { type: 'error'; message: string; code?: string }; // erreur (serveur ou réseau), voir codes ci-dessous
+
+
+export const CLIENT_ERROR = {
+  network: 'NETWORK_ERROR', 
+  interrupted: 'STREAM_INTERRUPTED', 
+  timeout: 'STREAM_TIMEOUT', 
+  unsupported: 'STREAM_UNSUPPORTED', 
+} as const;
+
+
+export type StreamOutcome = 'done' | 'error' | 'aborted';
+
+// Scénarios du mode simulé (sans EXPO_PUBLIC_API_URL).
+export type ChatMockScenario =
+  | 'two-citations' 
+  | 'out-of-corpus' 
+  | 'network-error' 
+  | 'slow' // premier texte après plus de 8 secondes
+  | 'server-error'; 

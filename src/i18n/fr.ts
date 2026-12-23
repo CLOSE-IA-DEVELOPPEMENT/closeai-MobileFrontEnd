@@ -123,18 +123,21 @@ export const fr = {
       guest: 'Parent / invité',
     },
   },
-    references: {
-    title: 'Référence',
-    document: 'Document',
+      references: {
+    title: 'Source',
+    sourceNumber: (number: number) => `Source ${number}`,
+    back: 'Retour',
     version: (value: string) => `Version ${value}`,
     page: (number: number) => `Page ${number}`,
     image: 'Image',
     excerpt: 'Extrait du document',
     openDocument: 'Ouvrir le document',
-    loading: 'Chargement de la référence…',
+    loading: 'Chargement de la source…',
     retry: 'Réessayer',
+    cardLabel: (marker: number, name: string, where: string) => `Source ${marker} : ${name}, ${where}`,
+    cardHint: 'Ouvre le détail de la source',
     errors: {
-      network: 'Impossible de charger la référence. Vérifiez votre connexion.',
+      network: 'Impossible de charger la source. Vérifiez votre connexion.',
       forbidden: 'Vous n’avez plus accès à ce document.',
       not_found: 'Ce document n’est plus disponible.',
       unknown: 'Une erreur est survenue. Réessayez dans un instant.',
@@ -149,7 +152,11 @@ export const fr = {
     loading: 'Chargement du document…',
     retry: 'Réessayer',
     pageOf: (current: number, total: number) => `Page ${current} sur ${total}`,
+       back: 'Retour',
+    percent: (value: number) => `${value} %`,
     openElsewhere: 'Ouvrir avec une autre application',
+    openElsewhereShort: 'Autre application',
+    openElsewhereFailed: 'Impossible d’ouvrir ce fichier avec une autre application.',
     errors: {
       network: 'Impossible de charger le document. Vérifiez votre connexion.',
       forbidden: 'Vous n’avez plus accès à ce document.',
@@ -208,6 +215,7 @@ export const fr = {
 
   documents: {
     statusLabel: 'Statut',
+        openHint: 'Ouvre le document',
     loading: 'Chargement des documents',
     empty: 'Aucun document dans cet espace.',
     emptyHint: 'Importez un PDF ou une image pour commencer.',
