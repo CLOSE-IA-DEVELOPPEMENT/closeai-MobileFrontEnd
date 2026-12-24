@@ -5,11 +5,11 @@ import { routes } from '@/shared/navigation/routes';
 import { AppText, Screen, ScreenHeader } from '@/shared/ui';
 import { colors, radius, spacing } from '@/themes';
 import { Image } from 'expo-image';
-import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { DocumentPdf } from './DocumentPdf';
 
 type Props = {
   spaceId: string;
@@ -24,6 +24,9 @@ export function DocumentViewerScreen({ spaceId, sourceId, name, mimeType }: Prop
   const [error, setError] = useState<DocumentDownloadErrorKind | 'open' | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageCount, setPageCount] = useState(0);
   const isImage = mimeType.startsWith('image/');
   const requestKey = `${spaceId}/${sourceId}`;
 
@@ -84,15 +87,6 @@ export function DocumentViewerScreen({ spaceId, sourceId, name, mimeType }: Prop
     else router.replace(routes.spaceDetail(spaceId));
   };
 
-  const openPdf = async () => {
-    if (!url) return;
-    try {
-      await Linking.openURL(url);
-    } catch {
-      setError('open');
-    }
-  };
-
   const loading = loadedFor !== requestKey;
   return (
     <Screen edges={['left', 'right', 'bottom']}>
@@ -132,6 +126,30 @@ export function DocumentViewerScreen({ spaceId, sourceId, name, mimeType }: Prop
             onError={() => setImageFailed(true)}
           />
         </View>
+      ) : !isImage && url ? (
+        <View style={styles.pdfContainer}>
+          <DocumentPdf
+            sourceUrl={url}
+            progress={pdfProgress}
+            onLoadProgress={setPdfProgress}
+            onLoadComplete={(numberOfPages) => {
+              setPageCount(numberOfPages);
+              setPdfProgress(1);
+            }}
+            onPageChanged={setPage}
+            onError={() => setError('open')}
+            loadingLabel={fr.documents.viewer.pdfLoading}
+            openLabel={fr.documents.viewer.open}
+            webHint={fr.documents.viewer.pdfWebHint}
+          />
+          {pageCount > 0 ? (
+            <View style={styles.pdfFooter}>
+              <AppText variant="caption">
+                {fr.documents.viewer.page} {page} / {pageCount}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
       ) : (
         <View style={styles.center}>
           <Ionicons
@@ -142,13 +160,6 @@ export function DocumentViewerScreen({ spaceId, sourceId, name, mimeType }: Prop
           <AppText variant="body" style={styles.message}>
             {isImage ? fr.documents.viewer.errors.unknown : fr.documents.viewer.pdfHint}
           </AppText>
-          {!isImage && url ? (
-            <Pressable onPress={openPdf} accessibilityRole="button" style={styles.button}>
-              <AppText variant="button" style={styles.buttonText}>
-                {fr.documents.viewer.open}
-              </AppText>
-            </Pressable>
-          ) : null}
           {isImage ? (
             <Pressable onPress={retry} accessibilityRole="button" style={styles.button}>
               <AppText variant="button" style={styles.buttonText}>
@@ -179,6 +190,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   image: { flex: 1, width: '100%' },
+  pdfContainer: {
+    flex: 1,
+    margin: spacing.md,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    backgroundColor: colors.surface,
+  },
+  pdfFooter: {
+    alignItems: 'center',
+    padding: spacing.sm,
+    backgroundColor: colors.surface,
+  },
   button: {
     minHeight: 48,
     paddingHorizontal: spacing.xl,
