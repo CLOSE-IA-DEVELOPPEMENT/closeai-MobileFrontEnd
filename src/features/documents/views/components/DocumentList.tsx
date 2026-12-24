@@ -3,11 +3,15 @@ import { AppText } from '@/shared/ui';
 import { colors, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import type { DocumentsErrorKind } from '../../models/document.type';
+import type { DocumentItem, DocumentsErrorKind } from '../../models/document.type';
 import { useDocumentListViewModel } from '../../viewmodels/useDocumentListViewModel';
 import { DocumentRow } from './DocumentRow';
 
-type Props = { spaceId: string; canImport?: boolean };
+type Props = {
+  spaceId: string;
+  canImport?: boolean;
+  onOpenDocument?: (item: DocumentItem) => void;
+};
 
 function ErrorMessage({ kind }: { kind: DocumentsErrorKind }) {
   return (
@@ -19,7 +23,7 @@ function ErrorMessage({ kind }: { kind: DocumentsErrorKind }) {
   );
 }
 
-export function DocumentList({ spaceId, canImport = true }: Props) {
+export function DocumentList({ spaceId, canImport = true, onOpenDocument }: Props) {
   const { items, isLoading, isRefreshing, error, refresh, retry } =
     useDocumentListViewModel(spaceId);
 
@@ -48,7 +52,9 @@ export function DocumentList({ spaceId, canImport = true }: Props) {
       style={styles.list}
       data={items}
       keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <DocumentRow item={item} />}
+      renderItem={({ item }) => (
+        <DocumentRow item={item} onPress={onOpenDocument ? () => onOpenDocument(item) : undefined} />
+      )}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       contentContainerStyle={items.length === 0 ? styles.emptyContent : styles.content}
       // Erreur alors qu'on a déjà une liste : bandeau au-dessus, la liste reste visible.

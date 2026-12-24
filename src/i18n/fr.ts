@@ -155,6 +155,22 @@ export const fr = {
     emptyHint: 'Importez un PDF ou une image pour commencer.',
     emptyHintReadOnly: 'Les documents publiés par votre école apparaîtront ici.',
     retry: 'Réessayer',
+    viewer: {
+      title: 'Document',
+      back: 'Retour aux documents',
+      loading: 'Ouverture du document…',
+      open: 'Ouvrir le PDF',
+      openHint: 'Ouvre le document disponible',
+      pdfHint: 'Le PDF va s’ouvrir avec le lecteur installé sur votre téléphone.',
+      retry: 'Réessayer',
+      errors: {
+        network: 'Impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.',
+        forbidden: 'Vous n’avez pas l’autorisation d’ouvrir ce document.',
+        not_found: 'Ce document ou cette version n’est plus disponible.',
+        open: 'Aucune application ne peut ouvrir ce PDF sur votre téléphone.',
+        unknown: 'Le document n’a pas pu être ouvert. Réessayez.',
+      },
+    },
     errors: {
       network: 'Impossible de joindre le serveur. Vérifiez votre connexion internet.',
       forbidden: 'Vous n’avez pas accès aux documents de cet espace.',

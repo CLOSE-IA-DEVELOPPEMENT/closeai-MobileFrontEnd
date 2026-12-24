@@ -51,6 +51,13 @@ export type UploadOptions = {
   signal?: AbortSignal;
 };
 
+export type DocumentDownloadErrorKind = 'network' | 'forbidden' | 'not_found' | 'unknown';
+export type DocumentDownloadError = Error & { kind: DocumentDownloadErrorKind };
+
+function createDocumentDownloadError(kind: DocumentDownloadErrorKind): DocumentDownloadError {
+  return Object.assign(new Error(kind), { kind });
+}
+
 async function mockUpload(spaceId: string, file: PickedFile, { onProgress, signal }: UploadOptions) {
   if (MOCK_UPLOAD_ERROR) {
     await wait(600);
@@ -152,6 +159,45 @@ export async function listDocuments(spaceId: string): Promise<DocumentItem[]> {
       }
     }
     throw createDocumentsError('unknown');
+  }
+}
+
+export async function getDocumentDownloadUrl(
+  spaceId: string,
+  sourceId: string,
+  version?: number,
+): Promise<{ url: string; expiresIn: number }> {
+  if (!isApiConfigured) throw createDocumentDownloadError('network');
+
+  try {
+    const params = version === undefined ? undefined : { version };
+    const { data } = await httpClient.get<{ url: string; expiresIn: number }>(
+      `/spaces/${encodeURIComponent(spaceId)}/sources/${encodeURIComponent(sourceId)}/download`,
+      { params },
+    );
+    if (!data.url || !Number.isFinite(data.expiresIn) || data.expiresIn <= 0) {
+      throw createDocumentDownloadError('unknown');
+    }
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      if (!error.response) throw createDocumentDownloadError('network');
+      if (error.response.status === 401 || error.response.status === 403) {
+        throw createDocumentDownloadError('forbidden');
+      }
+      if (error.response.status === 404) {
+        throw createDocumentDownloadError('not_found');
+      }
+    }
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'kind' in error &&
+      typeof error.kind === 'string'
+    ) {
+      throw error;
+    }
+    throw createDocumentDownloadError('unknown');
   }
 }
 

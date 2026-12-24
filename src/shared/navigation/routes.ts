@@ -12,6 +12,11 @@ export const routes = {
   home: '/home',
   spaces: '/spaces',
   spaceDetail: (id: string): Href => ({ pathname: '/spaces/[id]', params: { id } }),
+  document: (sourceId: string, spaceId: string, name: string, mimeType: string): Href =>
+    ({
+      pathname: '/document/[sourceId]',
+      params: { sourceId, spaceId, name, mimeType },
+    }) as Href,
 
  
   assistanceAR: soon(fr.destinations.assistanceAR),
