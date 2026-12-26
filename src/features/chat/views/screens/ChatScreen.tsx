@@ -1,0 +1,294 @@
+import type { Reference } from '@/features/references';
+import { fr } from '@/i18n';
+import { isApiConfigured } from '@/shared/api/httpClient';
+import { routes } from '@/shared/navigation/routes';
+import { AppText, RoundButton, Screen, ScreenHeader } from '@/shared/ui';
+import { colors, radius, spacing } from '@/themes';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  Share,
+  StyleSheet,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ChatMessage } from '../../models/chatState';
+import { deleteConversation } from '../../services/conversationService';
+import { copyToClipboard } from '../../services/clipboardService';
+import { reportMessage, saveMessage, unsaveMessage } from '../../services/messageActionService';
+import { isLocalId } from '../../utils/adoptServerIds';
+import { toPlainText } from '../../utils/messageSegments';
+import { useChatViewModel } from '../../viewmodels/useChatViewModel';
+import { useToast } from '../../viewmodels/useToast';
+import { ChatComposer } from '../components/ChatComposer';
+import { ConversationOptionsSheet } from '../components/ConversationOptionsSheet';
+import { MessageBubble } from '../components/MessageBubble';
+import { OfflineBanner } from '../components/OfflineBanner';
+import { RenameDialog } from '../components/RenameDialog';
+import { ScopeChip } from '../components/ScopeChip';
+import { SpacePickerSheet } from '../components/SpacePickerSheet';
+import { Toast } from '../components/Toast';
+
+type Props = { conversationId: string; initialSpaceId: string | null };
+
+export function ChatScreen({ conversationId, initialSpaceId }: Props) {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const vm = useChatViewModel(conversationId, initialSpaceId);
+  const toast = useToast();
+
+  const [sheet, setSheet] = useState<'options' | 'rename' | 'space' | null>(null);
+  const [markedSaved, setMarkedSaved] = useState<Set<string>>(new Set());
+  const [markedUnsaved, setMarkedUnsaved] = useState<Set<string>>(new Set());
+  const isSaved = (message: ChatMessage) =>
+    markedSaved.has(message.id) || (message.saved === true && !markedUnsaved.has(message.id));
+  const [draft, setDraft] = useState<{ text: string; key: number } | null>(null);
+  const listRef = useRef<FlatList<ChatMessage>>(null);
+  const stickToBottom = useRef(true);
+
+  const openReference = useCallback(
+    (reference: Reference) => router.push(routes.reference(reference.id)),
+    [router],
+  );
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    // L'utilisateur qui remonte lire garde sa position : pas de défilement automatique.
+    stickToBottom.current = contentSize.height - (contentOffset.y + layoutMeasurement.height) < 80;
+  };
+
+  const handleSend = (text: string) => {
+    stickToBottom.current = true;
+    vm.send(text);
+  };
+
+  // ---------- Actions sur une réponse ----------
+  const withServerId = (message: ChatMessage, run: (id: string) => Promise<void>) => {
+    if (isApiConfigured && isLocalId(message.id)) {
+      toast.show(fr.chat.toasts.notReady);
+      return;
+    }
+    run(message.id).catch(() => toast.show(fr.chat.toasts.actionFailed));
+  };
+
+  const copy = async (message: ChatMessage) => {
+    const copied = await copyToClipboard(toPlainText(message.content));
+    toast.show(copied ? fr.chat.toasts.copied : fr.chat.toasts.copyUnavailable);
+  };
+
+  const share = async (message: ChatMessage) => {
+    const sources = message.references
+      .map((reference) => `[${reference.marker}] ${reference.documentName}${reference.page !== null ? `, p. ${reference.page}` : ''}`)
+      .join('\n');
+    try {
+      await Share.share({ message: [toPlainText(message.content), sources].filter(Boolean).join('\n\n') });
+    } catch {
+      toast.show(fr.chat.toasts.actionFailed);
+    }
+  };
+
+  const toggleSave = (message: ChatMessage) =>
+    withServerId(message, async (id) => {
+      const was = isSaved(message);
+      if (was) await unsaveMessage(id);
+      else await saveMessage(id);
+      const flip = (set: Set<string>, add: boolean) => {
+        const next = new Set(set);
+        if (add) next.add(message.id);
+        else next.delete(message.id);
+        return next;
+      };
+      setMarkedSaved((current) => flip(current, !was));
+      setMarkedUnsaved((current) => flip(current, was));
+      toast.show(was ? fr.chat.toasts.unsaved : fr.chat.toasts.saved);
+    });
+
+  const report = (message: ChatMessage) =>
+    Alert.alert(fr.chat.reportTitle, fr.chat.reportMessage, [
+      { text: fr.chat.sheet.cancel, style: 'cancel' },
+      {
+        text: fr.chat.actions.report,
+        onPress: () =>
+          withServerId(message, async (id) => {
+            await reportMessage(id);
+            toast.show(fr.chat.toasts.reported);
+          }),
+      },
+    ]);
+
+  // ---------- Conversation ----------
+  const confirmDelete = () => {
+    setSheet(null);
+    Alert.alert(fr.chat.deleteTitle, fr.chat.deleteMessage, [
+      { text: fr.chat.sheet.cancel, style: 'cancel' },
+      {
+        text: fr.chat.deleteConfirm,
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            if (vm.conversationId) await deleteConversation(vm.conversationId);
+            router.back();
+          } catch {
+            toast.show(fr.chat.toasts.actionFailed);
+          }
+        },
+      },
+    ]);
+  };
+
+  const lastUserQuestion = [...vm.messages].reverse().find((message) => message.role === 'user')?.content ?? '';
+  const lastIndex = vm.messages.length - 1;
+  const hasConversation = vm.conversationId !== null;
+
+  return (
+    <Screen edges={['left', 'right']}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScreenHeader
+          title={vm.title ?? fr.chat.newConversation}
+          compact
+          onBack={() => router.back()}
+          backLabel={fr.chat.back}
+          right={
+            hasConversation ? (
+              <RoundButton icon="ellipsis-horizontal" label={fr.chat.options} onPress={() => setSheet('options')} />
+            ) : undefined
+          }
+        />
+        {vm.isOffline ? <OfflineBanner /> : null}
+        <ScopeChip spaceName={vm.scope.spaceName} onPress={() => setSheet('space')} />
+
+        <View style={styles.flex}>
+          {vm.isLoadingHistory ? (
+            <View style={styles.center}>
+              <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+          ) : vm.historyError ? (
+            <View style={styles.center} accessibilityRole="alert">
+              <AppText style={styles.message}>
+                {vm.historyError === 'network'
+                  ? fr.chat.historyErrors.network
+                  : vm.historyError === 'not_found'
+                    ? fr.chat.historyErrors.not_found
+                    : fr.chat.historyErrors.other}
+              </AppText>
+              {vm.historyError !== 'not_found' ? (
+                <Pressable onPress={vm.reloadHistory} accessibilityRole="button" style={styles.retry}>
+                  <AppText variant="button" style={styles.retryText}>
+                    {fr.chat.retry}
+                  </AppText>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : vm.messages.length === 0 ? (
+            <View style={styles.center}>
+              <View style={styles.iconBox}>
+                <Ionicons name="chatbubble-ellipses-outline" size={32} color={colors.primary} />
+              </View>
+              <AppText variant="title" style={styles.emptyTitle}>
+                {fr.chat.emptyChatTitle}
+              </AppText>
+              <AppText style={styles.message}>{fr.chat.emptyChatMessage}</AppText>
+            </View>
+          ) : (
+            <FlatList
+              ref={listRef}
+              data={vm.messages}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item, index }) => (
+                <MessageBubble
+                  message={item}
+                  isLast={index === lastIndex}
+                  saved={isSaved(item)}
+                  onOpenReference={openReference}
+                  onRetry={vm.retry}
+                  onRephrase={() => setDraft({ text: lastUserQuestion, key: Date.now() })}
+                  onChangeSpace={() => setSheet('space')}
+                  onCopy={() => void copy(item)}
+                  onSave={() => toggleSave(item)}
+                  onShare={() => void share(item)}
+                  onReport={() => report(item)}
+                />
+              )}
+              ItemSeparatorComponent={() => <View style={styles.separator} />}
+              contentContainerStyle={styles.list}
+              onScroll={onScroll}
+              scrollEventThrottle={32}
+              onContentSizeChange={() => {
+                if (stickToBottom.current) listRef.current?.scrollToEnd({ animated: true });
+              }}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            />
+          )}
+        </View>
+
+        <View style={{ paddingBottom: insets.bottom }}>
+          <ChatComposer streaming={vm.isStreaming} onSend={handleSend} onStop={vm.stop} draft={draft} />
+        </View>
+      </KeyboardAvoidingView>
+
+      <Toast message={toast.message} bottom={insets.bottom + 150} />
+
+      <ConversationOptionsSheet
+        title={vm.title}
+        visible={sheet === 'options'}
+        onClose={() => setSheet(null)}
+        onRename={() => setSheet('rename')}
+        onChangeSpace={() => setSheet('space')}
+        onDelete={confirmDelete}
+      />
+      <RenameDialog
+        visible={sheet === 'rename'}
+        initialTitle={vm.title ?? ''}
+        onCancel={() => setSheet(null)}
+        onConfirm={async (title) => {
+          setSheet(null);
+          toast.show((await vm.rename(title)) ? fr.chat.toasts.renamed : fr.chat.toasts.actionFailed);
+        }}
+      />
+      <SpacePickerSheet
+        visible={sheet === 'space'}
+        currentSpaceId={vm.scope.spaceId}
+        onClose={() => setSheet(null)}
+        onPick={async (spaceId, spaceName) => {
+          setSheet(null);
+          toast.show((await vm.changeSpace(spaceId, spaceName)) ? fr.chat.toasts.spaceChanged : fr.chat.toasts.actionFailed);
+        }}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  list: { padding: spacing.md, paddingBottom: spacing.lg },
+  separator: { height: spacing.md },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg, gap: spacing.md },
+  iconBox: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.peach,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyTitle: { fontSize: 20, textAlign: 'center' },
+  message: { textAlign: 'center' },
+  retry: {
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.accent,
+    justifyContent: 'center',
+  },
+  retryText: { color: colors.onAccent },
+});

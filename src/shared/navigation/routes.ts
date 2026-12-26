@@ -37,9 +37,15 @@ export const routes = {
   assistanceAR: soon(fr.destinations.assistanceAR),
   profile: soon(fr.destinations.profile),
   search: soon(fr.destinations.search),
-  conversations: soon(fr.destinations.conversations),
+  conversations: '/conversations',
+  conversation: (id: string, spaceId?: string): Href => ({
+    pathname: '/conversations/[id]',
+    params: spaceId ? { id, spaceId } : { id },
+  }),
+  savedAnswers: '/saved',
   offlineSync: soon(fr.destinations.offlineSync),
-  newConversation: soon(fr.destinations.newConversation),
+  // « new » = brouillon : la conversation est créée à l'envoi de la première question.
+  newConversation: { pathname: '/conversations/[id]', params: { id: 'new' } } as Href,
   notifications: soon(fr.destinations.notifications),
     history: soon(fr.menu.history),
   settings: soon(fr.menu.settings),

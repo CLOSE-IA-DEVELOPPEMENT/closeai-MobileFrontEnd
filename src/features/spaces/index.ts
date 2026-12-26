@@ -4,3 +4,4 @@ export { SpacesScreen } from './views/screens/SpacesScreen';
 export { spaceDetailsLine } from './utils/spaceDetails';
 export { toneFor } from './utils/folderTone';
 export { useSpacesViewModel } from './viewmodels/useSpacesViewModel';
+export { listSpaces } from './services/spaceService';

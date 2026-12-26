@@ -24,7 +24,7 @@ export function useMenuViewModel() {
   const items: MenuItem[] = [
     { key: 'home', label: fr.menu.home, icon: 'home-outline', href: routes.home, active: pathname === '/home' },
     { key: 'spaces', label: fr.menu.spaces, icon: 'folder-open-outline', href: routes.spaces, active: pathname.startsWith('/spaces') },
-    { key: 'conversations', label: fr.menu.conversations, icon: 'chatbubbles-outline', href: routes.conversations, active: false },
+    { key: 'conversations', label: fr.menu.conversations, icon: 'chatbubbles-outline', href: routes.conversations, active: pathname.startsWith('/conversations') },
     { key: 'history', label: fr.menu.history, icon: 'time-outline', href: routes.history, active: false },
     { key: 'profile', label: fr.menu.profile, icon: 'person-outline', href: routes.profile, active: false },
     {

@@ -1,0 +1,214 @@
+import { ReferenceCard, type Reference } from '@/features/references';
+import { fr } from '@/i18n';
+import { AppText } from '@/shared/ui';
+import { colors, radius, spacing, statusColors } from '@/themes';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { ChatMessage } from '../../models/chatState';
+import { MessageActions } from './MessageActions';
+import { MessageText } from './MessageText';
+import { StreamingDots } from './StreamingDots';
+
+type Props = {
+  message: ChatMessage;
+  isLast: boolean;
+  saved: boolean;
+  onOpenReference: (reference: Reference) => void;
+  onRetry: () => void;
+  onRephrase: () => void;
+  onChangeSpace: () => void;
+  onCopy: () => void;
+  onSave: () => void;
+  onShare: () => void;
+  onReport: () => void;
+};
+
+export function MessageBubble(props: Props) {
+  const { message } = props;
+  return message.role === 'user' ? <UserBubble message={message} onRetry={props.onRetry} /> : <AssistantBubble {...props} />;
+}
+
+function UserBubble({ message, onRetry }: { message: ChatMessage; onRetry: () => void }) {
+  return (
+    <View style={styles.userRow}>
+      <View style={styles.userBubble}>
+        <AppText style={styles.userText}>{message.content}</AppText>
+      </View>
+      {message.queued ? (
+        <View style={styles.queued} accessibilityLiveRegion="polite">
+          <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
+          <AppText variant="caption" style={styles.queuedText}>
+            <AppText variant="caption" style={styles.queuedStrong}>{fr.chat.queuedTitle}</AppText>
+            {` — ${fr.chat.queuedMessage}`}
+          </AppText>
+        </View>
+      ) : null}
+      {message.status === 'error' ? (
+        <Pressable onPress={onRetry} accessibilityRole="button" style={styles.retryInline}>
+          <Ionicons name="refresh" size={16} color={colors.link} />
+          <AppText variant="link">{fr.chat.retryAnswer}</AppText>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function AssistantBubble({
+  message,
+  isLast,
+  saved,
+  onOpenReference,
+  onRetry,
+  onRephrase,
+  onChangeSpace,
+  onCopy,
+  onSave,
+  onShare,
+  onReport,
+}: Props) {
+  const waiting = (message.status === 'sending' || message.status === 'streaming') && message.content === '';
+  const streaming = message.status === 'streaming';
+  const insufficient = message.status === 'insufficient';
+  const failed = message.status === 'error';
+  const finished = message.status === 'done' || insufficient;
+
+  return (
+    <View style={styles.assistantRow}>
+      <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no">
+        <AppText style={styles.avatarText}>C</AppText>
+      </View>
+      <View style={styles.assistantBubble}>
+        {waiting ? <StreamingDots /> : null}
+
+        {insufficient ? (
+          <View style={styles.insufficient} accessibilityRole="alert">
+            <Ionicons name="information-circle-outline" size={22} color={colors.info} />
+            <AppText style={styles.insufficientText}>{fr.chat.insufficient}</AppText>
+          </View>
+        ) : message.content !== '' ? (
+          <MessageText
+            content={message.content}
+            references={message.references}
+            streaming={streaming}
+            onMarkerPress={onOpenReference}
+          />
+        ) : null}
+
+        {!insufficient && message.references.length > 0 ? (
+          <View style={styles.sources}>
+            <AppText variant="caption" style={styles.sourcesTitle}>
+              {fr.chat.sources}
+            </AppText>
+            {message.references.map((reference) => (
+              <ReferenceCard key={reference.id} reference={reference} onPress={onOpenReference} />
+            ))}
+          </View>
+        ) : null}
+
+        {insufficient && isLast ? (
+          <View style={styles.outlineRow}>
+            <OutlineButton label={fr.chat.rephrase} onPress={onRephrase} />
+            <OutlineButton label={fr.chat.changeSpace} onPress={onChangeSpace} />
+          </View>
+        ) : null}
+
+        {failed ? (
+          <View style={styles.failure} accessibilityRole="alert">
+            <Ionicons name="alert-circle" size={18} color={statusColors.danger.text} />
+            <AppText variant="caption" style={styles.failureText}>
+              {fr.chat.failures[message.failure ?? 'server']}
+            </AppText>
+            {isLast ? (
+              <Pressable onPress={onRetry} accessibilityRole="button" style={styles.retryInline}>
+                <Ionicons name="refresh" size={16} color={colors.link} />
+                <AppText variant="link">{fr.chat.retryAnswer}</AppText>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+
+        {finished && !insufficient ? (
+          <MessageActions saved={saved} onCopy={onCopy} onSave={onSave} onShare={onShare} onReport={onReport} />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function OutlineButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.outline, pressed && styles.outlinePressed]}
+    >
+      <AppText variant="button" style={styles.outlineText}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  userRow: { alignItems: 'flex-end', gap: 4 },
+  userBubble: {
+    maxWidth: '85%',
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    borderBottomRightRadius: 4,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
+  },
+  userText: { color: colors.white, textAlign: 'left', fontSize: 15, lineHeight: 22 },
+  queued: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '85%' },
+  queuedText: { color: colors.textSecondary },
+  queuedStrong: { color: colors.textSecondary, fontWeight: '700' },
+  assistantRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  avatarText: { color: colors.white, fontWeight: '700', fontSize: 14 },
+  assistantBubble: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    borderTopLeftRadius: 4,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  sources: { gap: spacing.sm, marginTop: spacing.xs },
+  sourcesTitle: { color: colors.textMuted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
+  insufficient: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  insufficientText: { flex: 1, color: colors.textPrimary, textAlign: 'left', fontSize: 15, lineHeight: 22 },
+  outlineRow: { gap: spacing.sm },
+  outline: {
+    minHeight: 48,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  outlinePressed: { backgroundColor: colors.surfaceTint },
+  outlineText: { color: colors.primary },
+  failure: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: statusColors.danger.background,
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+  },
+  failureText: { flexShrink: 1, color: statusColors.danger.text },
+  retryInline: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
+});
