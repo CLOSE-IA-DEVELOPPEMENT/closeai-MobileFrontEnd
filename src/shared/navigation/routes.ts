@@ -1,16 +1,19 @@
 import { fr } from '@/i18n';
 import type { Href } from 'expo-router';
 
-
 const soon = (title: string): Href => ({ pathname: '/coming-soon', params: { title } });
+
 // Ce qu'il faut pour ouvrir un document dans le visualiseur.
 export type DocumentTarget = {
   documentId: string;
   spaceId: string;
   name: string;
   kind: 'pdf' | 'image';
-  page: number | null; 
-    version: string | null; 
+  page: number | null;
+  version: string | null;
+  // Si le document est ouvert depuis une réponse : numéro de la source et passage cité.
+  marker?: number | null;
+  excerpt?: string | null;
 };
 
 export const routes = {
@@ -20,9 +23,9 @@ export const routes = {
   home: '/home',
   spaces: '/spaces',
   spaceDetail: (id: string): Href => ({ pathname: '/spaces/[id]', params: { id } }),
-    reference: (id: string): Href => ({ pathname: '/references/[id]', params: { id } }),
- 
-    document: (target: DocumentTarget): Href => ({
+  reference: (id: string): Href => ({ pathname: '/references/[id]', params: { id } }),
+
+  document: (target: DocumentTarget): Href => ({
     pathname: '/documents/[id]',
     params: {
       id: target.documentId,
@@ -31,9 +34,11 @@ export const routes = {
       kind: target.kind,
       page: target.page === null ? '' : String(target.page),
       version: target.version ?? '',
+      marker: target.marker ? String(target.marker) : '',
+      excerpt: (target.excerpt ?? '').slice(0, 500),
     },
   }),
- 
+
   assistanceAR: soon(fr.destinations.assistanceAR),
   profile: soon(fr.destinations.profile),
   search: soon(fr.destinations.search),
@@ -47,7 +52,7 @@ export const routes = {
   // « new » = brouillon : la conversation est créée à l'envoi de la première question.
   newConversation: { pathname: '/conversations/[id]', params: { id: 'new' } } as Href,
   notifications: soon(fr.destinations.notifications),
-    history: soon(fr.menu.history),
+  history: soon(fr.menu.history),
   settings: soon(fr.menu.settings),
   about: soon(fr.menu.about),
 } as const;

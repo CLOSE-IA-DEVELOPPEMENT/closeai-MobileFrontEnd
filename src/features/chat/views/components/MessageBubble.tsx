@@ -8,11 +8,14 @@ import type { ChatMessage } from '../../models/chatState';
 import { MessageActions } from './MessageActions';
 import { MessageText } from './MessageText';
 import { StreamingDots } from './StreamingDots';
+import { formatClock } from '../../utils/groupByDate';
 
 type Props = {
   message: ChatMessage;
   isLast: boolean;
   saved: boolean;
+    speaking: boolean;
+  onSpeak: () => void;
   onOpenReference: (reference: Reference) => void;
   onRetry: () => void;
   onRephrase: () => void;
@@ -34,12 +37,21 @@ function UserBubble({ message, onRetry }: { message: ChatMessage; onRetry: () =>
       <View style={styles.userBubble}>
         <AppText style={styles.userText}>{message.content}</AppText>
       </View>
-      {message.queued ? (
+            {!message.queued ? (
+        <AppText variant="caption" style={styles.time}>
+          {formatClock(message.createdAt)}
+        </AppText>
+      ) : null}
+            {message.queued ? (
         <View style={styles.queued} accessibilityLiveRegion="polite">
-          <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
+          <View style={styles.queuedTitleRow}>
+            <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
+            <AppText variant="caption" style={styles.queuedText}>
+              {fr.chat.queuedTitle}
+            </AppText>
+          </View>
           <AppText variant="caption" style={styles.queuedText}>
-            <AppText variant="caption" style={styles.queuedStrong}>{fr.chat.queuedTitle}</AppText>
-            {` — ${fr.chat.queuedMessage}`}
+            {fr.chat.queuedMessage}
           </AppText>
         </View>
       ) : null}
@@ -57,6 +69,8 @@ function AssistantBubble({
   message,
   isLast,
   saved,
+    speaking,
+  onSpeak,
   onOpenReference,
   onRetry,
   onRephrase,
@@ -126,9 +140,22 @@ function AssistantBubble({
             ) : null}
           </View>
         ) : null}
+                {finished ? (
+          <AppText variant="caption" style={styles.timeAssistant}>
+            {formatClock(message.createdAt)}
+          </AppText>
+        ) : null}
 
         {finished && !insufficient ? (
-          <MessageActions saved={saved} onCopy={onCopy} onSave={onSave} onShare={onShare} onReport={onReport} />
+                  <MessageActions
+            saved={saved}
+            speaking={speaking}
+            onSpeak={onSpeak}
+            onCopy={onCopy}
+            onSave={onSave}
+            onShare={onShare}
+            onReport={onReport}
+          />
         ) : null}
       </View>
     </View>
@@ -160,7 +187,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   userText: { color: colors.white, textAlign: 'left', fontSize: 15, lineHeight: 22 },
-  queued: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '85%' },
+    queued: { alignItems: 'flex-end', gap: 2, maxWidth: '85%' },
+  queuedTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    time: { color: colors.textMuted, fontSize: 11 },
+  timeAssistant: { color: colors.textMuted, fontSize: 11, alignSelf: 'flex-end' },
   queuedText: { color: colors.textSecondary },
   queuedStrong: { color: colors.textSecondary, fontWeight: '700' },
   assistantRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },

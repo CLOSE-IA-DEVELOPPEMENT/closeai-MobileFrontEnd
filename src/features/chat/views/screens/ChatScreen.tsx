@@ -1,4 +1,4 @@
-import type { Reference } from '@/features/references';
+import { ReferenceSheet, type Reference } from '@/features/references';
 import { fr } from '@/i18n';
 import { isApiConfigured } from '@/shared/api/httpClient';
 import { routes } from '@/shared/navigation/routes';
@@ -6,7 +6,7 @@ import { AppText, RoundButton, Screen, ScreenHeader } from '@/shared/ui';
 import { colors, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -26,7 +26,9 @@ import { deleteConversation } from '../../services/conversationService';
 import { copyToClipboard } from '../../services/clipboardService';
 import { reportMessage, saveMessage, unsaveMessage } from '../../services/messageActionService';
 import { isLocalId } from '../../utils/adoptServerIds';
-import { toPlainText } from '../../utils/messageSegments';
+import { speak, stopSpeaking } from '../../services/speechService';
+import { toPlainText, toSpeechText } from '../../utils/messageSegments';
+import type { VoiceFailure } from '../../utils/voice';
 import { useChatViewModel } from '../../viewmodels/useChatViewModel';
 import { useToast } from '../../viewmodels/useToast';
 import { ChatComposer } from '../components/ChatComposer';
@@ -37,6 +39,8 @@ import { RenameDialog } from '../components/RenameDialog';
 import { ScopeChip } from '../components/ScopeChip';
 import { SpacePickerSheet } from '../components/SpacePickerSheet';
 import { Toast } from '../components/Toast';
+import { isSameDay } from '../../utils/groupByDate';
+import { DayDivider } from '../components/DayDivider';
 
 type Props = { conversationId: string; initialSpaceId: string | null };
 
@@ -51,13 +55,17 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
   const [markedUnsaved, setMarkedUnsaved] = useState<Set<string>>(new Set());
   const isSaved = (message: ChatMessage) =>
     markedSaved.has(message.id) || (message.saved === true && !markedUnsaved.has(message.id));
+
   const [draft, setDraft] = useState<{ text: string; key: number } | null>(null);
+    const [sheetReference, setSheetReference] = useState<Reference | null>(null);
+    const [speakingId, setSpeakingId] = useState<string | null>(null);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const stickToBottom = useRef(true);
 
-  const openReference = useCallback(
-    (reference: Reference) => router.push(routes.reference(reference.id)),
-    [router],
+    const openReference = useCallback(
+    // La source s'ouvre en feuille sur le chat (pas de changement d'écran).
+    (reference: Reference) => setSheetReference(reference),
+    [],
   );
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -70,6 +78,14 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     stickToBottom.current = true;
     vm.send(text);
   };
+    const onVoiceError = useCallback(
+    (failure: VoiceFailure) => toast.show(fr.chat.voice.errors[failure]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [toast.show],
+  );
+
+  // La lecture s'arrête quand on quitte l'écran.
+  useEffect(() => () => stopSpeaking(), []);
 
   // ---------- Actions sur une réponse ----------
   const withServerId = (message: ChatMessage, run: (id: string) => Promise<void>) => {
@@ -78,6 +94,18 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
       return;
     }
     run(message.id).catch(() => toast.show(fr.chat.toasts.actionFailed));
+  };
+    const toggleSpeak = (message: ChatMessage) => {
+    if (speakingId === message.id) {
+      stopSpeaking();
+      setSpeakingId(null);
+      return;
+    }
+    const started = speak(toSpeechText(message.content), () =>
+      setSpeakingId((current) => (current === message.id ? null : current)),
+    );
+    if (started) setSpeakingId(message.id);
+    else toast.show(fr.chat.toasts.speechUnavailable);
   };
 
   const copy = async (message: ChatMessage) => {
@@ -203,20 +231,27 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
               ref={listRef}
               data={vm.messages}
               keyExtractor={(item) => item.id}
-              renderItem={({ item, index }) => (
-                <MessageBubble
-                  message={item}
-                  isLast={index === lastIndex}
-                  saved={isSaved(item)}
-                  onOpenReference={openReference}
-                  onRetry={vm.retry}
-                  onRephrase={() => setDraft({ text: lastUserQuestion, key: Date.now() })}
-                  onChangeSpace={() => setSheet('space')}
-                  onCopy={() => void copy(item)}
-                  onSave={() => toggleSave(item)}
-                  onShare={() => void share(item)}
-                  onReport={() => report(item)}
-                />
+                            renderItem={({ item, index }) => (
+                <View>
+                  {index === 0 || !isSameDay(vm.messages[index - 1].createdAt, item.createdAt) ? (
+                    <DayDivider iso={item.createdAt} />
+                  ) : null}
+                  <MessageBubble
+                    message={item}
+                    isLast={index === lastIndex}
+                    saved={isSaved(item)}
+                    speaking={speakingId === item.id}
+                    onSpeak={() => toggleSpeak(item)}
+                    onOpenReference={openReference}
+                    onRetry={vm.retry}
+                    onRephrase={() => setDraft({ text: lastUserQuestion, key: Date.now() })}
+                    onChangeSpace={() => setSheet('space')}
+                    onCopy={() => void copy(item)}
+                    onSave={() => toggleSave(item)}
+                    onShare={() => void share(item)}
+                    onReport={() => report(item)}
+                  />
+                </View>
               )}
               ItemSeparatorComponent={() => <View style={styles.separator} />}
               contentContainerStyle={styles.list}
@@ -232,9 +267,39 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
         </View>
 
         <View style={{ paddingBottom: insets.bottom }}>
-          <ChatComposer streaming={vm.isStreaming} onSend={handleSend} onStop={vm.stop} draft={draft} />
+                   <ChatComposer
+            streaming={vm.isStreaming}
+            onSend={handleSend}
+            onStop={vm.stop}
+            draft={draft}
+            offline={vm.isOffline}
+            onVoiceError={onVoiceError}
+          />
         </View>
       </KeyboardAvoidingView>
+            <ReferenceSheet
+        reference={sheetReference}
+        onClose={() => setSheetReference(null)}
+        onOpenDocument={(reference) => {
+          setSheetReference(null);
+          router.push(
+            routes.document({
+              documentId: reference.documentId,
+              spaceId: reference.spaceId,
+              name: reference.documentName,
+              kind: reference.kind,
+              page: reference.page,
+              version: reference.version || null,
+              marker: reference.marker,
+              excerpt: reference.excerpt,
+            }),
+          );
+        }}
+        onCopyExcerpt={async (reference) => {
+          const copied = await copyToClipboard(reference.excerpt);
+          toast.show(copied ? fr.chat.toasts.excerptCopied : fr.chat.toasts.copyUnavailable);
+        }}
+      />
 
       <Toast message={toast.message} bottom={insets.bottom + 150} />
 

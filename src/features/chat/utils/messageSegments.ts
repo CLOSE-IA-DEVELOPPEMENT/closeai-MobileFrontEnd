@@ -37,3 +37,11 @@ export function splitSegments(content: string, knownMarkers: readonly number[]):
 export function toPlainText(content: string): string {
   return content.replace(/\*\*([^*\n]+)\*\*/g, '$1').trim();
 }
+// Texte lu à voix haute : sans le gras ni les marqueurs [1] [2], qu'on ne veut pas entendre.
+export function toSpeechText(content: string): string {
+  return content
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/\s*\[\d{1,2}\]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}

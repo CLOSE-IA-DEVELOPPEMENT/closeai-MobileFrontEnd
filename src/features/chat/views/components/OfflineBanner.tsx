@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 export function OfflineBanner() {
   return (
     <View style={styles.banner} accessibilityRole="alert" accessibilityLiveRegion="polite">
-      <Ionicons name="cloud-offline-outline" size={16} color={colors.white} />
+      <Ionicons name="cloud-offline-outline" size={16} color={colors.textSecondary} />
       <AppText variant="caption" style={styles.text}>
         {fr.chat.offlineBanner}
       </AppText>
@@ -21,8 +21,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
-    backgroundColor: colors.danger,
-    paddingVertical: 6,
+    backgroundColor: colors.surfaceTint,
+    paddingVertical: 8,
   },
-  text: { color: colors.white, fontWeight: '700' },
+  text: { color: colors.textSecondary, fontWeight: '600' },
 });

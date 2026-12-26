@@ -1,26 +1,36 @@
 import { colors, spacing } from '@/themes';
-import { useMemo } from 'react';
+import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import Pdf from 'react-native-pdf';
+import Pdf, { type PdfRef } from 'react-native-pdf';
 
 type Props = {
   uri: string;
   initialPage: number; // page à afficher à l'ouverture (à partir de 1)
+  scale: number; // zoom (1 = largeur de l'écran)
   onLoaded: (totalPages: number) => void;
   onPageChanged: (page: number, totalPages: number) => void;
+  onScaleChanged: (scale: number) => void;
   onError: () => void;
 };
 
+export type PdfViewerHandle = { goToPage: (page: number) => void };
 
-export function PdfViewer({ uri, initialPage, onLoaded, onPageChanged, onError }: Props) {
-  
+export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
+  { uri, initialPage, scale, onLoaded, onPageChanged, onScaleChanged, onError },
+  ref,
+) {
   const source = useMemo(() => ({ uri }), [uri]);
+  const pdf = useRef<PdfRef>(null);
+
+  useImperativeHandle(ref, () => ({ goToPage: (page) => pdf.current?.setPage(page) }), []);
 
   return (
     <View style={styles.container}>
       <Pdf
+        ref={pdf}
         source={source}
         page={initialPage}
+        scale={scale}
         fitPolicy={0}
         minScale={1}
         maxScale={4}
@@ -32,11 +42,12 @@ export function PdfViewer({ uri, initialPage, onLoaded, onPageChanged, onError }
         renderActivityIndicator={() => <ActivityIndicator color={colors.primary} />}
         onLoadComplete={(totalPages) => onLoaded(totalPages)}
         onPageChanged={(page, totalPages) => onPageChanged(page, totalPages)}
+        onScaleChanged={onScaleChanged}
         onError={() => onError()}
       />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.peach },

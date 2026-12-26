@@ -37,3 +37,30 @@ export function formatTime(updatedAt: string, now: Date = new Date()): string {
   const months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   return `${date.getDate()} ${months[date.getMonth()]}`;
 }
+const pad = (value: number) => String(value).padStart(2, '0');
+
+// « 09:31 » (heure locale du téléphone), toujours l'heure, quelle que soit la date.
+export function formatClock(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function isSameDay(a: string, b: string): boolean {
+  const first = new Date(a);
+  const second = new Date(b);
+  if (Number.isNaN(first.getTime()) || Number.isNaN(second.getTime())) return false;
+  return startOfDay(first) === startOfDay(second);
+}
+
+const MONTHS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+// Séparateur de jour : « today » / « yesterday » (à traduire) ou une date « 22 décembre 2026 ».
+export function dayLabel(iso: string, now: Date = new Date()): { key: 'today' | 'yesterday' } | { date: string } {
+  const date = new Date(iso);
+  const today = startOfDay(now);
+  const day = startOfDay(date);
+  if (day === today) return { key: 'today' };
+  if (day === today - DAY) return { key: 'yesterday' };
+  return { date: `${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}` };
+}

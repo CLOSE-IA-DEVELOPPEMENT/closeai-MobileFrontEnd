@@ -2,8 +2,10 @@ import { fr } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { colors, fontFamilyFor, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useVoiceInput } from '../../viewmodels/useVoiceInput';
+import type { VoiceFailure } from '../../utils/voice';
 
 type Props = {
   streaming: boolean;
@@ -11,20 +13,29 @@ type Props = {
   onStop: () => void;
   // Texte à placer dans la zone de saisie (« Reformuler ma question »).
   draft?: { text: string; key: number } | null;
+  // Dictée vocale : hors ligne (reconnaissance sur l'appareil) et signalement d'erreur.
+  offline?: boolean;
+  onVoiceError?: (failure: VoiceFailure) => void;
 };
 
-// Zone de saisie : champ, bouton d'envoi rond orange, bouton « Arrêter » pendant la réponse.
-export function ChatComposer({ streaming, onSend, onStop, draft }: Props) {
+// Zone de saisie : champ, micro, bouton d'envoi rond orange, bouton « Arrêter » pendant la réponse.
+export function ChatComposer({ streaming, onSend, onStop, draft, offline = false, onVoiceError }: Props) {
   const [value, setValue] = useState('');
   const [appliedKey, setAppliedKey] = useState<number | null>(null);
   if (draft && draft.key !== appliedKey) {
     setAppliedKey(draft.key);
     setValue(draft.text);
   }
+  const voice = useVoiceInput({
+    onChangeText: setValue,
+    onError: useCallback((failure: VoiceFailure) => onVoiceError?.(failure), [onVoiceError]),
+    offline,
+  });
   const canSend = value.trim().length > 0 && !streaming;
 
   const submit = () => {
     if (!canSend) return;
+    voice.stop();
     onSend(value);
     setValue('');
   };
@@ -52,6 +63,20 @@ export function ChatComposer({ streaming, onSend, onStop, draft }: Props) {
           style={styles.input}
         />
         <Pressable
+          onPress={() => void voice.toggle(value)}
+          disabled={streaming}
+          accessibilityRole="button"
+          accessibilityLabel={voice.isListening ? fr.chat.voice.stop : fr.chat.voice.start}
+          accessibilityState={{ selected: voice.isListening, disabled: streaming }}
+          style={[styles.mic, voice.isListening && styles.micActive, streaming && styles.sendDisabled]}
+        >
+          <Ionicons
+            name={voice.isListening ? 'stop' : 'mic-outline'}
+            size={22}
+            color={voice.isListening ? colors.white : colors.primary}
+          />
+        </Pressable>
+        <Pressable
           onPress={submit}
           disabled={!canSend}
           accessibilityRole="button"
@@ -61,6 +86,11 @@ export function ChatComposer({ streaming, onSend, onStop, draft }: Props) {
           <Ionicons name="arrow-up" size={22} color={colors.onAccent} />
         </Pressable>
       </View>
+      {voice.isListening ? (
+        <AppText variant="caption" style={styles.listening} accessibilityLiveRegion="polite">
+          {fr.chat.voice.listening}
+        </AppText>
+      ) : null}
       <AppText variant="caption" style={styles.footer}>
         {fr.chat.footer}
       </AppText>
@@ -116,6 +146,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  mic: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  micActive: { backgroundColor: colors.danger },
   sendDisabled: { opacity: 0.45 },
+  listening: { textAlign: 'center', color: colors.danger, fontWeight: '600' },
   footer: { textAlign: 'center', color: colors.textMuted, fontSize: 11, paddingBottom: spacing.xs },
 });
