@@ -23,12 +23,12 @@ function load(): SpeechModule | null {
 
 // Lance la lecture. Renvoie false si impossible (module absent de cette version de l'application).
 // onEnd est appelé quand la lecture finit, est arrêtée ou échoue.
-export function speak(text: string, onEnd: () => void): boolean {
+export function speak(text: string, onEnd: () => void, locale = 'fr-FR'): boolean {
   const module = load();
   if (!module) return false;
   try {
     void module.stop();
-    module.speak(text, { language: 'fr-FR', onDone: onEnd, onStopped: onEnd, onError: () => onEnd() });
+    module.speak(text, { language: locale, onDone: onEnd, onStopped: onEnd, onError: () => onEnd() });
     return true;
   } catch {
     return false;

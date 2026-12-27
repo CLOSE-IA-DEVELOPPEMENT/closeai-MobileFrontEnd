@@ -19,8 +19,9 @@ export function ReferenceSheet({ reference, onClose, onOpenDocument, onCopyExcer
   const insets = useSafeAreaInsets();
   const meta = reference
     ? [
-        reference.version ? fr.references.version(reference.version) : null,
+        reference.spaceName || null,
         reference.page !== null ? fr.references.page(reference.page) : fr.references.image,
+        reference.version ? fr.references.version(reference.version) : null,
       ]
         .filter(Boolean)
         .join(' · ')
@@ -108,7 +109,7 @@ export function ReferenceSheet({ reference, onClose, onOpenDocument, onCopyExcer
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   flex: { flex: 1 },
- backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
+ backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay },
   sheet: {
     maxHeight: '85%',
     backgroundColor: colors.surface,

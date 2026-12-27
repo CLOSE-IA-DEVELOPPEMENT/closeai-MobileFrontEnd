@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useVoiceInput } from '../../viewmodels/useVoiceInput';
+import { optionFor, voiceLocaleFor, type LanguageCode } from '../../utils/languages';
 import type { VoiceFailure } from '../../utils/voice';
 
 type Props = {
@@ -16,10 +17,22 @@ type Props = {
   // Dictée vocale : hors ligne (reconnaissance sur l'appareil) et signalement d'erreur.
   offline?: boolean;
   onVoiceError?: (failure: VoiceFailure) => void;
+  // Langue choisie (réponses et voix) et ouverture du sélecteur.
+  language?: LanguageCode;
+  onPressLanguage?: () => void;
 };
 
 // Zone de saisie : champ, micro, bouton d'envoi rond orange, bouton « Arrêter » pendant la réponse.
-export function ChatComposer({ streaming, onSend, onStop, draft, offline = false, onVoiceError }: Props) {
+export function ChatComposer({
+  streaming,
+  onSend,
+  onStop,
+  draft,
+  offline = false,
+  onVoiceError,
+  language = 'auto',
+  onPressLanguage,
+}: Props) {
   const [value, setValue] = useState('');
   const [appliedKey, setAppliedKey] = useState<number | null>(null);
   if (draft && draft.key !== appliedKey) {
@@ -30,6 +43,7 @@ export function ChatComposer({ streaming, onSend, onStop, draft, offline = false
     onChangeText: setValue,
     onError: useCallback((failure: VoiceFailure) => onVoiceError?.(failure), [onVoiceError]),
     offline,
+    locale: voiceLocaleFor(language),
   });
   const canSend = value.trim().length > 0 && !streaming;
 
@@ -62,6 +76,20 @@ export function ChatComposer({ streaming, onSend, onStop, draft, offline = false
           accessibilityLabel={fr.chat.placeholder}
           style={styles.input}
         />
+        {onPressLanguage ? (
+          <Pressable
+            onPress={onPressLanguage}
+            accessibilityRole="button"
+            accessibilityLabel={fr.chat.language.button(language === 'auto' ? fr.chat.language.auto : optionFor(language).label)}
+            hitSlop={6}
+            style={styles.language}
+          >
+            <AppText variant="caption" style={styles.languageText}>
+              {optionFor(language).short}
+            </AppText>
+            <Ionicons name="chevron-down" size={12} color={colors.primary} />
+          </Pressable>
+        ) : null}
         <Pressable
           onPress={() => void voice.toggle(value)}
           disabled={streaming}
@@ -146,6 +174,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  language: {
+    minHeight: 32,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: 8,
+    borderRadius: 16,
+    backgroundColor: colors.surfaceTint,
+  },
+  languageText: { color: colors.primary, fontWeight: '700', fontSize: 11 },
   mic: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   micActive: { backgroundColor: colors.danger },
   sendDisabled: { opacity: 0.45 },

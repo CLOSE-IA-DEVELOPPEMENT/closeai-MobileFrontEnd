@@ -5,7 +5,7 @@ export type StreamEvent =
   | { type: 'text'; delta: string } 
   | { type: 'references'; references: Reference[] } // les sources citées [1] [2]…
   | { type: 'insufficient' } 
-  | { type: 'done' } // fin normale du flux
+  | { type: 'done'; messageId?: string; userMessageId?: string } // fin normale du flux (+ identifiants enregistrés par le serveur)
   | { type: 'error'; message: string; code?: string }; // erreur (serveur ou réseau), voir codes ci-dessous
 
 

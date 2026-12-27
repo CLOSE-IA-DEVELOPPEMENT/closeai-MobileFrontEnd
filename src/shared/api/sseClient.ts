@@ -18,6 +18,8 @@ export type StreamRequest = {
   signal?: AbortSignal;
   // Mode simulé seulement : choisit le scénario joué.
   scenario?: ChatMockScenario;
+  // Langue imposée pour la réponse (« fr », « en »…). Absente : langue de la question.
+  language?: string;
   // Réglages pour les tests.
   idleTimeoutMs?: number;
   mockTimeScale?: number;
@@ -82,7 +84,10 @@ export async function streamAnswer(request: StreamRequest): Promise<StreamOutcom
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ question: request.question }),
+        body: JSON.stringify({
+          question: request.question,
+          ...(request.language ? { language: request.language } : {}),
+        }),
         signal: controller.signal,
       },
     );

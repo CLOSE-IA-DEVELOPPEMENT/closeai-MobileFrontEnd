@@ -11,6 +11,11 @@ export function failureFromCode(code?: string): FailureKind {
       return 'timeout';
     case CLIENT_ERROR.unsupported:
       return 'unsupported';
+    case 'HTTP_403':
+      return 'forbidden';
+    case 'RATE_LIMITED':
+    case 'HTTP_429':
+      return 'rate_limited';
     default:
       return 'server';
   }

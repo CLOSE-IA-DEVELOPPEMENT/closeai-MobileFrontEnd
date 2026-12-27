@@ -10,6 +10,10 @@ type Params = {
   update: (change: (message: ChatMessage) => ChatMessage) => void;
   signal?: AbortSignal;
   scenario?: ChatMockScenario;
+  // Langue imposée pour la réponse (absente : langue de la question).
+  language?: string;
+  // Appelé à la fin normale : identifiants des deux messages enregistrés par le serveur.
+  onDone?: (ids: { messageId?: string; userMessageId?: string }) => void;
   // Injectable pour les tests.
   stream?: typeof streamAnswer;
 };
@@ -21,6 +25,8 @@ export async function runExchange({
   update,
   signal,
   scenario,
+  language,
+  onDone,
   stream = streamAnswer,
 }: Params): Promise<StreamOutcome> {
   return stream({
@@ -28,6 +34,10 @@ export async function runExchange({
     question,
     signal,
     scenario,
-    onEvent: (event) => update((message) => applyStreamEvent(message, event)),
+    language,
+    onEvent: (event) => {
+      if (event.type === 'done') onDone?.({ messageId: event.messageId, userMessageId: event.userMessageId });
+      update((message) => applyStreamEvent(message, event));
+    },
   });
 }

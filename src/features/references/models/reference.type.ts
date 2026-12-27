@@ -11,6 +11,8 @@ export type Reference = {
   kind: ReferenceKind; 
   page: number | null; 
   excerpt: string; 
+  // Nom de l'espace du document (absent des anciennes réponses).
+  spaceName?: string | null;
 };
 
 export type ReferencesErrorKind = 'network' | 'forbidden' | 'not_found' | 'unknown';

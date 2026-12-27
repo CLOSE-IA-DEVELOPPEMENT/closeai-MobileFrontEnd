@@ -73,7 +73,11 @@ export function SwipeableRow({ children, onDelete }: Props) {
 const styles = StyleSheet.create({
   wrap: { borderRadius: radius.md, overflow: 'hidden' },
   action: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: colors.danger,
     alignItems: 'flex-end',
     justifyContent: 'center',

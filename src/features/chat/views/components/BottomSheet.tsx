@@ -58,7 +58,7 @@ export function SheetRow({
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.overlay },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
   },
-  rowText: { flex: 1 },
+  rowText: { flex: 1, textAlign: 'left' },
   pressed: { backgroundColor: colors.surfaceTint },
   danger: { color: colors.danger },
 });

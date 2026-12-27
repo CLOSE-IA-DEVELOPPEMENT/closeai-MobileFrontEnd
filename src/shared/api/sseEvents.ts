@@ -44,8 +44,15 @@ export function toStreamEvent(raw: RawSseEvent): StreamEvent | null {
     }
     case 'insufficient':
       return { type: 'insufficient' };
-    case 'done':
-      return { type: 'done' };
+    case 'done': {
+      const payload = parseJson(raw.data);
+      const record = isRecord(payload) ? payload : {};
+      return {
+        type: 'done',
+        ...(typeof record.messageId === 'string' ? { messageId: record.messageId } : {}),
+        ...(typeof record.userMessageId === 'string' ? { userMessageId: record.userMessageId } : {}),
+      };
+    }
     case 'error': {
       const payload = parseJson(raw.data);
       if (isRecord(payload)) {

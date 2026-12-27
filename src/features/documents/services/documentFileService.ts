@@ -1,4 +1,4 @@
-import { apiBaseUrl, getAccessToken, httpClient, isApiConfigured } from '@/shared/api/httpClient';
+import { apiBaseUrl, httpClient, isApiConfigured } from '@/shared/api/httpClient';
 import axios from 'axios';
 import { Directory, File, Paths } from 'expo-file-system';
 import {
@@ -55,21 +55,27 @@ function downloadPath(request: DocumentFileRequest): string {
   return `/spaces/${encodeURIComponent(request.spaceId)}/sources/${encodeURIComponent(request.documentId)}/download`;
 }
 
-// Quand le téléchargement échoue, on demande au serveur POURQUOI (requête sans corps) :
-// la bibliothèque de fichiers ne donne pas toujours le code HTTP de façon fiable.
-async function explainFailure(request: DocumentFileRequest): Promise<DocumentFileErrorKind> {
-  try {
-    await httpClient.head(downloadPath(request), { timeout: 8_000 });
-    return 'unknown';
-  } catch (error) {
-    if (!axios.isAxiosError(error)) return 'unknown';
-    if (!error.response) return 'network';
-    const status = error.response.status;
-    if (status === 401 || status === 403) return 'forbidden';
-    if (status === 404) return 'not_found';
-    if (status === 413) return 'too_large';
-    return 'unknown';
-  }
+function failureFrom(error: unknown): DocumentFileErrorKind {
+  if (!axios.isAxiosError(error)) return 'unknown';
+  if (!error.response) return 'network';
+  const status = error.response.status;
+  if (status === 401 || status === 403) return 'forbidden';
+  if (status === 404) return 'not_found';
+  if (status === 413) return 'too_large';
+  return 'unknown';
+}
+
+// Le serveur ne renvoie pas le fichier lui-même : il renvoie un lien temporaire { url, expiresIn }.
+// Ce lien est signé : on le télécharge SANS l'en-tête Authorization (sinon la signature est refusée).
+async function resolveDownloadUrl(request: DocumentFileRequest, signal?: AbortSignal): Promise<string> {
+  const version = request.version && /^\d+$/.test(request.version) ? Number(request.version) : undefined;
+  const { data } = await httpClient.get<{ url?: string; expiresIn?: number }>(downloadPath(request), {
+    params: version === undefined ? undefined : { version },
+    signal,
+    timeout: 10_000,
+  });
+  if (!data?.url) throw createDocumentFileError('unknown');
+  return data.url;
 }
 
 // Renvoie le fichier du document : celui déjà gardé sur le téléphone, sinon on le télécharge.
@@ -91,10 +97,9 @@ export async function getDocumentFile(
   const partial = new File(target.parentDirectory, `${target.name}.part`);
   removeQuietly(partial);
 
-  const token = getAccessToken();
   try {
-    await File.downloadFileAsync(`${apiBaseUrl}${downloadPath(request)}`, partial, {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    const url = await resolveDownloadUrl(request, options.signal);
+    await File.downloadFileAsync(url, partial, {
       idempotent: true,
       signal: options.signal,
       onProgress: ({ bytesWritten, totalBytes }) =>
@@ -107,10 +112,10 @@ export async function getDocumentFile(
   } catch (error) {
     removeQuietly(partial);
     if (options.signal?.aborted) throw error;
-    throw createDocumentFileError(await explainFailure(request));
+    if (typeof error === 'object' && error !== null && 'kind' in error) throw error;
+    throw createDocumentFileError(failureFrom(error));
   }
 }
-
 
 export function clearDocumentCache(): void {
   try {

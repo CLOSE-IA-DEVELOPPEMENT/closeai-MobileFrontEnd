@@ -12,16 +12,18 @@ type Props = { item: DocumentItem; onPress?: (item: DocumentItem) => void };
 export function DocumentRow({ item, onPress }: Props) {
   const isImage = item.mimeType.startsWith('image/');
   const statusLabel = fr.documents.status[item.status];
+  // Un document encore en traitement ou en erreur n'est pas encore lisible.
+  const canOpen = item.status === 'available' && Boolean(onPress);
 
   return (
     <Pressable
-      onPress={onPress ? () => onPress(item) : undefined}
-      disabled={!onPress}
+      onPress={canOpen ? () => onPress?.(item) : undefined}
+      disabled={!canOpen}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessible
-      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityRole={canOpen ? 'button' : undefined}
       accessibilityLabel={`${item.name}, ${fr.documents.statusLabel} : ${statusLabel}`}
-      accessibilityHint={onPress ? fr.documents.openHint : undefined}
+      accessibilityHint={canOpen ? fr.documents.openHint : undefined}
     >
       <View style={[styles.icon, isImage && styles.iconImage]}>
         <Ionicons

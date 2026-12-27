@@ -7,9 +7,11 @@ type Options = {
   onChangeText: (text: string) => void;
   onError: (failure: VoiceFailure) => void;
   offline: boolean;
+  // Langue de la dictée (ex. « en-US »).
+  locale?: string;
 };
 
-export function useVoiceInput({ onChangeText, onError, offline }: Options) {
+export function useVoiceInput({ onChangeText, onError, offline, locale }: Options) {
   const [isListening, setIsListening] = useState(false);
   const session = useRef<Dictation | null>(null);
   const active = useRef(false);
@@ -49,12 +51,12 @@ export function useVoiceInput({ onChangeText, onError, offline }: Options) {
             onError(failure);
           },
         },
-        { offline },
+        { offline, locale },
       );
       if (dictation) session.current = dictation;
       else finish();
     },
-    [offline, onChangeText, onError, stop],
+    [offline, locale, onChangeText, onError, stop],
   );
 
   return { isListening, toggle, stop };

@@ -229,6 +229,16 @@ export const fr = {
       timeout: 'Le serveur met trop de temps à répondre.',
       server: 'Le service est momentanément indisponible.',
       unsupported: 'Cette version de l’application ne peut pas afficher la réponse en direct.',
+      forbidden: 'Votre compte n’a pas encore accès au chat. Contactez votre école.',
+      rate_limited: 'Trop de questions en peu de temps. Patientez une minute puis réessayez.',
+    },
+    loadOlder: 'Messages précédents',
+    language: {
+      title: 'Langue',
+      hint: 'Langue des réponses et de la voix (dictée et lecture).',
+      auto: 'Automatique',
+      button: (label: string) => `Langue : ${label}. Modifier`,
+      note: 'Automatique : la réponse suit la langue de votre question. L’interface reste en français.',
     },
     retryAnswer: 'Réessayer',
     historyErrors: {

@@ -28,10 +28,13 @@ import { reportMessage, saveMessage, unsaveMessage } from '../../services/messag
 import { isLocalId } from '../../utils/adoptServerIds';
 import { speak, stopSpeaking } from '../../services/speechService';
 import { toPlainText, toSpeechText } from '../../utils/messageSegments';
+import { useChatLanguage, setChatLanguage } from '../../services/languageStore';
+import { voiceLocaleFor } from '../../utils/languages';
 import type { VoiceFailure } from '../../utils/voice';
 import { useChatViewModel } from '../../viewmodels/useChatViewModel';
 import { useToast } from '../../viewmodels/useToast';
 import { ChatComposer } from '../components/ChatComposer';
+import { LanguageSheet } from '../components/LanguageSheet';
 import { ConversationOptionsSheet } from '../components/ConversationOptionsSheet';
 import { MessageBubble } from '../components/MessageBubble';
 import { OfflineBanner } from '../components/OfflineBanner';
@@ -51,6 +54,8 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
   const toast = useToast();
 
   const [sheet, setSheet] = useState<'options' | 'rename' | 'space' | null>(null);
+  const language = useChatLanguage();
+  const [languageOpen, setLanguageOpen] = useState(false);
   const [markedSaved, setMarkedSaved] = useState<Set<string>>(new Set());
   const [markedUnsaved, setMarkedUnsaved] = useState<Set<string>>(new Set());
   const isSaved = (message: ChatMessage) =>
@@ -101,8 +106,11 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
       setSpeakingId(null);
       return;
     }
-    const started = speak(toSpeechText(message.content), () =>
-      setSpeakingId((current) => (current === message.id ? null : current)),
+    const speech = toSpeechText(message.content);
+    const started = speak(
+      speech,
+      () => setSpeakingId((current) => (current === message.id ? null : current)),
+      voiceLocaleFor(language, speech),
     );
     if (started) setSpeakingId(message.id);
     else toast.show(fr.chat.toasts.speechUnavailable);
@@ -254,6 +262,25 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
                 </View>
               )}
               ItemSeparatorComponent={() => <View style={styles.separator} />}
+              maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+              ListHeaderComponent={
+                vm.hasOlder ? (
+                  <Pressable
+                    onPress={vm.loadOlder}
+                    disabled={vm.isLoadingOlder}
+                    accessibilityRole="button"
+                    style={styles.older}
+                  >
+                    {vm.isLoadingOlder ? (
+                      <ActivityIndicator color={colors.primary} />
+                    ) : (
+                      <AppText variant="button" style={styles.olderText}>
+                        {fr.chat.loadOlder}
+                      </AppText>
+                    )}
+                  </Pressable>
+                ) : null
+              }
               contentContainerStyle={styles.list}
               onScroll={onScroll}
               scrollEventThrottle={32}
@@ -274,6 +301,8 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
             draft={draft}
             offline={vm.isOffline}
             onVoiceError={onVoiceError}
+            language={language}
+            onPressLanguage={() => setLanguageOpen(true)}
           />
         </View>
       </KeyboardAvoidingView>
@@ -303,6 +332,15 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
 
       <Toast message={toast.message} bottom={insets.bottom + 150} />
 
+      <LanguageSheet
+        visible={languageOpen}
+        selected={language}
+        onClose={() => setLanguageOpen(false)}
+        onSelect={(code) => {
+          setChatLanguage(code);
+          setLanguageOpen(false);
+        }}
+      />
       <ConversationOptionsSheet
         title={vm.title}
         visible={sheet === 'options'}
@@ -334,6 +372,8 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
 }
 
 const styles = StyleSheet.create({
+  older: { alignSelf: 'center', minHeight: 40, paddingHorizontal: spacing.lg, justifyContent: 'center', marginBottom: spacing.md },
+  olderText: { color: colors.primary, fontWeight: '700' },
   flex: { flex: 1 },
   list: { padding: spacing.md, paddingBottom: spacing.lg },
   separator: { height: spacing.md },

@@ -41,7 +41,7 @@ export type Dictation = { stop: () => void; abort: () => void };
 // Lance la dictée. Renvoie null si impossible (l'erreur est signalée par onError).
 export async function startDictation(
   handlers: DictationHandlers,
-  options: { offline: boolean },
+  options: { offline: boolean; locale?: string },
 ): Promise<Dictation | null> {
   const module = load();
   if (!module) {
@@ -78,7 +78,7 @@ export async function startDictation(
     );
 
     module.start({
-      lang: 'fr-FR',
+      lang: options.locale ?? 'fr-FR',
       interimResults: true,
       continuous: false,
       addsPunctuation: true,
