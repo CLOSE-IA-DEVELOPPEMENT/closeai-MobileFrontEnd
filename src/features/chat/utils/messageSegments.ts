@@ -4,7 +4,8 @@ export type Segment =
   | { kind: 'bold'; value: string }
   | { kind: 'marker'; marker: number };
 
-const PATTERN = /\*\*([^*\n]+)\*\*|\[(\d{1,2})\]/g;
+// Accepte aussi « [Source 1] » : certains modèles écrivent encore le mot.
+const PATTERN = /\*\*([^*\n]+)\*\*|\[(?:Source\s*)?(\d{1,2})\]/gi;
 
 export function splitSegments(content: string, knownMarkers: readonly number[]): Segment[] {
   const out: Segment[] = [];
@@ -41,7 +42,7 @@ export function toPlainText(content: string): string {
 export function toSpeechText(content: string): string {
   return content
     .replace(/\*\*([^*\n]+)\*\*/g, '$1')
-    .replace(/\s*\[\d{1,2}\]/g, '')
+    .replace(/\s*\[(?:Source\s*)?\d{1,2}\]/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
