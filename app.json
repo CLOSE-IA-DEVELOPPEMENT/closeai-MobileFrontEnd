@@ -11,7 +11,9 @@
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
-        }
+        },
+        "NSSpeechRecognitionUsageDescription": "Close IA transforme votre voix en texte.",
+        "NSMicrophoneUsageDescription": "Close IA utilise le micro pour vos questions vocales."
       }
     },
     "android": {
@@ -25,7 +27,8 @@
       "package": "com.hilphasteam.DevMobile",
       "usesCleartextTraffic": true,
       "permissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "web": {
@@ -59,7 +62,7 @@
       "expo-sharing",
       "@config-plugins/react-native-pdf",
       "expo-sqlite",
-           [
+      [
         "expo-audio",
         {
           "microphonePermission": "Close IA utilise le micro pour vos questions vocales.",
@@ -85,9 +88,9 @@
         }
       },
       "eas": {
-        "projectId": "575fa877-5a77-43d4-8c31-74d381ddf19a"
+        "projectId": "051f9d80-7bf6-4ace-b330-8acb422204ec"
       }
     },
-    "owner": "dossivil"
+    "owner": "ruchnelle"
   }
 }
