@@ -27,9 +27,9 @@
       "package": "com.hilphasteam.DevMobile",
       "usesCleartextTraffic": true,
       "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
-      ]
+  "android.permission.RECORD_AUDIO",
+  "android.permission.MODIFY_AUDIO_SETTINGS"
+]
     },
     "web": {
       "output": "static",
@@ -91,6 +91,12 @@
         "projectId": "051f9d80-7bf6-4ace-b330-8acb422204ec"
       }
     },
-    "owner": "ruchnelle"
+    "owner": "ruchnelle",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/051f9d80-7bf6-4ace-b330-8acb422204ec"
+    }
   }
 }
