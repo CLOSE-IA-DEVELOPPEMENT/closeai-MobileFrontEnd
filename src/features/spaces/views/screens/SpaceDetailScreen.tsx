@@ -9,6 +9,7 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSpaceDetailViewModel } from '../../viewmodels/useSpaceDetailViewModel';
 import { FloatingButton } from '../components/FloatingButton';
+import type { DocumentItem } from '@/features/documents';
 
 type Props = { spaceId: string };
 
@@ -30,6 +31,10 @@ export function SpaceDetailScreen({ spaceId }: Props) {
       pathname: '/spaces/[id]/import',
       params: { id: spaceId, name: space?.name ?? '' },
     });
+  };
+
+  const handleOpenDocument = (document: DocumentItem) => {
+    router.push(routes.document(document.id, spaceId, document.name, document.mimeType));
   };
 
     const subtitle = space ? spaceDetailsLine(space) : undefined;
@@ -54,7 +59,11 @@ export function SpaceDetailScreen({ spaceId }: Props) {
       ) : (
         <>
           <View style={styles.listArea}>
-            <DocumentList spaceId={spaceId} canImport={canImport} />
+            <DocumentList
+              spaceId={spaceId}
+              canImport={canImport}
+              onOpenDocument={handleOpenDocument}
+            />
           </View>
           {canImport ? (
             <FloatingButton label={fr.spaces.detail.importAction} icon="add" onPress={handleImport} />
