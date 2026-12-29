@@ -63,7 +63,7 @@
       "expo-sharing",
       "@config-plugins/react-native-pdf",
       "expo-sqlite",
-      "expo-network",
+      
       [
         "expo-audio",
         {
