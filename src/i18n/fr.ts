@@ -509,6 +509,18 @@ export const fr = {
     proof: 'Voir la preuve',
     proofPage: (page: number) => `Voir la preuve · p. ${page}`,
     noSteps: 'Aucune étape n’est enregistrée pour cet équipement.',
+    ask: {
+      open: 'Demander à l’IA',
+      title: 'Question à l’IA',
+      back: 'Revenir à l’étape',
+      placeholder: 'Votre question sur cet équipement…',
+      send: 'Envoyer',
+      explain: 'Expliquer cette étape',
+      loading: 'L’IA cherche dans vos documents…',
+      noProof: 'Aucune preuve trouvée dans les documents',
+      source: (marker: number, title: string, page: number | null) =>
+        page ? `[${marker}] ${title} · p. ${page}` : `[${marker}] ${title}`,
+    },
     permission: {
       message: 'Close IA a besoin de la caméra pour reconnaître l’équipement et afficher les étapes dessus.',
       allow: 'Autoriser la caméra',
@@ -519,6 +531,7 @@ export const fr = {
       other_space: 'Cet équipement appartient à un autre espace documentaire.',
       network: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
       forbidden: 'Votre compte n’a pas accès à cet équipement.',
+      busy: 'Trop de demandes à la fois. Patientez une minute.',
       not_found: 'Équipement introuvable, ou réservé à un autre espace.',
       unknown: 'Une erreur est survenue. Réessayez.',
     },

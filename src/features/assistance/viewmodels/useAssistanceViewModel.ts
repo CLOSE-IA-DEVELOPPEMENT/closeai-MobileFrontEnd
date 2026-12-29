@@ -84,7 +84,7 @@ export function useAssistanceViewModel(spaceId: string) {
   const stepCount = equipment?.steps.length ?? 0;
 
   const openProof = useCallback(
-    (proof: ProofDocument) => {
+    (proof: ProofDocument, citation?: { marker: number; excerpt: string }) => {
       router.push(
         routes.document({
           documentId: proof.id,
@@ -93,6 +93,7 @@ export function useAssistanceViewModel(spaceId: string) {
           kind: proof.mimeType.startsWith('image/') ? 'image' : 'pdf',
           page: proof.page,
           version: proof.version,
+          ...citation,
         }),
       );
     },

@@ -2,6 +2,7 @@ import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
 import axios from 'axios';
 import {
   createAssistanceError,
+  type AssistanceAnswer,
   type Equipment,
   type EquipmentStep,
   type ProofDocument,
@@ -10,6 +11,9 @@ import {
 // Données simulées : en développement seulement, si EXPO_PUBLIC_API_URL n'est pas renseignée.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const mock: typeof import('../mocks/assistanceMock') | null = __DEV__ ? require('../mocks/assistanceMock') : null;
+
+// L'IA cherche dans les documents puis rédige : bien plus long qu'un appel ordinaire.
+const ANSWER_TIMEOUT_MS = 120_000;
 
 type Raw = Record<string, any>;
 
@@ -47,12 +51,32 @@ function mapEquipment(raw: Raw): Equipment {
   };
 }
 
+function mapAnswer(raw: Raw): AssistanceAnswer {
+  return {
+    hasProof: raw?.status === 'done',
+    text: text(raw?.answer),
+    sources: list(raw?.references).map((item) => ({
+      id: String(item.id),
+      marker: Number(item.marker) || 0,
+      excerpt: text(item.excerpt),
+      document: {
+        id: String(item.documentId),
+        title: text(item.documentName),
+        version: item.version == null ? null : String(item.version),
+        mimeType: item.kind === 'image' ? 'image/*' : 'application/pdf',
+        page: typeof item.page === 'number' && item.page >= 1 ? item.page : null,
+      },
+    })),
+  };
+}
+
 function toAssistanceError(error: unknown) {
   if (axios.isAxiosError(error)) {
     if (!error.response) return createAssistanceError('network');
     const { status } = error.response;
     if (status === 401 || status === 403) return createAssistanceError('forbidden');
     if (status === 404) return createAssistanceError('not_found');
+    if (status === 429) return createAssistanceError('busy');
   }
   return createAssistanceError('unknown');
 }
@@ -81,5 +105,15 @@ export function getEquipment(equipmentId: string): Promise<Equipment> {
   return request(
     async () => mapEquipment((await httpClient.get(`/equipments/${equipmentId}`)).data),
     (data) => data.getEquipmentMock(equipmentId),
+  );
+}
+
+// Sans question, l'IA explique simplement l'étape.
+export function askAssistant(equipmentId: string, stepId: string | null, question: string): Promise<AssistanceAnswer> {
+  const body = { ...(stepId ? { stepId } : {}), ...(question ? { question } : {}) };
+  return request(
+    async () =>
+      mapAnswer((await httpClient.post(`/equipments/${equipmentId}/assist`, body, { timeout: ANSWER_TIMEOUT_MS })).data),
+    (data) => data.askAssistantMock(question),
   );
 }

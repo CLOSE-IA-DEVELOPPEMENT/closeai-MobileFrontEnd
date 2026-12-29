@@ -23,7 +23,21 @@ export type Equipment = {
   steps: EquipmentStep[];
 };
 
-export type AssistanceErrorKind = 'network' | 'forbidden' | 'not_found' | 'unknown';
+export type AnswerSource = {
+  id: string;
+  marker: number;
+  excerpt: string;
+  document: ProofDocument;
+};
+
+export type AssistanceAnswer = {
+  // Faux quand les documents ne contiennent pas la réponse : l'IA le dit au lieu d'inventer.
+  hasProof: boolean;
+  text: string;
+  sources: AnswerSource[];
+};
+
+export type AssistanceErrorKind = 'network' | 'busy' | 'forbidden' | 'not_found' | 'unknown';
 export type AssistanceError = Error & { kind: AssistanceErrorKind };
 
 export function createAssistanceError(kind: AssistanceErrorKind): AssistanceError {
