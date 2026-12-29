@@ -46,8 +46,7 @@ export function useMenuViewModel() {
     label: fr.menu.ar,
     icon: 'scan-outline',
     href: routes.assistanceAR,
-    active: false,
-    disabledLabel: fr.menu.soon,
+    active: pathname.startsWith('/assistance'),
   };
 
   return {

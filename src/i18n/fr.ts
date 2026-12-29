@@ -493,6 +493,37 @@ export const fr = {
     syncStatus: 'Synchronisation',
   },
 
+  assistance: {
+    title: 'Assistance AR',
+    chooseSpace: 'Choisissez l’espace documentaire',
+    back: 'Retour',
+    close: 'Fermer cet équipement',
+    aim: 'Visez le QR code collé sur l’équipement.',
+    loading: 'Équipement reconnu, chargement…',
+    scanAgain: 'Scanner à nouveau',
+    chooseManually: 'QR code illisible\u00A0? Choisissez l’équipement\u00A0:',
+    step: (current: number, total: number) => `Étape ${current} sur ${total}`,
+    stepShort: (current: number, total: number) => `${current}/${total}`,
+    previous: 'Précédente',
+    next: 'Suivante',
+    proof: 'Voir la preuve',
+    proofPage: (page: number) => `Voir la preuve · p. ${page}`,
+    noSteps: 'Aucune étape n’est enregistrée pour cet équipement.',
+    permission: {
+      message: 'Close IA a besoin de la caméra pour reconnaître l’équipement et afficher les étapes dessus.',
+      allow: 'Autoriser la caméra',
+      settings: 'Ouvrir les réglages',
+    },
+    notices: {
+      unknown_code: 'Ce QR code n’est pas celui d’un équipement Close IA.',
+      other_space: 'Cet équipement appartient à un autre espace documentaire.',
+      network: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
+      forbidden: 'Votre compte n’a pas accès à cet équipement.',
+      not_found: 'Équipement introuvable, ou réservé à un autre espace.',
+      unknown: 'Une erreur est survenue. Réessayez.',
+    },
+  },
+
   comingSoon: {
     title: 'Bientôt disponible',
     message: 'Cet écran sera disponible dans une prochaine version.',
