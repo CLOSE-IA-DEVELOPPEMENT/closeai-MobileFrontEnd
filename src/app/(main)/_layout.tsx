@@ -13,4 +13,4 @@ export default function MainLayout() {
       <Stack screenOptions={{ headerShown: false }} />
     </DrawerProvider>
   );
-}
+}

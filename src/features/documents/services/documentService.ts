@@ -1,4 +1,8 @@
 import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
+import { isOnline } from '@/features/connection/services/connectionStore';
+import { listLocalDocuments, saveDocuments } from '@/features/offline/repositories/documents';
+import { quietly } from '@/features/offline/services/network';
+import { removeFiles } from '@/features/offline/services/offlineFiles';
 import axios from 'axios';
 import { createDocumentsError, type DocumentItem, type DocumentStatus } from '../models/document.type';
 import { createUploadError, type PickedFile, type UploadError } from '../models/import.types';
@@ -45,7 +49,14 @@ function mapApiDocument(raw: any, spaceId: string): DocumentItem {
     sizeBytes: Number(raw.sizeBytes ?? 0),
     status: mapApiStatus(String(raw.status)),
     createdAt: String(raw.createdAt),
+    version: versionOf(raw),
   };
+}
+
+// Le serveur peut nommer la version courante de plusieurs façons : on prend la première présente.
+function versionOf(raw: any): string | null {
+  const value = raw.version ?? raw.currentVersion ?? raw.latestVersion;
+  return value === undefined || value === null || value === '' ? null : String(value);
 }
 
 function toUploadError(error: unknown): UploadError {
@@ -80,12 +91,28 @@ export async function listDocuments(spaceId: string): Promise<DocumentItem[]> {
     return mock.listDocumentsMock(spaceId);
   }
 
+  // Sans réseau : la liste gardée sur le téléphone (si l'espace a déjà été ouvert ou synchronisé).
+  if (!isOnline()) {
+    const local = await listLocalDocuments(spaceId);
+    if (local.length > 0) return local;
+  }
+
   try {
     const { data } = await httpClient.get<unknown[]>(`/spaces/${spaceId}/sources`);
-    return data.map((raw) => mapApiDocument(raw, spaceId));
+    const documents = data.map((raw) => mapApiDocument(raw, spaceId));
+    const saved = await quietly(saveDocuments(spaceId, documents));
+    if (saved) removeFiles(saved.removedFileUris);
+    // On indique quels documents sont lisibles sans réseau.
+    const local = (await quietly(listLocalDocuments(spaceId))) ?? [];
+    const offline = new Set(local.filter((doc) => doc.availableOffline).map((doc) => doc.id));
+    return documents.map((doc) => ({ ...doc, availableOffline: offline.has(doc.id) }));
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      if (!error.response) throw createDocumentsError('network');
+      if (!error.response) {
+        const local = await listLocalDocuments(spaceId);
+        if (local.length > 0) return local;
+        throw createDocumentsError('network');
+      }
       if (error.response.status === 401 || error.response.status === 403) {
         throw createDocumentsError('forbidden');
       }
@@ -119,4 +146,4 @@ export async function uploadDocument(
   } catch (error) {
     throw toUploadError(error);
   }
-}
+}

@@ -24,4 +24,4 @@ export function createReferencesError(kind: ReferencesErrorKind): ReferencesErro
 
 export function isReferencesError(value: unknown): value is ReferencesError {
   return typeof value === 'object' && value !== null && 'kind' in value;
-}
+}

@@ -10,4 +10,4 @@ export default function DocumentRoute() {
     [params.id, params.spaceId, params.name, params.kind, params.page, params.version],
   );
   return <DocumentViewerScreen target={target} />;
-}
+}

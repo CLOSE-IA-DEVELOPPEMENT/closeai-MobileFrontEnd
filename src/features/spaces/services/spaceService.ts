@@ -1,4 +1,8 @@
 import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
+import { isOnline } from '@/features/connection/services/connectionStore';
+import { getLocalSpace, listLocalSpaces, offlineSpaceIds, saveSpaces } from '@/features/offline/repositories/spaces';
+import { removeFiles } from '@/features/offline/services/offlineFiles';
+import { quietly } from '@/features/offline/services/network';
 import axios from 'axios';
 import { createSpacesError, type Space } from '../models/space.type';
 
@@ -37,17 +41,32 @@ function toSpacesError(error: unknown) {
 
 // Les espaces de l'école de l'utilisateur. L'école n'est jamais envoyée par le mobile :
 // le serveur la déduit du jeton de session et ne renvoie que les espaces autorisés.
+// Réseau d'abord ; sans réseau (ou si le serveur ne répond pas), la copie gardée sur le téléphone.
 export async function listSpaces(): Promise<Space[]> {
   if (!isApiConfigured) {
     if (!mock) throw createSpacesError('unknown');
     return mock.listSpacesMock();
   }
 
+  if (!isOnline()) {
+    const local = await listLocalSpaces();
+    if (local.length > 0) return local;
+  }
+
   try {
     const { data } = await httpClient.get<Record<string, unknown>[]>('/spaces');
-    return data.map(mapApiSpace);
+    const spaces = data.map(mapApiSpace);
+    const saved = await quietly(saveSpaces(spaces));
+    if (saved) removeFiles(saved.removedFileUris);
+    const offline = new Set((await quietly(offlineSpaceIds())) ?? []);
+    return spaces.map((space) => ({ ...space, availableOffline: offline.has(space.id) }));
   } catch (error) {
-    throw toSpacesError(error);
+    const failure = toSpacesError(error);
+    if (failure.kind === 'network') {
+      const local = await listLocalSpaces();
+      if (local.length > 0) return local;
+    }
+    throw failure;
   }
 }
 
@@ -57,13 +76,14 @@ export async function getSpace(spaceId: string): Promise<Space | null> {
     if (!mock) throw createSpacesError('unknown');
     return mock.getSpaceMock(spaceId);
   }
-
-  // Le serveur n'a pas de route « un seul espace » : on le cherche dans la liste autorisée.
+  // Le serveur n'a pas de route « un seul espace » : on le cherche dans la liste autorisée
+  // (ou, sans réseau, dans la copie locale).
   try {
-    const { data } = await httpClient.get<Record<string, unknown>[]>('/spaces');
-    const found = data.find((raw) => String(raw.id) === spaceId);
-    return found ? mapApiSpace(found) : null;
+    const spaces = await listSpaces();
+    return spaces.find((space) => space.id === spaceId) ?? null;
   } catch (error) {
-    throw toSpacesError(error);
+    const local = await getLocalSpace(spaceId);
+    if (local) return local;
+    throw error;
   }
 }

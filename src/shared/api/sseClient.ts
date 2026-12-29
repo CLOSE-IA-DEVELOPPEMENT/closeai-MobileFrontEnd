@@ -157,4 +157,4 @@ async function readHttpError(response: Awaited<ReturnType<typeof streamingFetch>
     notifyUnauthorized(code);
   }
   return { type: 'error', code, message };
-}
+}

@@ -1,3 +1,9 @@
+import { isOnline } from '@/features/connection/services/connectionStore';
+import { setLocalSaved } from '@/features/offline/repositories/chat';
+import { enqueueAction } from '@/features/offline/repositories/outbox';
+import type { ReportPayload } from '@/features/offline/models/offline.types';
+import { notifyOutboxChanged } from '@/features/offline/services/outboxStore';
+import { quietly } from '@/features/offline/services/network';
 import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
 import { isAxiosError } from 'axios';
 // Données simulées : développement seulement.
@@ -19,12 +25,9 @@ function toChatError(error: unknown): ChatError {
   return createChatError('unknown');
 }
 
+// ---------- Appels bruts (utilisés aussi par l'envoi différé) ----------
 // POST /api/messages/:id/save (route facultative du contrat)
-export async function saveMessage(messageId: string): Promise<void> {
-  if (!isApiConfigured) {
-    mock?.setSaved(messageId, true);
-    return;
-  }
+export async function sendSave(messageId: string): Promise<void> {
   try {
     await httpClient.post(`/messages/${encodeURIComponent(messageId)}/save`);
   } catch (error) {
@@ -33,11 +36,7 @@ export async function saveMessage(messageId: string): Promise<void> {
 }
 
 // DELETE /api/messages/:id/save
-export async function unsaveMessage(messageId: string): Promise<void> {
-  if (!isApiConfigured) {
-    mock?.setSaved(messageId, false);
-    return;
-  }
+export async function sendUnsave(messageId: string): Promise<void> {
   try {
     await httpClient.delete(`/messages/${encodeURIComponent(messageId)}/save`);
   } catch (error) {
@@ -45,12 +44,92 @@ export async function unsaveMessage(messageId: string): Promise<void> {
   }
 }
 
-// POST /api/messages/:id/report : signale une réponse (le corps exact reste à confirmer avec le backend).
-export async function reportMessage(messageId: string): Promise<void> {
-  if (!isApiConfigured) return;
+// POST /api/messages/:id/report. Le motif et le commentaire accompagnent la demande ;
+// le serveur actuel ne les lit pas encore (il enregistre seulement le signalement).
+export async function sendReport(messageId: string, payload?: ReportPayload): Promise<void> {
   try {
-    await httpClient.post(`/messages/${encodeURIComponent(messageId)}/report`, {});
+    await httpClient.post(`/messages/${encodeURIComponent(messageId)}/report`, payload ?? {});
   } catch (error) {
     throw toChatError(error);
   }
+}
+
+// ---------- Fonctions utilisées par l'écran ----------
+// Hors ligne (ou réseau coupé en route) : l'action est faite tout de suite sur le téléphone,
+// puis envoyée au retour du réseau. Le résultat dit si elle est partie ou si elle attend.
+export type ActionResult = { queued: boolean };
+
+async function withQueue(
+  run: () => Promise<void>,
+  queue: () => Promise<void>,
+): Promise<ActionResult> {
+  if (!isOnline()) {
+    await queue();
+    return { queued: true };
+  }
+  try {
+    await run();
+    return { queued: false };
+  } catch (error) {
+    if (isChatError(error) && error.kind === 'network') {
+      await queue();
+      return { queued: true };
+    }
+    throw error;
+  }
+}
+
+function isChatError(value: unknown): value is ChatError {
+  return typeof value === 'object' && value !== null && 'kind' in value;
+}
+
+export async function saveMessage(messageId: string): Promise<ActionResult> {
+  if (!isApiConfigured) {
+    mock?.setSaved(messageId, true);
+    return { queued: false };
+  }
+  await quietly(setLocalSaved(messageId, true));
+  try {
+    return await withQueue(
+      () => sendSave(messageId),
+      async () => {
+        await enqueueAction('save', messageId);
+        notifyOutboxChanged();
+      },
+    );
+  } catch (error) {
+    await quietly(setLocalSaved(messageId, false)); // refus du serveur : on annule le marquage local
+    throw error;
+  }
+}
+
+export async function unsaveMessage(messageId: string): Promise<ActionResult> {
+  if (!isApiConfigured) {
+    mock?.setSaved(messageId, false);
+    return { queued: false };
+  }
+  await quietly(setLocalSaved(messageId, false));
+  try {
+    return await withQueue(
+      () => sendUnsave(messageId),
+      async () => {
+        await enqueueAction('unsave', messageId);
+        notifyOutboxChanged();
+      },
+    );
+  } catch (error) {
+    await quietly(setLocalSaved(messageId, true));
+    throw error;
+  }
+}
+
+export async function reportMessage(messageId: string, payload: ReportPayload): Promise<ActionResult> {
+  if (!isApiConfigured) return { queued: false };
+  return withQueue(
+    () => sendReport(messageId, payload),
+    async () => {
+      await enqueueAction('report', messageId, payload);
+      notifyOutboxChanged();
+    },
+  );
 }

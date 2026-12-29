@@ -63,4 +63,4 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: 1 },
   name: { fontSize: 14, fontWeight: '600', color: colors.textPrimary, textAlign: 'left' },
   where: { textAlign: 'left' },
-});
+});

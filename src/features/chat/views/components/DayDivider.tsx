@@ -23,4 +23,4 @@ const styles = StyleSheet.create({
   row: { alignItems: 'center', marginBottom: spacing.md },
   pill: { backgroundColor: colors.surfaceTint, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 4 },
   text: { color: colors.textSecondary, fontWeight: '600', fontSize: 12 },
-});
+});

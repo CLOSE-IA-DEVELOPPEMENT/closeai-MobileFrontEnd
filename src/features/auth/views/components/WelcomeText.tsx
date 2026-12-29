@@ -14,4 +14,4 @@ export function WelcomeText() {
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', gap: spacing.sm },
-});
+});

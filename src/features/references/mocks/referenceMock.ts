@@ -49,4 +49,4 @@ export async function getReferenceMock(id: string): Promise<Reference> {
   const found = REFERENCES.find((reference) => reference.id === id);
   if (!found) throw createReferencesError('not_found');
   return found;
-}
+}

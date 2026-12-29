@@ -170,4 +170,4 @@ const styles = StyleSheet.create({
   },
   secondaryPressed: { backgroundColor: colors.surfaceTint },
   secondaryText: { color: colors.primary, fontWeight: '700' },
-});
+});

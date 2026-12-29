@@ -11,4 +11,4 @@ export type MenuItem = {
   badge?: string;
  
   disabledLabel?: string;
-};
+};

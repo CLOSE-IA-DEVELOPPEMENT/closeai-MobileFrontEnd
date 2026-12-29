@@ -25,4 +25,4 @@ export type ChatMockScenario =
   | 'out-of-corpus' 
   | 'network-error' 
   | 'slow' // premier texte après plus de 8 secondes
-  | 'server-error'; 
+  | 'server-error'; 

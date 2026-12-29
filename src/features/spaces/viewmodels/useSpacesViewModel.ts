@@ -67,4 +67,4 @@ export function useSpacesViewModel() {
       : fr.spaces.subtitle(spaces.length);
 
   return { spaces, subtitle, isLoading, isRefreshing, error, refresh, retry };
-}
+}

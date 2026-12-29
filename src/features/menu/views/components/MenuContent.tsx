@@ -95,4 +95,4 @@ const styles = StyleSheet.create({
   signOutPressed: { backgroundColor: colors.border },
   signOutText: { fontSize: 15, fontWeight: '600', color: colors.primary },
   version: { paddingHorizontal: 20, color: colors.textMuted, textAlign: 'left' },
-});
+});

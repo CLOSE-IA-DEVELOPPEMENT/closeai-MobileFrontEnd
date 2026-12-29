@@ -68,4 +68,4 @@ const styles = StyleSheet.create({
   iconImage: { backgroundColor: colors.proof },
   pressed: { opacity: 0.9 },
   texts: { flex: 1, gap: spacing.xs },
-});
+});

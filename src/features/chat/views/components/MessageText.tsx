@@ -2,7 +2,7 @@ import { fr } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { colors, fontFamilyFor } from '@/themes';
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text } from 'react-native';
+import { Animated, Platform, StyleSheet, Text } from 'react-native';
 import type { Reference } from '@/features/references';
 import { splitSegments } from '../../utils/messageSegments';
 
@@ -13,7 +13,7 @@ type Props = {
   onMarkerPress: (reference: Reference) => void;
 };
 
-// Texte d'une réponse : **gras** et marqueurs [n] jaunes qui ouvrent la source.
+// Texte d'une réponse : **gras**, *italique*, `code` et marqueurs [n] jaunes qui ouvrent la source.
 export function MessageText({ content, references, streaming = false, onMarkerPress }: Props) {
   const segments = splitSegments(content, references.map((reference) => reference.marker));
 
@@ -23,6 +23,20 @@ export function MessageText({ content, references, streaming = false, onMarkerPr
         if (segment.kind === 'bold') {
           return (
             <Text key={index} style={styles.bold}>
+              {segment.value}
+            </Text>
+          );
+        }
+        if (segment.kind === 'italic') {
+          return (
+            <Text key={index} style={styles.italic}>
+              {segment.value}
+            </Text>
+          );
+        }
+        if (segment.kind === 'code') {
+          return (
+            <Text key={index} style={styles.code}>
               {segment.value}
             </Text>
           );
@@ -74,6 +88,14 @@ const styles = StyleSheet.create({
   text: { color: colors.textPrimary, textAlign: 'left', fontSize: 15, lineHeight: 23 },
   // Police personnalisée : la graisse se choisit par le nom de la famille, pas par fontWeight.
   bold: { fontFamily: fontFamilyFor('700') },
+  // Poppins n'a pas de variante italique : Android et iOS penchent le texte eux-mêmes.
+  italic: { fontStyle: 'italic' },
+  code: {
+    fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+    fontSize: 13,
+    color: colors.primaryPressed,
+    backgroundColor: colors.peach,
+  },
   marker: {
     backgroundColor: colors.proof,
     color: colors.onAccent,

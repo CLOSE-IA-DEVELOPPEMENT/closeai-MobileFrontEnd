@@ -1,1 +1,1 @@
-export { DrawerProvider, useDrawer } from './viewmodels/DrawerContext';
+export { DrawerProvider, useDrawer } from './viewmodels/DrawerContext';

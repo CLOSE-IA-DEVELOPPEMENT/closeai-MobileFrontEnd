@@ -22,4 +22,4 @@ export function primaryAction(params: {
   if (!fromAnswer) return 'other';
   if (citedPage !== null && currentPage !== null && currentPage !== citedPage) return 'page';
   return 'answer';
-}
+}

@@ -29,4 +29,4 @@ export function mergeTranscript(base: string, transcript: string): string {
   if (!spoken) return base;
   if (!base.trim()) return spoken;
   return `${base.replace(/\s+$/, '')} ${spoken}`;
-}
+}

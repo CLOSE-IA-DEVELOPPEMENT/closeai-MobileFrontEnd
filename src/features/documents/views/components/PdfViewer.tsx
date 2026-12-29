@@ -52,4 +52,4 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.peach },
   pdf: { flex: 1, backgroundColor: 'transparent' },
-});
+});

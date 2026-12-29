@@ -14,6 +14,10 @@ export type DocumentItem = {
   sizeBytes: number;
   status: DocumentStatus;
   createdAt: string; // date ISO 8601, ex. "2026-11-02T09:30:00Z"
+  // Version courante annoncée par le serveur (absente : inconnue).
+  version?: string | null;
+  // Le fichier est gardé sur le téléphone.
+  availableOffline?: boolean;
 };
 
 // Un document « disponible » ou « en erreur » ne changera plus de statut :
@@ -30,4 +34,4 @@ export function createDocumentsError(kind: DocumentsErrorKind): DocumentsError {
 }
 export function isDocumentsError(value: unknown): value is DocumentsError {
   return typeof value === 'object' && value !== null && 'kind' in value;
-}
+}

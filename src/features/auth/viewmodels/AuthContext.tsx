@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -29,6 +30,8 @@ type AuthContextValue = {
   clearAuthError: () => void;
   signIn: (user: AuthUser) => void;
   signOut: () => void;
+  /** Relit le profil sur le serveur (rôle, groupes…). Silencieux : une erreur réseau ne déconnecte pas. */
+  refreshProfile: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -101,6 +104,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const refreshProfile = useCallback(async () => {
+    if (!isApiConfigured) return;
+    try {
+      const fresh = await verifySessionWithBackend();
+      // Évite un nouveau rendu de toute l'application quand rien n'a changé.
+      setUser((current) => (JSON.stringify(current) === JSON.stringify(fresh) ? current : fresh));
+    } catch {
+      // Hors ligne ou erreur passagère : on garde le profil déjà affiché.
+      // Une session révoquée est traitée par le gestionnaire 401 (déconnexion).
+    }
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -117,8 +132,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void signOutFromBackend();
         void signOutGoogle();
       },
+      refreshProfile,
     }),
-    [user, isReady, authError],
+    [user, isReady, authError, refreshProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

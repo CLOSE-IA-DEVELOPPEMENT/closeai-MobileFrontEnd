@@ -27,4 +27,4 @@ export function useDrawer(): DrawerContextValue {
   const context = useContext(DrawerContext);
   if (!context) throw new Error('useDrawer doit être utilisé dans un DrawerProvider.');
   return context;
-}
+}

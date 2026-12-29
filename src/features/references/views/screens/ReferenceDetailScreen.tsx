@@ -100,4 +100,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   openText: { color: colors.onAccent, fontWeight: '700' },
-});
+});

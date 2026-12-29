@@ -68,4 +68,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   buttonText: { color: colors.onAccent, fontWeight: '700' },
-});
+});

@@ -97,4 +97,4 @@ export async function startDictation(
     handlers.onError('unknown');
     return null;
   }
-}
+}

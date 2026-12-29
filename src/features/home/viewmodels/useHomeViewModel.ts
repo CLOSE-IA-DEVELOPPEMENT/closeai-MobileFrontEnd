@@ -1,17 +1,59 @@
 import { useAuth } from '@/features/auth';
+import { listConversations, type Conversation } from '@/features/chat';
 import { useConnectionStatus } from '@/features/connection';
 import { useSpacesViewModel } from '@/features/spaces';
 import { fr } from '@/i18n';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { getInitials } from '../utils/initials';
 
-// Données de l'accueil. Les compteurs sont réels : « Discussions » et « Hors ligne »
-// restent à 0 tant que ces fonctionnalités ne sont pas réalisées.
+// Données de l'accueil. Tout est relu à chaque retour sur l'écran (et en tirant la liste vers le bas) :
+// les discussions, les espaces et le profil (rôle, groupes) ne restent jamais figés.
 export function useHomeViewModel() {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const connection = useConnectionStatus();
-  const { spaces, isLoading } = useSpacesViewModel();
+  const spacesVm = useSpacesViewModel();
+  const { spaces, isLoading, refresh: refreshSpaces } = spacesVm;
+
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [hasMoreConversations, setHasMoreConversations] = useState(false);
+  const [conversationsLoading, setConversationsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const inFlight = useRef(false);
+
+  const loadConversations = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    try {
+      const page = await listConversations();
+      setConversations(page.items);
+      setHasMoreConversations(page.nextCursor !== null);
+    } catch {
+      // Erreur passagère : on garde la liste déjà affichée.
+    } finally {
+      inFlight.current = false;
+      setConversationsLoading(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadConversations();
+      void refreshProfile();
+    }, [loadConversations, refreshProfile]),
+  );
+
+  const refresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await Promise.all([refreshSpaces(), loadConversations(), refreshProfile()]);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [refreshSpaces, loadConversations, refreshProfile]);
 
   const displayName = user?.name?.trim() || user?.email.split('@')[0] || null;
+  const groups = user?.groups ?? [];
   const recentSpaces = [...spaces]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 2);
@@ -21,13 +63,19 @@ export function useHomeViewModel() {
     initials: getInitials(displayName),
     photo: user?.photo ?? null,
     roleLabel: user?.role ? fr.roles[user.role] : null,
+    groupLabel: groups.length === 0 ? null : groups.length === 1 ? fr.home.group(groups[0]) : fr.home.groups(groups.join(', ')),
     connection,
-    loading: isLoading,
+    loading: isLoading && conversationsLoading,
+    refreshing: isRefreshing,
+    refresh,
     stats: {
       documents: spaces.reduce((total, space) => total + (space.documentCount ?? 0), 0),
-      discussions: 0,
-      offline: 0,
+      // La liste est paginée : « 20+ » quand il en reste d'autres sur le serveur.
+      discussions: hasMoreConversations ? `${conversations.length}+` : conversations.length,
+      // Espaces gardés sur le téléphone.
+      offline: spaces.filter((space) => space.availableOffline).length,
     },
+    recentConversations: conversations.slice(0, 3),
     recentSpaces,
   };
 }

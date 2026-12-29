@@ -14,4 +14,4 @@ export function formatFileType(mimeType: string): string {
   if (mimeType === 'image/jpeg' || mimeType === 'image/jpg') return 'JPEG';
   if (mimeType === 'image/png') return 'PNG';
   return mimeType.split('/').pop()?.toUpperCase() ?? '';
-}
+}

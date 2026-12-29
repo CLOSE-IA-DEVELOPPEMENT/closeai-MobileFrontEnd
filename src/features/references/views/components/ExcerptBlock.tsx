@@ -28,4 +28,4 @@ const styles = StyleSheet.create({
   },
   label: { fontWeight: '600', color: colors.textSecondary, textAlign: 'left' },
   text: { fontSize: 15, lineHeight: 23, color: colors.textPrimary, textAlign: 'left' },
-});
+});

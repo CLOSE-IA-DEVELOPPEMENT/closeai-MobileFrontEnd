@@ -58,4 +58,4 @@ export function useReferenceViewModel(referenceId: string) {
   }, [router, state]);
 
   return { state, retry, goBack, openDocument };
-}
+}

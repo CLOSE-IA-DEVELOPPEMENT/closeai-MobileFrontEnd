@@ -41,4 +41,4 @@ export function stopSpeaking(): void {
   } catch {
     // Rien à arrêter.
   }
-}
+}

@@ -71,4 +71,4 @@ async function takePhoto(): Promise<PickResult> {
   const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 });
   if (result.canceled) return { kind: 'cancelled' };
   return { kind: 'picked', file: fromImageAsset(result.assets[0]) };
-}
+}

@@ -107,4 +107,4 @@ export async function runMockScenario(
     return;
   }
   emit({ type: 'done' });
-}
+}

@@ -21,4 +21,4 @@ export function ContactSchoolLink() {
 const styles = StyleSheet.create({
   container: { alignItems: 'center', gap: spacing.xs },
   link: { textDecorationLine: 'underline' },
-});
+});

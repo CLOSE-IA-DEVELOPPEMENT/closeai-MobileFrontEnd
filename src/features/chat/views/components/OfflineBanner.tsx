@@ -4,12 +4,12 @@ import { colors, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
-export function OfflineBanner() {
+export function OfflineBanner({ draft = false }: { draft?: boolean }) {
   return (
     <View style={styles.banner} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Ionicons name="cloud-offline-outline" size={16} color={colors.textSecondary} />
       <AppText variant="caption" style={styles.text}>
-        {fr.chat.offlineBanner}
+        {draft ? fr.chat.offlineNewBanner : fr.chat.offlineBanner}
       </AppText>
     </View>
   );
@@ -25,4 +25,4 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   text: { color: colors.textSecondary, fontWeight: '600' },
-});
+});

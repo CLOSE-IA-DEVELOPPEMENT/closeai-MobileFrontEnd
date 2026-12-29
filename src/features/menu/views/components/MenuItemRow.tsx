@@ -65,4 +65,4 @@ const styles = StyleSheet.create({
   badgeText: { color: colors.onAccent, fontWeight: '700' },
   soon: { backgroundColor: colors.neutralSurface, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   soonText: { color: colors.neutral, fontWeight: '600' },
-});
+});

@@ -271,4 +271,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   mainText: { color: colors.white, fontWeight: '700', flexShrink: 1 },
-});
+});

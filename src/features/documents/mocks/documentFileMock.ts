@@ -89,4 +89,4 @@ export async function getMockDocumentFile(
   else await destination.write(buildDemoBmp(240, 160));
   onProgress?.(1);
   return { uri: destination.uri, fromCache: false };
-}
+}

@@ -22,4 +22,4 @@ export function ImageViewer({ uri, label, onError }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.peach },
   image: { flex: 1 },
-});
+});

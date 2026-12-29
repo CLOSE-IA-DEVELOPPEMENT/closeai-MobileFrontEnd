@@ -16,4 +16,4 @@ export function parseDocumentTarget(params: RawParams): DocumentTarget {
     page: Number.isFinite(page) && page >= 1 ? page : null,
     version: first(params.version) || null,
   };
-}
+}

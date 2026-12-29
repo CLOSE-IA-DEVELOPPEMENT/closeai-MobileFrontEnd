@@ -13,6 +13,8 @@ export type Space = {
   
   documentCount: number | null;
   processingCount: number | null;
+  // Les documents de cet espace sont gardés sur le téléphone (lisibles sans réseau).
+  availableOffline?: boolean;
 };
 
 export type SpacesErrorKind = 'network' | 'forbidden' | 'unknown';
@@ -24,4 +26,4 @@ export function createSpacesError(kind: SpacesErrorKind): SpacesError {
 
 export function isSpacesError(value: unknown): value is SpacesError {
   return typeof value === 'object' && value !== null && 'kind' in value;
-}
+}

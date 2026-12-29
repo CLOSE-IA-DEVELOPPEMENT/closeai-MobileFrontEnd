@@ -1,4 +1,5 @@
 import { AuthProvider } from '@/features/auth';
+import { OfflineProvider } from '@/features/offline';
 import { fontFiles } from '@/themes';
 import { ActionSheetProvider } from '@expo/react-native-action-sheet';
 import { useFonts } from 'expo-font';
@@ -21,12 +22,14 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <ActionSheetProvider>
-        <>
-          <StatusBar style="light" />
-          <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
-        </>
-      </ActionSheetProvider>
+      <OfflineProvider>
+        <ActionSheetProvider>
+          <>
+            <StatusBar style="light" />
+            <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
+          </>
+        </ActionSheetProvider>
+      </OfflineProvider>
     </AuthProvider>
   );
 }

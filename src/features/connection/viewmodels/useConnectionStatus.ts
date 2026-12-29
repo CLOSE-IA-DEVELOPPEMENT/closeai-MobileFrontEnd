@@ -1,41 +1,21 @@
-import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { useEffect, useSyncExternalStore } from 'react';
 import type { ConnectionStatus } from '../models/connection.type';
-import { probeConnection } from '../services/connectionService';
+import {
+  acquireMonitoring,
+  getConnectionStatus,
+  getNetworkKind,
+  subscribeConnection,
+  type NetworkKind,
+} from '../services/connectionStore';
 
-// Surveille la connexion tant que l'application est au premier plan.
+// État de la connexion, partagé par tous les écrans : une seule surveillance tourne,
+// quel que soit le nombre d'écrans qui l'utilisent.
 export function useConnectionStatus(intervalMs = 10_000): ConnectionStatus {
-  const [status, setStatus] = useState<ConnectionStatus>('stable');
+  useEffect(() => acquireMonitoring(intervalMs), [intervalMs]);
+  return useSyncExternalStore(subscribeConnection, getConnectionStatus, getConnectionStatus);
+}
 
-  useEffect(() => {
-    let cancelled = false;
-    let timer: ReturnType<typeof setInterval> | undefined;
-
-    const check = async () => {
-      const next = await probeConnection();
-      if (!cancelled) setStatus(next);
-    };
-    const start = () => {
-      void check();
-      timer = setInterval(check, intervalMs);
-    };
-    const stop = () => {
-      if (timer) clearInterval(timer);
-      timer = undefined;
-    };
-
-    start();
-    const subscription = AppState.addEventListener('change', (state) => {
-      stop();
-      if (state === 'active') start();
-    });
-
-    return () => {
-      cancelled = true;
-      stop();
-      subscription.remove();
-    };
-  }, [intervalMs]);
-
-  return status;
+// Type de réseau (Wi-Fi, données mobiles…), pour la règle « synchroniser seulement en Wi-Fi ».
+export function useNetworkKind(): NetworkKind {
+  return useSyncExternalStore(subscribeConnection, getNetworkKind, getNetworkKind);
 }

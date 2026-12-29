@@ -10,4 +10,4 @@ export function spaceDetailsLine(space: Space): string {
     fr.spaces.visibility[space.visibility],
   ];
   return parts.filter(Boolean).join(' · ');
-}
+}

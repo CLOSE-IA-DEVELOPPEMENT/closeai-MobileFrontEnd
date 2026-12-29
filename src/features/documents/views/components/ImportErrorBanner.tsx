@@ -40,4 +40,4 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   message: { flex: 1, color: statusColors.danger.text },
-});
+});

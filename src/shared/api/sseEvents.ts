@@ -67,4 +67,4 @@ export function toStreamEvent(raw: RawSseEvent): StreamEvent | null {
     default:
       return null;
   }
-}
+}

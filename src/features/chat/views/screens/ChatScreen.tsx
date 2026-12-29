@@ -24,6 +24,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ChatMessage } from '../../models/chatState';
 import { deleteConversation } from '../../services/conversationService';
 import { copyToClipboard } from '../../services/clipboardService';
+import type { ReportPayload } from '@/features/offline/models/offline.types';
 import { reportMessage, saveMessage, unsaveMessage } from '../../services/messageActionService';
 import { isLocalId } from '../../utils/adoptServerIds';
 import { speak, stopSpeaking } from '../../services/speechService';
@@ -38,6 +39,8 @@ import { LanguageSheet } from '../components/LanguageSheet';
 import { ConversationOptionsSheet } from '../components/ConversationOptionsSheet';
 import { MessageBubble } from '../components/MessageBubble';
 import { OfflineBanner } from '../components/OfflineBanner';
+import { OfflineScopePicker } from '../components/OfflineScopePicker';
+import { ReportSheet } from '../components/ReportSheet';
 import { RenameDialog } from '../components/RenameDialog';
 import { ScopeChip } from '../components/ScopeChip';
 import { SpacePickerSheet } from '../components/SpacePickerSheet';
@@ -61,6 +64,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
   const isSaved = (message: ChatMessage) =>
     markedSaved.has(message.id) || (message.saved === true && !markedUnsaved.has(message.id));
 
+  const [reportTarget, setReportTarget] = useState<ChatMessage | null>(null);
   const [draft, setDraft] = useState<{ text: string; key: number } | null>(null);
     const [sheetReference, setSheetReference] = useState<Reference | null>(null);
     const [speakingId, setSpeakingId] = useState<string | null>(null);
@@ -100,6 +104,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     }
     run(message.id).catch(() => toast.show(fr.chat.toasts.actionFailed));
   };
+
     const toggleSpeak = (message: ChatMessage) => {
     if (speakingId === message.id) {
       stopSpeaking();
@@ -135,8 +140,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
   const toggleSave = (message: ChatMessage) =>
     withServerId(message, async (id) => {
       const was = isSaved(message);
-      if (was) await unsaveMessage(id);
-      else await saveMessage(id);
+      const result = was ? await unsaveMessage(id) : await saveMessage(id);
       const flip = (set: Set<string>, add: boolean) => {
         const next = new Set(set);
         if (add) next.add(message.id);
@@ -145,21 +149,20 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
       };
       setMarkedSaved((current) => flip(current, !was));
       setMarkedUnsaved((current) => flip(current, was));
-      toast.show(was ? fr.chat.toasts.unsaved : fr.chat.toasts.saved);
+      toast.show(result.queued ? fr.chat.offlineActionLater : was ? fr.chat.toasts.unsaved : fr.chat.toasts.saved);
     });
 
-  const report = (message: ChatMessage) =>
-    Alert.alert(fr.chat.reportTitle, fr.chat.reportMessage, [
-      { text: fr.chat.sheet.cancel, style: 'cancel' },
-      {
-        text: fr.chat.actions.report,
-        onPress: () =>
-          withServerId(message, async (id) => {
-            await reportMessage(id);
-            toast.show(fr.chat.toasts.reported);
-          }),
-      },
-    ]);
+  const report = (message: ChatMessage) => setReportTarget(message);
+
+  const submitReport = (payload: ReportPayload) => {
+    const target = reportTarget;
+    setReportTarget(null);
+    if (!target) return;
+    withServerId(target, async (id) => {
+      const result = await reportMessage(id, payload);
+      toast.show(result.queued ? fr.report.queued : fr.report.sent);
+    });
+  };
 
   // ---------- Conversation ----------
   const confirmDelete = () => {
@@ -184,6 +187,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
   const lastUserQuestion = [...vm.messages].reverse().find((message) => message.role === 'user')?.content ?? '';
   const lastIndex = vm.messages.length - 1;
   const hasConversation = vm.conversationId !== null;
+  const isDraft = vm.messages.length === 0 && conversationId === 'new';
 
   return (
     <Screen edges={['left', 'right']}>
@@ -199,8 +203,12 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
             ) : undefined
           }
         />
-        {vm.isOffline ? <OfflineBanner /> : null}
-        <ScopeChip spaceName={vm.scope.spaceName} onPress={() => setSheet('space')} />
+        {vm.isOffline ? <OfflineBanner draft={isDraft} /> : null}
+        {isDraft && vm.isOffline ? (
+          <OfflineScopePicker selectedId={vm.scope.spaceId} onPick={(id, name) => void vm.changeSpace(id, name)} />
+        ) : (
+          <ScopeChip spaceName={vm.scope.spaceName} onPress={() => setSheet('space')} />
+        )}
 
         <View style={styles.flex}>
           {vm.isLoadingHistory ? (
@@ -329,6 +337,8 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
           toast.show(copied ? fr.chat.toasts.excerptCopied : fr.chat.toasts.copyUnavailable);
         }}
       />
+
+      <ReportSheet visible={reportTarget !== null} onCancel={() => setReportTarget(null)} onSubmit={submitReport} />
 
       <Toast message={toast.message} bottom={insets.bottom + 150} />
 

@@ -48,4 +48,4 @@ const styles = StyleSheet.create({
   label: { color: colors.primary },
   inactive: { opacity: 0.75 },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
-});
+});

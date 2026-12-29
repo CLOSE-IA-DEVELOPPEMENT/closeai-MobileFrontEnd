@@ -1,5 +1,6 @@
 import { useAuth } from '@/features/auth';
 import { useConnectionStatus } from '@/features/connection';
+import { useOutboxCounts } from '@/features/offline/viewmodels/useOffline';
 import { fr } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import Constants from 'expo-constants';
@@ -19,7 +20,8 @@ export function useMenuViewModel() {
   const roleLine = [role, school].filter(Boolean).join(' · ');
 
   // À brancher sur la file de synchronisation quand le mode hors ligne (SQLite) sera réalisé.
-  const pendingSync = 0;
+  const outbox = useOutboxCounts();
+  const pendingSync = outbox.questions + outbox.actions;
 
   const items: MenuItem[] = [
     { key: 'home', label: fr.menu.home, icon: 'home-outline', href: routes.home, active: pathname === '/home' },
@@ -59,4 +61,4 @@ export function useMenuViewModel() {
     arItem,
     version: Constants.expoConfig?.version ?? '',
   };
-}
+}

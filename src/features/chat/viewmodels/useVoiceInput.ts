@@ -60,4 +60,4 @@ export function useVoiceInput({ onChangeText, onError, offline, locale }: Option
   );
 
   return { isListening, toggle, stop };
-}
+}

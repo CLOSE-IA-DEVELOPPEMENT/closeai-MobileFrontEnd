@@ -30,4 +30,4 @@ const styles = StyleSheet.create({
   track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.peach, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.accent },
   text: { textAlign: 'center' },
-});
+});

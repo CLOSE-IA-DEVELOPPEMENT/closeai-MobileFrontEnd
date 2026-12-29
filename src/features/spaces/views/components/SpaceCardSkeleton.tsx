@@ -58,4 +58,4 @@ const styles = StyleSheet.create({
   lineTop: { width: '75%', backgroundColor: colors.neutralSurface },
   lineBottom: { width: '55%', backgroundColor: colors.peach },
   dot: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.peach },
-});
+});

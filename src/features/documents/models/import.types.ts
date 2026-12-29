@@ -28,4 +28,4 @@ export function isUploadError(value: unknown): value is UploadError {
 
 export function isUploadCancelled(value: unknown): boolean {
   return isUploadError(value) && value.kind === 'cancelled';
-}
+}

@@ -1,4 +1,7 @@
 import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
+import { isOnline } from '@/features/connection/services/connectionStore';
+import { getLocalReference, saveReferences } from '@/features/offline/repositories/references';
+import { quietly } from '@/features/offline/services/network';
 import axios from 'axios';
 import { createReferencesError, isReferencesError, type Reference } from '../models/reference.type';
 
@@ -37,16 +40,27 @@ function toReferencesError(error: unknown) {
 }
 
 
+// Réseau d'abord ; sans réseau, l'extrait déjà synchronisé.
 export async function getReference(referenceId: string): Promise<Reference> {
   if (!isApiConfigured) {
     if (!mock) throw createReferencesError('unknown');
     return mock.getReferenceMock(referenceId);
   }
 
+  const cached = isOnline() ? null : await getLocalReference(referenceId);
+  if (cached) return cached;
+
   try {
     const { data } = await httpClient.get<unknown>(`/references/${encodeURIComponent(referenceId)}`);
-    return mapApiReference(data);
+    const reference = mapApiReference(data);
+    await quietly(saveReferences([reference]));
+    return reference;
   } catch (error) {
-    throw toReferencesError(error);
+    const failure = toReferencesError(error);
+    if (failure.kind === 'network') {
+      const fallback = await getLocalReference(referenceId);
+      if (fallback) return fallback;
+    }
+    throw failure;
   }
 }

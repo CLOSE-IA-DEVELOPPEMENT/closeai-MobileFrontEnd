@@ -91,4 +91,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   label: { flexShrink: 1, color: colors.textSecondary, fontWeight: '500', fontSize: 11 },
   labelActive: { color: colors.accent, fontWeight: '700' },
-});
+});

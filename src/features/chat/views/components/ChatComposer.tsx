@@ -64,6 +64,11 @@ export function ChatComposer({
           </AppText>
         </Pressable>
       ) : null}
+      {offline && !streaming ? (
+        <AppText variant="caption" style={styles.offlineNote}>
+          {fr.chat.offlineQueueNote}
+        </AppText>
+      ) : null}
       <View style={styles.row}>
         <TextInput
           value={value}
@@ -127,6 +132,7 @@ export function ChatComposer({
 }
 
 const styles = StyleSheet.create({
+  offlineNote: { textAlign: 'center', color: colors.textSecondary, paddingBottom: 4 },
   wrap: {
     backgroundColor: colors.background,
     paddingHorizontal: spacing.md,
@@ -190,4 +196,4 @@ const styles = StyleSheet.create({
   sendDisabled: { opacity: 0.45 },
   listening: { textAlign: 'center', color: colors.danger, fontWeight: '600' },
   footer: { textAlign: 'center', color: colors.textMuted, fontSize: 11, paddingBottom: spacing.xs },
-});
+});

@@ -84,4 +84,4 @@ const styles = StyleSheet.create({
     backgroundColor: statusColors.success.background,
   },
   validText: { color: statusColors.success.text, fontWeight: typography.weight.semibold },
-});
+});

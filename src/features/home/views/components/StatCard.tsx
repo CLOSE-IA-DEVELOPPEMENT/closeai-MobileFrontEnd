@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 type Props = {
   icon: keyof typeof Ionicons.glyphMap;
   iconColor?: string;
-  value: number;
+  value: number | string;
   label: string;
   onPress: () => void;
 };

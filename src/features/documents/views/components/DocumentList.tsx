@@ -105,4 +105,4 @@ const styles = StyleSheet.create({
   },
   errorText: { color: colors.danger, textAlign: 'center' },
   retry: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md },
-});
+});

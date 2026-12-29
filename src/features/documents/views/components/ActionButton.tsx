@@ -57,4 +57,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   inactive: { opacity: 0.6 },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+});

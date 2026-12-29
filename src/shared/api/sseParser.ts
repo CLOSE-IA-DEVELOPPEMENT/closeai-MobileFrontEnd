@@ -52,4 +52,4 @@ export function createSseParser(onEvent: (event: RawSseEvent) => void) {
       dataLines = [];
     },
   };
-}
+}

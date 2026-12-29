@@ -1,4 +1,7 @@
 import { apiBaseUrl, httpClient, isApiConfigured } from '@/shared/api/httpClient';
+import { isOnline } from '@/features/connection/services/connectionStore';
+import { getLocalDocument } from '@/features/offline/repositories/documents';
+import { fileExists, fileSize, offlineFileFor } from '@/features/offline/services/offlineFiles';
 import axios from 'axios';
 import { Directory, File, Paths } from 'expo-file-system';
 import {
@@ -78,25 +81,24 @@ async function resolveDownloadUrl(request: DocumentFileRequest, signal?: AbortSi
   return data.url;
 }
 
-// Renvoie le fichier du document : celui déjà gardé sur le téléphone, sinon on le télécharge.
-// Un fichier déjà présent reste lisible sans réseau.
-export async function getDocumentFile(
-  request: DocumentFileRequest,
-  options: DocumentFileOptions = {},
-): Promise<DocumentFileResult> {
-  const target = cachedFileFor(request);
-  if (isUsable(target)) return { uri: target.uri, fromCache: true };
-
-  if (!isApiConfigured || !apiBaseUrl) {
-    if (mock) return mock.getMockDocumentFile(request, target, options.onProgress);
-    throw createDocumentFileError('unknown');
+// Copie « hors ligne » : le fichier gardé par la synchronisation, s'il correspond à la version demandée.
+async function findOfflineCopy(request: DocumentFileRequest): Promise<string | null> {
+  try {
+    const local = await getLocalDocument(request.documentId);
+    if (!local?.fileUri || !fileExists(local.fileUri)) return null;
+    // En ligne, une autre version précise est téléchargée normalement. Hors ligne, on prend ce qu'on a.
+    const sameVersion = !request.version || !local.fileVersion || request.version === local.fileVersion;
+    return sameVersion || !isOnline() ? local.fileUri : null;
+  } catch {
+    return null;
   }
+}
 
-  // On télécharge sous un nom provisoire, puis on le renomme : un téléchargement coupé
-  // ne laisse jamais un fichier à moitié écrit qui passerait pour complet.
+// Télécharge dans « target » sous un nom provisoire, puis renomme : un téléchargement coupé
+// ne laisse jamais un fichier à moitié écrit qui passerait pour complet.
+async function downloadTo(request: DocumentFileRequest, target: File, options: DocumentFileOptions): Promise<void> {
   const partial = new File(target.parentDirectory, `${target.name}.part`);
   removeQuietly(partial);
-
   try {
     const url = await resolveDownloadUrl(request, options.signal);
     await File.downloadFileAsync(url, partial, {
@@ -108,13 +110,48 @@ export async function getDocumentFile(
     if ((partial.size ?? 0) === 0) throw new Error('EMPTY_FILE');
     removeQuietly(target);
     await partial.move(target);
-    return { uri: target.uri, fromCache: false };
   } catch (error) {
     removeQuietly(partial);
     if (options.signal?.aborted) throw error;
     if (typeof error === 'object' && error !== null && 'kind' in error) throw error;
     throw createDocumentFileError(failureFrom(error));
   }
+}
+
+// Renvoie le fichier du document : la copie hors ligne, celle déjà gardée sur le téléphone, sinon on le télécharge.
+// Un fichier déjà présent reste lisible sans réseau.
+export async function getDocumentFile(
+  request: DocumentFileRequest,
+  options: DocumentFileOptions = {},
+): Promise<DocumentFileResult> {
+  const offlineCopy = await findOfflineCopy(request);
+  if (offlineCopy) return { uri: offlineCopy, fromCache: true };
+
+  const target = cachedFileFor(request);
+  if (isUsable(target)) return { uri: target.uri, fromCache: true };
+
+  if (!isApiConfigured || !apiBaseUrl) {
+    if (mock) return mock.getMockDocumentFile(request, target, options.onProgress);
+    throw createDocumentFileError('unknown');
+  }
+
+  await downloadTo(request, target, options);
+  return { uri: target.uri, fromCache: false };
+}
+
+// Utilisé par la synchronisation : télécharge le document dans le dossier hors ligne (jamais vidé par le système).
+export async function downloadDocumentForOffline(
+  request: DocumentFileRequest,
+  options: DocumentFileOptions = {},
+): Promise<{ uri: string; bytes: number }> {
+  if (!isApiConfigured || !apiBaseUrl) {
+    // Mode simulé (développement) : même résultat que l'ouverture normale.
+    const result = await getDocumentFile(request, options);
+    return { uri: result.uri, bytes: fileSize(result.uri) };
+  }
+  const target = offlineFileFor(request.documentId, request.version, extensionOf(request));
+  await downloadTo(request, target, options);
+  return { uri: target.uri, bytes: target.size ?? 0 };
 }
 
 export function clearDocumentCache(): void {
@@ -124,4 +161,4 @@ export function clearDocumentCache(): void {
   } catch {
     // Rien à faire : le système vide aussi ce dossier quand il manque de place.
   }
-}
+}

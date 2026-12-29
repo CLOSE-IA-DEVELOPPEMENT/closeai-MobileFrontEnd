@@ -90,4 +90,4 @@ export function useDocumentViewerViewModel(target: DocumentTarget) {
   }, [kind]);
 
   return { state, pageInfo, retry, goBack, onRenderError, onPdfLoaded, onPageChanged, openElsewhere };
-}
+}

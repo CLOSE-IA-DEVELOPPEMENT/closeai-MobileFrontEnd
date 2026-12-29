@@ -7,4 +7,4 @@ export default function LoginRoute() {
   if (!isReady) return null;
   if (user) return <Redirect href="/home" />;
   return <LoginScreen />;
-}
+}

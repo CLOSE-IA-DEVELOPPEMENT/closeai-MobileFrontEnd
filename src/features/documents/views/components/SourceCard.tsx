@@ -58,4 +58,4 @@ const styles = StyleSheet.create({
   },
   texts: { flex: 1, gap: 2 },
   title: { fontWeight: typography.weight.semibold, color: colors.primaryPressed },
-});
+});

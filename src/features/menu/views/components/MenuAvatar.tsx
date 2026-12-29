@@ -40,4 +40,4 @@ const styles = StyleSheet.create({
   photo: { width: '100%', height: '100%' },
   initials: { fontSize: 20, fontWeight: '700', color: colors.primary },
   dot: { position: 'absolute', right: -2, bottom: -2 },
-});
+});

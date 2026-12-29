@@ -65,4 +65,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   message: { maxWidth: 300 },
-});
+});

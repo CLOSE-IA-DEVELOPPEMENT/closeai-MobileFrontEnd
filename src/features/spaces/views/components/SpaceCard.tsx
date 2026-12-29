@@ -50,6 +50,14 @@ export function SpaceCard({ space, tone, onPress }: Props) {
           <Meta icon="lock-closed-outline" text={fr.spaces.visibility[space.visibility]} />
         </View>
 
+        {space.availableOffline ? (
+          <Ionicons
+            name="cloud-done"
+            size={20}
+            color={colors.success}
+            accessibilityLabel={fr.spaces.availableOffline}
+          />
+        ) : null}
         <Ionicons name="chevron-forward" size={20} color={colors.iconInactive} />
       </Card>
     </Pressable>
@@ -104,4 +112,4 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { color: colors.textSecondary, fontSize: 12 },
   separator: { width: 1, height: 12, backgroundColor: colors.borderStrong },
-});
+});

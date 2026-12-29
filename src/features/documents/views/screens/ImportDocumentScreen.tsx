@@ -193,4 +193,4 @@ const styles = StyleSheet.create({
   },
   infoTexts: { flex: 1, gap: 2 },
   note: { textAlign: 'center' },
-});
+});
