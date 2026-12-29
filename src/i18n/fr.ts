@@ -305,6 +305,32 @@ export const fr = {
     deleteConfirm: 'Supprimer',
   },
 
+  search: {
+    title: 'Recherche',
+    subtitle: 'Dans les documents de vos espaces',
+    placeholder: 'Rechercher un mot, une notion…',
+    clear: 'Effacer la recherche',
+    filterAll: 'Tous les espaces',
+    resultsCount: (count: number) =>
+      count === 0 ? 'Aucun résultat' : count === 1 ? '1 résultat' : `${count} résultats`,
+    page: (page: number) => `Page ${page}`,
+    recent: 'Recherches récentes',
+    clearRecent: 'Effacer',
+    hintTitle: 'Cherchez dans vos documents',
+    hintMessage: 'Tapez au moins deux caractères. Un clic ouvre le document à la page du passage trouvé.',
+    noResultsTitle: (term: string) => `Aucun résultat pour « ${term} »`,
+    noResultsMessage: 'Essayez d’autres mots, ou cherchez dans tous les espaces.',
+    loading: 'Recherche en cours…',
+    retry: 'Réessayer',
+    errors: {
+      network: 'Pas de connexion. La recherche nécessite le réseau.',
+      not_found: 'La recherche n’est pas encore disponible sur ce serveur.',
+      unauthenticated: 'Votre session a expiré. Reconnectez-vous.',
+      forbidden: 'Accès refusé à cette recherche.',
+      unavailable: 'Service indisponible pour le moment.',
+      unknown: 'Une erreur est survenue.',
+    },
+  },
   destinations: {
     assistanceAR: 'Assistance AR',
     profile: 'Profil',

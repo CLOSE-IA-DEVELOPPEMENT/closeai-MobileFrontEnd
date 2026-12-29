@@ -41,7 +41,7 @@ export const routes = {
 
   assistanceAR: soon(fr.destinations.assistanceAR),
   profile: soon(fr.destinations.profile),
-  search: soon(fr.destinations.search),
+  search: '/search',
   conversations: '/conversations',
   conversation: (id: string, spaceId?: string): Href => ({
     pathname: '/conversations/[id]',
