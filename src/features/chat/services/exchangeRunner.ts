@@ -12,6 +12,7 @@ type Params = {
   scenario?: ChatMockScenario;
   // Langue imposée pour la réponse (absente : langue de la question).
   language?: string;
+  clientMessageId?: string;
   // Appelé à la fin normale : identifiants des deux messages enregistrés par le serveur.
   onDone?: (ids: { messageId?: string; userMessageId?: string }) => void;
   // Injectable pour les tests.
@@ -26,6 +27,7 @@ export async function runExchange({
   signal,
   scenario,
   language,
+  clientMessageId,
   onDone,
   stream = streamAnswer,
 }: Params): Promise<StreamOutcome> {
@@ -35,6 +37,7 @@ export async function runExchange({
     signal,
     scenario,
     language,
+    clientMessageId,
     onEvent: (event) => {
       if (event.type === 'done') onDone?.({ messageId: event.messageId, userMessageId: event.userMessageId });
       update((message) => applyStreamEvent(message, event));

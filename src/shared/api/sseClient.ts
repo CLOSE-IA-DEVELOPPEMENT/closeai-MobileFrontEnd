@@ -20,6 +20,8 @@ export type StreamRequest = {
   scenario?: ChatMockScenario;
   // Langue imposée pour la réponse (« fr », « en »…). Absente : langue de la question.
   language?: string;
+  // Identifiant de la question côté téléphone : le serveur ne la traite qu'une fois si elle est renvoyée.
+  clientMessageId?: string;
   // Réglages pour les tests.
   idleTimeoutMs?: number;
   mockTimeScale?: number;
@@ -87,6 +89,7 @@ export async function streamAnswer(request: StreamRequest): Promise<StreamOutcom
         body: JSON.stringify({
           question: request.question,
           ...(request.language ? { language: request.language } : {}),
+          ...(request.clientMessageId ? { clientMessageId: request.clientMessageId } : {}),
         }),
         signal: controller.signal,
       },

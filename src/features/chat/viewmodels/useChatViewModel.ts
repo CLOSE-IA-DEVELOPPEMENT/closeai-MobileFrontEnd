@@ -386,6 +386,7 @@ export function useChatViewModel(routeId: string, initialSpaceId: string | null)
         signal: controller.signal,
         scenario: __DEV__ && !isApiConfigured ? scenarioForQuestion(question) : undefined,
         language: getChatLanguage() === 'auto' ? undefined : getChatLanguage(),
+        clientMessageId: isPendingQuestionId(userId) ? userId : undefined,
         onDone: (ids) => {
           doneIds = ids;
         },
