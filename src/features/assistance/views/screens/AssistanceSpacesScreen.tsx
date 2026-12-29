@@ -1,7 +1,7 @@
 import { SpaceCard, toneFor, useSpacesViewModel } from '@/features/spaces';
 import { fr } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
-import { AppText, Screen, ScreenHeader } from '@/shared/ui';
+import { AppText, RoundButton, Screen, ScreenHeader } from '@/shared/ui';
 import { colors, spacing } from '@/themes';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
@@ -19,6 +19,13 @@ export function AssistanceSpacesScreen() {
         subtitle={fr.assistance.chooseSpace}
         onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.home))}
         backLabel={fr.assistance.back}
+        right={
+          <RoundButton
+            icon="time-outline"
+            label={fr.assistance.history.title}
+            onPress={() => router.push(routes.assistanceHistory)}
+          />
+        }
       />
       {isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.primary} />

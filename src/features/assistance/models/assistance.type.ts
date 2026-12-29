@@ -37,7 +37,24 @@ export type AssistanceAnswer = {
   sources: AnswerSource[];
 };
 
-export type AssistanceErrorKind = 'network' | 'busy' | 'forbidden' | 'not_found' | 'unknown';
+export type InterventionPhoto = { id: string; url: string };
+
+export type Intervention = {
+  id: string;
+  equipmentName: string;
+  userName: string | null;
+  confirmedSteps: { stepId: string; title: string }[];
+  photos: InterventionPhoto[];
+  note: string | null;
+  startedAt: string;
+  completedAt: string | null;
+};
+
+export type InterventionPage = { items: Intervention[]; hasMore: boolean };
+
+export type CapturedPhoto = { uri: string; width: number; height: number };
+
+export type AssistanceErrorKind = 'network' | 'busy' | 'finished' | 'photo' | 'forbidden' | 'not_found' | 'unknown';
 export type AssistanceError = Error & { kind: AssistanceErrorKind };
 
 export function createAssistanceError(kind: AssistanceErrorKind): AssistanceError {

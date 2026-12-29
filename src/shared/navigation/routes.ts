@@ -40,6 +40,7 @@ export const routes = {
   }),
 
   assistanceAR: '/assistance',
+  assistanceHistory: '/assistance/history',
   assistance: (spaceId: string): Href => ({ pathname: '/assistance/[spaceId]', params: { spaceId } }),
   profile: soon(fr.destinations.profile),
   search: '/search',

@@ -118,6 +118,7 @@ export function useAssistanceViewModel(spaceId: string) {
     open,
     scanAgain,
     openProof,
+    openHistory: () => router.push(routes.assistanceHistory),
     goBack,
   };
 }
