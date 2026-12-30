@@ -14,7 +14,12 @@ export function SpaceFilterChips({ spaces, value, onChange }: Props) {
   ];
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
+      contentContainerStyle={styles.row}
+    >
       {options.map((option) => {
         const selected = option.id === value;
         return (
@@ -36,7 +41,9 @@ export function SpaceFilterChips({ spaces, value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  // flexGrow: 0 : sans cela, le ScrollView horizontal s'étire sur toute la hauteur de l'écran.
+  scroll: { flexGrow: 0, flexShrink: 0 },
+  row: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   chip: {
     maxWidth: 200,
     paddingHorizontal: spacing.md,

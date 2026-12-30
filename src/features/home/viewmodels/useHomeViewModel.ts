@@ -1,10 +1,11 @@
 import { useAuth } from '@/features/auth';
 import { listConversations, type Conversation } from '@/features/chat';
 import { useConnectionStatus } from '@/features/connection';
+import { useSyncSnapshot } from '@/features/offline';
 import { useSpacesViewModel } from '@/features/spaces';
 import { fr } from '@/i18n';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getInitials } from '../utils/initials';
 
 // Données de l'accueil. Tout est relu à chaque retour sur l'écran (et en tirant la liste vers le bas) :
@@ -14,6 +15,16 @@ export function useHomeViewModel() {
   const connection = useConnectionStatus();
   const spacesVm = useSpacesViewModel();
   const { spaces, isLoading, refresh: refreshSpaces } = spacesVm;
+
+  // Quand une synchronisation avance ou se termine, les espaces gardés sur le téléphone sont relus.
+  const sync = useSyncSnapshot();
+  const syncMarker = `${sync.phase}:${sync.steps.spaces.state}:${sync.steps.documents.done}`;
+  const lastMarker = useRef(syncMarker);
+  useEffect(() => {
+    if (lastMarker.current === syncMarker) return;
+    lastMarker.current = syncMarker;
+    if (sync.phase === 'done' || sync.phase === 'cancelled' || sync.phase === 'error') void refreshSpaces();
+  }, [syncMarker, sync.phase, refreshSpaces]);
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [hasMoreConversations, setHasMoreConversations] = useState(false);

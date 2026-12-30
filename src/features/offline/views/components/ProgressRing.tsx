@@ -12,8 +12,8 @@ export function ProgressRing({ progress, size = 190, stroke = 14, children }: Pr
   const clamped = Math.max(0, Math.min(1, progress));
   const center = size / 2;
   return (
-    <View style={{ width: size, height: size }} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}>
-      <Svg width={size} height={size}>
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}>
+      <Svg width={size} height={size} style={styles.ring}>
         <Circle cx={center} cy={center} r={radius} stroke={colors.peach} strokeWidth={stroke} fill="none" opacity={0.6} />
         <Circle
           cx={center}
@@ -29,11 +29,11 @@ export function ProgressRing({ progress, size = 190, stroke = 14, children }: Pr
           origin={`${center}, ${center}`}
         />
       </Svg>
-      <View style={styles.center}>{children}</View>
+      {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', top: 0, left: 0 },
 });
