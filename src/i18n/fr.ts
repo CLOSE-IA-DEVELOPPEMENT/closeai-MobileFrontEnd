@@ -535,6 +535,15 @@ export const fr = {
       history: 'Historique',
       scanOther: 'Autre équipement',
     },
+    view3d: {
+      open: 'Vue 3D',
+      close: 'QR code',
+      scanning: 'Bougez lentement le téléphone autour de l’équipement…',
+      aim: 'Visez un point de l’équipement, puis posez le repère.',
+      placed: 'Le repère reste en place\u00A0: vous pouvez vous déplacer.',
+      place: 'Poser le repère',
+      move: 'Déplacer le repère',
+    },
     annotate: {
       title: 'Annoter la photo',
       hint: 'Dessinez avec le doigt pour entourer un détail.',

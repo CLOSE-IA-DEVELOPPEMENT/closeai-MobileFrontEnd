@@ -5,11 +5,13 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatDateTime } from '../../utils/formatDateTime';
+import { useAr3d } from '../../viewmodels/useAr3d';
 import { useAssistanceViewModel } from '../../viewmodels/useAssistanceViewModel';
 import { useAssistantQuestion } from '../../viewmodels/useAssistantQuestion';
 import { useCameraAccess } from '../../viewmodels/useCameraAccess';
 import { useIntervention } from '../../viewmodels/useIntervention';
 import { usePhotoCapture } from '../../viewmodels/usePhotoCapture';
+import { Ar3dView } from '../components/Ar3dView';
 import { ArCamera } from '../components/ArCamera';
 import { AskPanel } from '../components/AskPanel';
 import { CameraPermission } from '../components/CameraPermission';
@@ -31,6 +33,7 @@ export function AssistanceScreen({ spaceId }: Props) {
   const assistant = useAssistantQuestion(vm.equipment?.id ?? null, vm.step?.id ?? null);
   const work = useIntervention(vm.equipment?.id ?? null);
   const picture = usePhotoCapture();
+  const view3d = useAr3d(vm.equipment?.id ?? null);
   const [isFinishing, setIsFinishing] = useState(false);
 
   const { equipment, step } = vm;
@@ -76,7 +79,14 @@ export function AssistanceScreen({ spaceId }: Props) {
       <ScreenHeader title={fr.assistance.title} onBack={vm.goBack} backLabel={fr.assistance.back} align="center" compact />
 
       <View style={styles.camera}>
-        {camera.isGranted ? (
+        {camera.isGranted && equipment && view3d.isActive ? (
+          <Ar3dView
+            equipment={equipment}
+            step={step}
+            stepIndex={vm.stepIndex}
+            onUnavailable={view3d.onUnavailable}
+          />
+        ) : camera.isGranted ? (
           <ArCamera
             cameraRef={picture.cameraRef}
             pictureSize={picture.pictureSize}
@@ -88,6 +98,15 @@ export function AssistanceScreen({ spaceId }: Props) {
           />
         ) : camera.isReady ? (
           <CameraPermission canAskAgain={camera.canAskAgain} onAllow={camera.allow} />
+        ) : null}
+        {camera.isGranted && view3d.isAvailable ? (
+          <View style={styles.viewSwitch}>
+            <PanelButton
+              icon={view3d.isActive ? 'qr-code-outline' : 'cube-outline'}
+              label={view3d.isActive ? fr.assistance.view3d.close : fr.assistance.view3d.open}
+              onPress={view3d.toggle}
+            />
+          </View>
         ) : null}
       </View>
 
@@ -148,7 +167,7 @@ export function AssistanceScreen({ spaceId }: Props) {
                   label={labels.photo}
                   onPress={() => void picture.capture()}
                   loading={picture.isCapturing}
-                  disabled={!camera.isGranted}
+                  disabled={!camera.isGranted || view3d.isActive}
                 />
                 <PanelButton icon="flag-outline" label={labels.finish} onPress={() => setIsFinishing(true)} />
               </>
@@ -176,6 +195,7 @@ export function AssistanceScreen({ spaceId }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.encre },
   camera: { flex: 1, overflow: 'hidden' },
+  viewSwitch: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   panel: {
     gap: spacing.sm + 4,
     padding: spacing.md,
