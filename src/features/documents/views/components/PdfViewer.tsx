@@ -1,4 +1,4 @@
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Pdf, { type PdfRef } from 'react-native-pdf';
@@ -19,6 +19,8 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
   { uri, initialPage, scale, onLoaded, onPageChanged, onScaleChanged, onError },
   ref,
 ) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const source = useMemo(() => ({ uri }), [uri]);
   const pdf = useRef<PdfRef>(null);
 
@@ -39,7 +41,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
         enableAntialiasing
         trustAllCerts={false}
         style={styles.pdf}
-        renderActivityIndicator={() => <ActivityIndicator color={colors.primary} />}
+        renderActivityIndicator={() => <ActivityIndicator color={colors.primaryText} />}
         onLoadComplete={(totalPages) => onLoaded(totalPages)}
         onPageChanged={(page, totalPages) => onPageChanged(page, totalPages)}
         onScaleChanged={onScaleChanged}
@@ -49,7 +51,7 @@ export const PdfViewer = forwardRef<PdfViewerHandle, Props>(function PdfViewer(
   );
 });
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.peach },
   pdf: { flex: 1, backgroundColor: 'transparent' },
-});
+});

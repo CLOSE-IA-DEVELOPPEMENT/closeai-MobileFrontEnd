@@ -1,7 +1,7 @@
 import { listSpaces, type Space } from '@/features/spaces';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
@@ -16,6 +16,9 @@ type Props = {
 
 // Choix de l'espace : « Tous mes espaces » ou un espace de l'utilisateur.
 export function SpacePickerSheet({ visible, currentSpaceId, onClose, onPick }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const [spaces, setSpaces] = useState<Space[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -32,17 +35,17 @@ export function SpacePickerSheet({ visible, currentSpaceId, onClose, onPick }: P
   }, [visible]);
 
   const check = (selected: boolean) =>
-    selected ? <Ionicons name="checkmark" size={22} color={colors.primary} /> : null;
+    selected ? <Ionicons name="checkmark" size={22} color={colors.primaryText} /> : null;
 
   return (
-    <BottomSheet visible={visible} title={fr.chat.spacePickerTitle} onClose={onClose}>
-      <SheetRow label={fr.chat.allSpaces} onPress={() => onPick(null, null)}>
+    <BottomSheet visible={visible} title={t.chat.spacePickerTitle} onClose={onClose}>
+      <SheetRow label={t.chat.allSpaces} onPress={() => onPick(null, null)}>
         {check(currentSpaceId === null)}
       </SheetRow>
-      {spaces === null && !failed ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : null}
+      {spaces === null && !failed ? <ActivityIndicator color={colors.primaryText} style={styles.loader} /> : null}
       {failed ? (
         <AppText variant="caption" style={styles.error}>
-          {fr.chat.spacePickerError}
+          {t.chat.spacePickerError}
         </AppText>
       ) : null}
       <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
@@ -52,12 +55,12 @@ export function SpacePickerSheet({ visible, currentSpaceId, onClose, onPick }: P
           </SheetRow>
         ))}
       </ScrollView>
-      <SheetRow label={fr.chat.sheet.cancel} onPress={onClose} />
+      <SheetRow label={t.chat.sheet.cancel} onPress={onClose} />
     </BottomSheet>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   list: { maxHeight: 280 },
   loader: { padding: spacing.md },
   error: { color: colors.danger, textAlign: 'center', padding: spacing.sm },

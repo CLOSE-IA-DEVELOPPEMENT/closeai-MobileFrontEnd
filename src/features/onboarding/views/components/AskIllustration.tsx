@@ -1,10 +1,12 @@
 import { AppText, Logo } from '@/shared/ui';
-import { colors, softShadow } from '@/themes';
+import { softShadow, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 // Page 1 : des documents (PDF, image) et une bulle de discussion avec l'assistant.
 export function AskIllustration() {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.panel} accessible={false} importantForAccessibility="no-hide-descendants">
       <View style={[styles.doc, styles.docLeft]}>
@@ -39,12 +41,12 @@ export function AskIllustration() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   panel: {
     width: 300,
     height: 190,
     borderRadius: 24,
-    backgroundColor: '#FFF1CC',
+    backgroundColor: colors.peach,
     overflow: 'hidden',
   },
   doc: {

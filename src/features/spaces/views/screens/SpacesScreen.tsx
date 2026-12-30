@@ -1,9 +1,9 @@
-import { useDrawer } from '@/features/menu'; 
-import { fr } from '@/i18n';
+import { useDrawer } from '@/features/menu';
+import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { useOutboxCounts } from '@/features/offline/viewmodels/useOffline';
 import { AppText, BottomTabBar, Screen, ScreenHeader, TAB_BAR_TOTAL_HEIGHT } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
@@ -16,18 +16,21 @@ import { SpacesErrorBanner, SpacesErrorState } from '../components/SpacesErrorSt
 
 
 export function SpacesScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
-  const { open: openMenu } = useDrawer(); 
+  const { open: openMenu } = useDrawer();
   const outbox = useOutboxCounts();
   const { spaces, subtitle, isLoading, isRefreshing, error, refresh, retry } = useSpacesViewModel();
 
   return (
     <Screen edges={['left', 'right']}>
       <ScreenHeader
-        title={fr.spaces.title}
+        title={t.spaces.title}
         subtitle={subtitle}
         onMenu={openMenu} // CHANGÉ (3/3) : remplace confirmSignOut
-        menuLabel={fr.spaces.menu}
+        menuLabel={t.spaces.menu}
       />
 
       {outbox.questions > 0 ? (
@@ -38,7 +41,7 @@ export function SpacesScreen() {
         >
           <Ionicons name="time-outline" size={18} color={colors.info} />
           <AppText variant="caption" style={styles.pendingText}>
-            {fr.spaces.pendingBanner(outbox.questions)}
+            {t.spaces.pendingBanner(outbox.questions)}
           </AppText>
           <Ionicons name="chevron-forward" size={16} color={colors.info} />
         </Pressable>
@@ -69,8 +72,8 @@ export function SpacesScreen() {
               <RefreshControl
                 refreshing={isRefreshing}
                 onRefresh={refresh}
-                colors={[colors.primary]}
-                tintColor={colors.primary}
+                colors={[colors.primaryText]}
+                tintColor={colors.primaryText}
               />
             }
           />
@@ -82,7 +85,7 @@ export function SpacesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   body: { flex: 1 },
   pending: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.peach, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2 },
   pendingText: { flex: 1, textAlign: 'left', color: colors.info, fontWeight: '600' },
@@ -93,4 +96,4 @@ const styles = StyleSheet.create({
   },
   emptyContent: { flexGrow: 1, paddingHorizontal: spacing.md, paddingTop: spacing.md },
   separator: { height: spacing.md },
-});
+});

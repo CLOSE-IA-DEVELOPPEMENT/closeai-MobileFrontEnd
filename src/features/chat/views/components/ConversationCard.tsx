@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, softShadow, spacing } from '@/themes';
+import { radius, softShadow, spacing, useThemedStyles, type ThemeColors } from '@/themes';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Conversation } from '../../models/chat.types';
 import { formatTime } from '../../utils/groupByDate';
@@ -9,12 +9,14 @@ type Props = { conversation: Conversation; onPress: () => void; onLongPress: () 
 
 // Une conversation : avatar « C », titre, heure, aperçu sur 2 lignes, pastille de l'espace.
 export function ConversationCard({ conversation, onPress, onLongPress }: Props) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={fr.chat.cardLabel(conversation.title, conversation.spaceName)}
+      accessibilityLabel={t.chat.cardLabel(conversation.title, conversation.spaceName)}
       accessibilityHint="Appui long pour les options"
       accessibilityActions={[{ name: 'longpress', label: 'Options' }]}
       onAccessibilityAction={onLongPress}
@@ -33,7 +35,7 @@ export function ConversationCard({ conversation, onPress, onLongPress }: Props) 
           </AppText>
         </View>
         <AppText variant="caption" numberOfLines={2} style={styles.preview}>
-          {conversation.lastMessagePreview ?? fr.chat.noPreview}
+          {conversation.lastMessagePreview ?? t.chat.noPreview}
         </AppText>
         {conversation.spaceName ? (
           <View style={styles.chip}>
@@ -47,7 +49,7 @@ export function ConversationCard({ conversation, onPress, onLongPress }: Props) 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     minHeight: 56,
     flexDirection: 'row',

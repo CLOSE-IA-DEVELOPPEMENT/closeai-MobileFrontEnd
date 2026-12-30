@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing, statusColors, typography } from '@/themes';
+import { radius, spacing, typography, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
@@ -8,7 +8,10 @@ import type { PickedFile } from '../../models/import.types';
 import { formatFileSize, formatFileType } from '../../utils/format';
 
 export function FileInfoCard({ file }: { file: PickedFile }) {
-  const text = fr.documents.importScreen;
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const text = t.documents.importScreen;
   const hasPreview = file.mimeType.startsWith('image/') && file.uri !== '';
   const details = [formatFileType(file.mimeType), file.sizeBytes !== null ? formatFileSize(file.sizeBytes) : '']
     .filter(Boolean)
@@ -24,7 +27,7 @@ export function FileInfoCard({ file }: { file: PickedFile }) {
         {hasPreview ? (
           <Image source={{ uri: file.uri }} style={styles.image} contentFit="cover" />
         ) : (
-          <Ionicons name="document-text-outline" size={40} color={colors.primary} />
+          <Ionicons name="document-text-outline" size={40} color={colors.primaryText} />
         )}
       </View>
 
@@ -38,7 +41,7 @@ export function FileInfoCard({ file }: { file: PickedFile }) {
         <AppText variant="caption">{details}</AppText>
 
         <View style={styles.valid}>
-          <Ionicons name="checkmark-circle" size={18} color={statusColors.success.text} />
+          <Ionicons name="checkmark-circle" size={18} color={colors.status.success.text} />
           <AppText variant="caption" style={styles.validText}>
             {text.validFormat}
           </AppText>
@@ -48,7 +51,7 @@ export function FileInfoCard({ file }: { file: PickedFile }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -81,7 +84,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: spacing.sm + 2,
     borderRadius: radius.pill,
-    backgroundColor: statusColors.success.background,
+    backgroundColor: colors.status.success.background,
   },
-  validText: { color: statusColors.success.text, fontWeight: typography.weight.semibold },
-});
+  validText: { color: colors.status.success.text, fontWeight: typography.weight.semibold },
+});

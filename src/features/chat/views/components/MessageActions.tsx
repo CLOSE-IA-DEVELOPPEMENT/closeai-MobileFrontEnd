@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -16,23 +16,25 @@ type Props = {
 
 // Écouter · Copier · Enregistrer · Partager · Signaler (sous une réponse terminée), sur une seule ligne.
 export function MessageActions({ saved, speaking, onSpeak, onCopy, onSave, onShare, onReport }: Props) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.row}>
       <Action
         icon={speaking ? 'stop-circle-outline' : 'volume-high-outline'}
-        label={speaking ? fr.chat.actions.stopListening : fr.chat.actions.listen}
+        label={speaking ? t.chat.actions.stopListening : t.chat.actions.listen}
         onPress={onSpeak}
         active={speaking}
       />
-      <Action icon="copy-outline" label={fr.chat.actions.copy} onPress={onCopy} />
+      <Action icon="copy-outline" label={t.chat.actions.copy} onPress={onCopy} />
       <Action
         icon={saved ? 'bookmark' : 'bookmark-outline'}
-        label={saved ? fr.chat.actions.saved : fr.chat.actions.save}
+        label={saved ? t.chat.actions.saved : t.chat.actions.save}
         onPress={onSave}
         active={saved}
       />
-      <Action icon="share-social-outline" label={fr.chat.actions.share} onPress={onShare} />
-      <Action icon="flag-outline" label={fr.chat.actions.report} onPress={onReport} />
+      <Action icon="share-social-outline" label={t.chat.actions.share} onPress={onShare} />
+      <Action icon="flag-outline" label={t.chat.actions.report} onPress={onReport} />
     </View>
   );
 }
@@ -48,6 +50,8 @@ function Action({
   onPress: () => void;
   active?: boolean;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -70,7 +74,7 @@ function Action({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   // Une seule ligne : pas de retour à la ligne, la place se répartit entre les 5 actions.
   row: {
     flexDirection: 'row',
@@ -91,4 +95,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   label: { flexShrink: 1, color: colors.textSecondary, fontWeight: '500', fontSize: 11 },
   labelActive: { color: colors.accent, fontWeight: '700' },
-});
+});

@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, Card, Screen, ScreenHeader } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useReferenceViewModel } from '../../viewmodels/useReferenceViewModel';
@@ -11,16 +11,19 @@ type Props = { referenceId: string };
 
 // Détail d'une source : nom du document, version, page, extrait, et bouton pour ouvrir le document.
 export function ReferenceDetailScreen({ referenceId }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { state, retry, goBack, openDocument } = useReferenceViewModel(referenceId);
-  const title = state.status === 'ready' ? fr.references.sourceNumber(state.reference.marker) : fr.references.title;
+  const title = state.status === 'ready' ? t.references.sourceNumber(state.reference.marker) : t.references.title;
 
   return (
     <Screen edges={['left', 'right', 'bottom']}>
-      <ScreenHeader title={title} onBack={goBack} backLabel={fr.references.back} align="center" compact />
+      <ScreenHeader title={title} onBack={goBack} backLabel={t.references.back} align="center" compact />
 
       {state.status === 'loading' ? (
         <View style={styles.center} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={colors.primary} accessibilityLabel={fr.references.loading} />
+          <ActivityIndicator color={colors.primaryText} accessibilityLabel={t.references.loading} />
         </View>
       ) : state.status === 'error' ? (
         <ReferenceErrorState kind={state.kind} onRetry={retry} onBack={goBack} />
@@ -32,7 +35,7 @@ export function ReferenceDetailScreen({ referenceId }: Props) {
                 <Ionicons
                   name={state.reference.kind === 'image' ? 'image-outline' : 'document-text-outline'}
                   size={24}
-                  color={colors.primary}
+                  color={colors.primaryText}
                 />
               </View>
               <View style={styles.infoTexts}>
@@ -41,8 +44,8 @@ export function ReferenceDetailScreen({ referenceId }: Props) {
                 </AppText>
                 <AppText variant="caption" style={styles.left}>
                   {[
-                    state.reference.version ? fr.references.version(state.reference.version) : null,
-                    state.reference.page !== null ? fr.references.page(state.reference.page) : fr.references.image,
+                    state.reference.version ? t.references.version(state.reference.version) : null,
+                    state.reference.page !== null ? t.references.page(state.reference.page) : t.references.image,
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -57,12 +60,12 @@ export function ReferenceDetailScreen({ referenceId }: Props) {
             <Pressable
               onPress={openDocument}
               accessibilityRole="button"
-              accessibilityLabel={fr.references.openDocument}
+              accessibilityLabel={t.references.openDocument}
               style={({ pressed }) => [styles.open, pressed && styles.pressed]}
             >
               <Ionicons name="open-outline" size={20} color={colors.onAccent} />
               <AppText variant="button" style={styles.openText}>
-                {fr.references.openDocument}
+                {t.references.openDocument}
               </AppText>
             </Pressable>
           </View>
@@ -72,7 +75,7 @@ export function ReferenceDetailScreen({ referenceId }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: spacing.lg, gap: spacing.lg - 4 },
   info: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, maxWidth: undefined },
@@ -100,4 +103,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   openText: { color: colors.onAccent, fontWeight: '700' },
-});
+});

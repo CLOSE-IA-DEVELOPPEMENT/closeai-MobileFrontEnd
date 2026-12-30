@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { radius, spacing, statusColors } from '@/themes';
 import { StyleSheet, View } from 'react-native';
@@ -14,14 +14,15 @@ const TONE: Record<DocumentStatus, keyof typeof statusColors> = {
 };
 
 export function StatusBadge({ status }: { status: DocumentStatus }) {
+  const t = useStrings();
   const tone = statusColors[TONE[status]];
-  const label = fr.documents.status[status];
+  const label = t.documents.status[status];
 
   return (
     <View
       style={[styles.badge, { backgroundColor: tone.background }]}
       accessible
-      accessibilityLabel={`${fr.documents.statusLabel} : ${label}`}
+      accessibilityLabel={`${t.documents.statusLabel} : ${label}`}
     >
       <View style={[styles.dot, { backgroundColor: tone.text }]} />
       <AppText variant="caption" style={{ color: tone.text, fontWeight: '600' }}>

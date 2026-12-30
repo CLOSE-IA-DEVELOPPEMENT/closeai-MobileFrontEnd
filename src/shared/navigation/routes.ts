@@ -1,7 +1,7 @@
-import { fr } from '@/i18n';
 import type { Href } from 'expo-router';
 
-const soon = (title: string): Href => ({ pathname: '/coming-soon', params: { title } });
+export type SoonTopic = 'assistanceAR' | 'notifications' | 'history';
+const soon = (topic: SoonTopic): Href => ({ pathname: '/coming-soon', params: { topic } });
 
 // Ce qu'il faut pour ouvrir un document dans le visualiseur.
 export type DocumentTarget = {
@@ -39,8 +39,8 @@ export const routes = {
     },
   }),
 
-  assistanceAR: soon(fr.destinations.assistanceAR),
-  profile: soon(fr.destinations.profile),
+  assistanceAR: soon('assistanceAR'),
+  profile: '/profile',
   search: '/search',
   conversations: '/conversations',
   conversation: (id: string, spaceId?: string): Href => ({
@@ -53,8 +53,8 @@ export const routes = {
   pendingQuestions: '/pending',
   // « new » = brouillon : la conversation est créée à l'envoi de la première question.
   newConversation: { pathname: '/conversations/[id]', params: { id: 'new' } } as Href,
-  notifications: soon(fr.destinations.notifications),
-  history: soon(fr.menu.history),
-  settings: soon(fr.menu.settings),
-  about: soon(fr.menu.about),
+  notifications: soon('notifications'),
+  history: soon('history'),
+  settings: '/settings',
+  about: '/legal',
 } as const;

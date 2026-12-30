@@ -2,6 +2,7 @@ import { useAuth } from '@/features/auth';
 import { acquireMonitoring, isOnline, onConnectionChange, refreshConnection } from '@/features/connection';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { AppState } from 'react-native';
+import { SyncDoneToast } from '../views/components/SyncDoneToast';
 import { flushOutbox } from '../services/outboxService';
 import { refreshOutboxCounts } from '../services/outboxStore';
 import { startAutoSync } from '../services/syncEngine';
@@ -53,5 +54,10 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     };
   }, [userId]);
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {userId ? <SyncDoneToast /> : null}
+    </>
+  );
 }

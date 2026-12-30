@@ -1,7 +1,7 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import type { DocumentTarget } from '@/shared/navigation/routes';
 import { AppText, RoundButton, Screen, ScreenHeader } from '@/shared/ui';
-import { colors, palette, radius, spacing } from '@/themes';
+import { palette, radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
@@ -16,6 +16,9 @@ type Props = { target: DocumentTarget };
 // Visualisation de la preuve : PDF ouvert sur la page citée (ou image), page X / Y, zoom,
 // page précédente / suivante, passage cité, et retour à la réponse.
 export function DocumentViewerScreen({ target }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { state, pageInfo, retry, goBack, onRenderError, onPdfLoaded, onPageChanged, openElsewhere } =
     useDocumentViewerViewModel(target);
   const pdf = useRef<PdfViewerHandle>(null);
@@ -37,21 +40,21 @@ export function DocumentViewerScreen({ target }: Props) {
   return (
     <Screen edges={['left', 'right', 'bottom']}>
       <ScreenHeader
-        title={target.name || fr.viewer.title}
+        title={target.name || t.viewer.title}
         onBack={goBack}
-        backLabel={fr.viewer.back}
+        backLabel={t.viewer.back}
         compact
         right={
           <View style={styles.headerRight}>
             {isPdf && pageInfo ? (
               <View style={styles.chip} accessibilityLiveRegion="polite">
                 <AppText variant="caption" style={styles.chipText}>
-                  {fr.viewer.pageChip(pageInfo.current, pageInfo.total)}
+                  {t.viewer.pageChip(pageInfo.current, pageInfo.total)}
                 </AppText>
               </View>
             ) : null}
             {state.status === 'ready' ? (
-              <RoundButton icon="ellipsis-horizontal" label={fr.viewer.more} onPress={openElsewhere} />
+              <RoundButton icon="ellipsis-horizontal" label={t.viewer.more} onPress={openElsewhere} />
             ) : null}
           </View>
         }
@@ -59,9 +62,9 @@ export function DocumentViewerScreen({ target }: Props) {
 
       {state.status === 'loading' ? (
         <View style={styles.center} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primaryText} />
           <AppText variant="caption">
-            {state.percent === null ? fr.viewer.loading : `${fr.viewer.loading} ${fr.viewer.percent(state.percent)}`}
+            {state.percent === null ? t.viewer.loading : `${t.viewer.loading} ${t.viewer.percent(state.percent)}`}
           </AppText>
         </View>
       ) : state.status === 'error' ? (
@@ -86,8 +89,8 @@ export function DocumentViewerScreen({ target }: Props) {
 
             {isPdf ? (
               <View style={styles.zoom} pointerEvents="box-none">
-                <ZoomButton icon="add" label={fr.viewer.zoomIn} onPress={() => setScale((value) => nextScale(value, 1))} />
-                <ZoomButton icon="remove" label={fr.viewer.zoomOut} onPress={() => setScale((value) => nextScale(value, -1))} />
+                <ZoomButton icon="add" label={t.viewer.zoomIn} onPress={() => setScale((value) => nextScale(value, 1))} />
+                <ZoomButton icon="remove" label={t.viewer.zoomOut} onPress={() => setScale((value) => nextScale(value, -1))} />
               </View>
             ) : null}
           </View>
@@ -101,7 +104,7 @@ export function DocumentViewerScreen({ target }: Props) {
             >
               <View style={styles.passageTag}>
                 <AppText variant="caption" style={styles.passageTagText}>
-                  {fr.viewer.passage(target.marker ?? null)}
+                  {t.viewer.passage(target.marker ?? null)}
                 </AppText>
                 <Ionicons name={passageOpen ? 'chevron-down' : 'chevron-up'} size={14} color={colors.white} />
               </View>
@@ -115,7 +118,7 @@ export function DocumentViewerScreen({ target }: Props) {
 
           {isPdf ? (
             <AppText variant="caption" style={styles.hint}>
-              {fr.viewer.pinchHint}
+              {t.viewer.pinchHint}
             </AppText>
           ) : null}
 
@@ -123,7 +126,7 @@ export function DocumentViewerScreen({ target }: Props) {
             {isPdf ? (
               <NavButton
                 icon="chevron-back"
-                label={fr.viewer.previousPage}
+                label={t.viewer.previousPage}
                 disabled={current === null || current <= 1}
                 onPress={() => goTo((current ?? 1) - 1)}
               />
@@ -140,14 +143,14 @@ export function DocumentViewerScreen({ target }: Props) {
                 color={colors.white}
               />
               <AppText variant="button" numberOfLines={1} style={styles.mainText}>
-                {action === 'page' ? fr.viewer.goToPage : action === 'answer' ? fr.viewer.backToAnswer : fr.viewer.openElsewhereShort}
+                {action === 'page' ? t.viewer.goToPage : action === 'answer' ? t.viewer.backToAnswer : t.viewer.openElsewhereShort}
               </AppText>
             </Pressable>
 
             {isPdf ? (
               <NavButton
                 icon="chevron-forward"
-                label={fr.viewer.nextPage}
+                label={t.viewer.nextPage}
                 disabled={current === null || current >= total}
                 onPress={() => goTo((current ?? 1) + 1)}
               />
@@ -160,6 +163,8 @@ export function DocumentViewerScreen({ target }: Props) {
 }
 
 function ZoomButton({ icon, label, onPress }: { icon: 'add' | 'remove'; label: string; onPress: () => void }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -167,7 +172,7 @@ function ZoomButton({ icon, label, onPress }: { icon: 'add' | 'remove'; label: s
       accessibilityLabel={label}
       style={({ pressed }) => [styles.zoomButton, pressed && styles.pressed]}
     >
-      <Ionicons name={icon} size={22} color={colors.primary} />
+      <Ionicons name={icon} size={22} color={colors.primaryText} />
     </Pressable>
   );
 }
@@ -183,6 +188,8 @@ function NavButton({
   disabled: boolean;
   onPress: () => void;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -192,12 +199,12 @@ function NavButton({
       accessibilityState={{ disabled }}
       style={[styles.nav, disabled && styles.navDisabled]}
     >
-      <Ionicons name={icon} size={22} color={colors.primary} />
+      <Ionicons name={icon} size={22} color={colors.primaryText} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chip: { backgroundColor: palette.jaune, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
@@ -222,7 +229,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.shapes.jauneSoft,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderColor: colors.primaryText,
     gap: spacing.xs,
   },
   passageTag: {
@@ -271,4 +278,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   mainText: { color: colors.white, fontWeight: '700', flexShrink: 1 },
-});
+});

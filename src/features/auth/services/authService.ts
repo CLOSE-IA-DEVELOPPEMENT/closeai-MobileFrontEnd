@@ -15,7 +15,7 @@ const BACKEND_CODES: Record<string, AuthErrorKind> = {
   GOOGLE_WORKSPACE_REQUIRED: 'domain_not_allowed',
   EMAIL_DOMAIN_UNKNOWN: 'domain_not_allowed',
   EMAIL_FORMAT_INVALID: 'domain_not_allowed',
-  SCHOOL_INACTIVE: 'domain_not_allowed',
+  SCHOOL_INACTIVE: 'school_inactive',
   SESSION_EXPIRED: 'session_expired',
   SESSION_REVOKED: 'session_expired',
   UNAUTHENTICATED: 'session_expired',

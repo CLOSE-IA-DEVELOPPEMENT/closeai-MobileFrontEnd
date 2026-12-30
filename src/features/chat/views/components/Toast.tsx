@@ -1,9 +1,10 @@
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useThemedStyles, type ThemeColors } from '@/themes';
 import { StyleSheet, View } from 'react-native';
 
 // Message bref en bas de l'écran (lecteurs d'écran : annoncé comme une mise à jour polie).
 export function Toast({ message, bottom }: { message: string | null; bottom: number }) {
+  const styles = useThemedStyles(makeStyles);
   if (!message) return null;
   return (
     <View pointerEvents="none" style={[styles.wrap, { bottom }]} accessibilityLiveRegion="polite">
@@ -16,7 +17,7 @@ export function Toast({ message, bottom }: { message: string | null; bottom: num
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: spacing.lg },
   toast: {
     backgroundColor: colors.primary,

@@ -1,7 +1,7 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { formatTime, type Conversation } from '@/features/chat';
 import { AppText, Card } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,18 +9,21 @@ type Props = { conversation: Conversation; onPress: () => void };
 
 // Ligne « Reprendre une discussion » : titre, dernier message et heure.
 export function RecentConversationRow({ conversation, onPress }: Props) {
-  const subtitle = conversation.lastMessagePreview ?? conversation.spaceName ?? fr.chat.noPreview;
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const subtitle = conversation.lastMessagePreview ?? conversation.spaceName ?? t.chat.noPreview;
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={fr.chat.cardLabel(conversation.title, conversation.spaceName)}
+      accessibilityLabel={t.chat.cardLabel(conversation.title, conversation.spaceName)}
       style={({ pressed }) => pressed && styles.pressed}
     >
       <Card style={styles.card}>
         <View style={styles.tile}>
-          <Ionicons name="chatbubble-ellipses-outline" size={22} color={colors.primary} />
+          <Ionicons name="chatbubble-ellipses-outline" size={22} color={colors.primaryText} />
         </View>
         <View style={styles.texts}>
           <View style={styles.top}>
@@ -41,7 +44,7 @@ export function RecentConversationRow({ conversation, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   pressed: { opacity: 0.9 },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: 20 },
   tile: {

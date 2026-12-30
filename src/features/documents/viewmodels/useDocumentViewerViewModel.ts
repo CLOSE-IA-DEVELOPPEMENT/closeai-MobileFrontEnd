@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { routes, type DocumentTarget } from '@/shared/navigation/routes';
 import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
@@ -16,6 +16,7 @@ export type PageInfo = { current: number; total: number };
 
 
 export function useDocumentViewerViewModel(target: DocumentTarget) {
+  const t = useStrings();
   const router = useRouter();
   const [state, setState] = useState<State>({ status: 'loading', percent: 0 });
   const [attempt, setAttempt] = useState(0);
@@ -82,10 +83,10 @@ export function useDocumentViewerViewModel(target: DocumentTarget) {
       if (!(await Sharing.isAvailableAsync())) throw new Error('SHARING_UNAVAILABLE');
       await Sharing.shareAsync(uri, {
         mimeType: kind === 'pdf' ? 'application/pdf' : 'image/*',
-        dialogTitle: fr.viewer.openElsewhere,
+        dialogTitle: t.viewer.openElsewhere,
       });
     } catch {
-      Alert.alert(fr.viewer.openElsewhere, fr.viewer.openElsewhereFailed);
+      Alert.alert(t.viewer.openElsewhere, t.viewer.openElsewhereFailed);
     }
   }, [kind]);
 

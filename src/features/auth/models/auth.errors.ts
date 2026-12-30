@@ -3,6 +3,7 @@ export type AuthErrorKind =
   | 'account_not_found'
   | 'account_suspended'
   | 'domain_not_allowed'
+  | 'school_inactive'
   | 'session_expired'
   | 'play_services'
   | 'google_config'

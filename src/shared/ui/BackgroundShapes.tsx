@@ -1,4 +1,4 @@
-import { colors } from '@/themes';
+import { useColors } from '@/themes';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -21,6 +21,7 @@ export function BackgroundShapes({ variant = 'login' }: Props) {
 }
 
 function Top({ variant }: { variant: WaveVariant }) {
+  const colors = useColors();
   if (variant === 'splash') {
     return (
       <>
@@ -55,6 +56,7 @@ function Top({ variant }: { variant: WaveVariant }) {
 }
 
 function Bottom({ variant }: { variant: WaveVariant }) {
+  const colors = useColors();
   if (variant === 'splash') {
     return (
       <>

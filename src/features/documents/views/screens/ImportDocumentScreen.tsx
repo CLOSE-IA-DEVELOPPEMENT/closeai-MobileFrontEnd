@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, Screen, ScreenHeader } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { useActionSheet } from '@expo/react-native-action-sheet';
 import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
@@ -18,7 +18,10 @@ import { useImportViewModel } from '../../viewmodels/useImportViewModel';
 type Props = { spaceId: string; spaceName?: string };
 
 export function ImportDocumentScreen({ spaceId, spaceName }: Props) {
-  const text = fr.documents.importScreen;
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const text = t.documents.importScreen;
   const router = useRouter();
   // Typage local de l'événement « beforeRemove » (non exposé par les types de expo-router).
   const navigation = useNavigation() as unknown as {
@@ -85,7 +88,7 @@ export function ImportDocumentScreen({ spaceId, spaceName }: Props) {
     error === 'camera_denied'
       ? { label: text.openSettings, run: () => { Linking.openSettings(); } }
       : file && (error === 'network' || error === 'unknown')
-        ? { label: fr.documents.retry, run: send }
+        ? { label: t.documents.retry, run: send }
         : undefined;
 
   return (
@@ -156,7 +159,7 @@ export function ImportDocumentScreen({ spaceId, spaceName }: Props) {
         )}
 
         <View style={styles.info} accessible accessibilityLabel={`${text.formats} ${text.maxSize.replace('{size}', String(MAX_FILE_SIZE_MB))}`}>
-          <Ionicons name="information-circle" size={24} color={colors.primary} />
+          <Ionicons name="information-circle" size={24} color={colors.primaryText} />
           <View style={styles.infoTexts}>
             <AppText variant="caption">{text.formats}</AppText>
             <AppText variant="caption">{text.maxSize.replace('{size}', String(MAX_FILE_SIZE_MB))}</AppText>
@@ -171,7 +174,7 @@ export function ImportDocumentScreen({ spaceId, spaceName }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
   block: { gap: spacing.md },
   spacePill: {
@@ -182,7 +185,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.peach,
   },
-  spacePillText: { color: colors.primary, fontWeight: '600' },
+  spacePillText: { color: colors.primaryText, fontWeight: '600' },
   info: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -193,4 +196,4 @@ const styles = StyleSheet.create({
   },
   infoTexts: { flex: 1, gap: 2 },
   note: { textAlign: 'center' },
-});
+});

@@ -1,8 +1,9 @@
-import { colors, radius, softShadow, spacing } from '@/themes';
+import { radius, softShadow, spacing, useThemedStyles, type ThemeColors } from '@/themes';
 import { StyleSheet, View, ViewProps } from 'react-native';
 
 // Carte : blanc chaud, coins arrondis, bordure sable, ombre douce teintée de bordeaux.
 export function Card({ children, style, ...rest }: ViewProps) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={[styles.card, style]} {...rest}>
       {children}
@@ -10,7 +11,7 @@ export function Card({ children, style, ...rest }: ViewProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 400,

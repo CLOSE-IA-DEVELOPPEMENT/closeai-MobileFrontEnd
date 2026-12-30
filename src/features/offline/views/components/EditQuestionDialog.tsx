@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, fontFamilyFor, radius, spacing } from '@/themes';
+import { fontFamilyFor, radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -8,6 +8,9 @@ type Props = { visible: boolean; initialText: string; onCancel: () => void; onCo
 
 // Modification du texte d'une question qui attend son envoi.
 export function EditQuestionDialog({ visible, initialText, onCancel, onConfirm }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const [value, setValue] = useState(initialText);
   useEffect(() => {
     if (visible) setValue(initialText);
@@ -17,26 +20,26 @@ export function EditQuestionDialog({ visible, initialText, onCancel, onConfirm }
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
-        <Pressable style={styles.backdrop} onPress={onCancel} accessibilityLabel={fr.pending.cancel} />
+        <Pressable style={styles.backdrop} onPress={onCancel} accessibilityLabel={t.pending.cancel} />
         <View style={styles.dialog}>
           <AppText variant="title" style={styles.title}>
-            {fr.pending.editTitle}
+            {t.pending.editTitle}
           </AppText>
           <TextInput
             value={value}
             onChangeText={setValue}
-            placeholder={fr.pending.editPlaceholder}
+            placeholder={t.pending.editPlaceholder}
             placeholderTextColor={colors.textMuted}
             multiline
             maxLength={2000}
             autoFocus
-            accessibilityLabel={fr.pending.editTitle}
+            accessibilityLabel={t.pending.editTitle}
             style={styles.input}
           />
           <View style={styles.buttons}>
             <Pressable onPress={onCancel} accessibilityRole="button" style={styles.button}>
               <AppText variant="button" style={styles.cancel}>
-                {fr.pending.cancel}
+                {t.pending.cancel}
               </AppText>
             </Pressable>
             <Pressable
@@ -46,7 +49,7 @@ export function EditQuestionDialog({ visible, initialText, onCancel, onConfirm }
               style={[styles.button, styles.confirm, !valid && styles.disabled]}
             >
               <AppText variant="button" style={styles.confirmText}>
-                {fr.pending.editConfirm}
+                {t.pending.editConfirm}
               </AppText>
             </Pressable>
           </View>
@@ -56,7 +59,7 @@ export function EditQuestionDialog({ visible, initialText, onCancel, onConfirm }
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   root: { flex: 1, justifyContent: 'center', padding: spacing.lg },
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.overlay },
   dialog: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
@@ -73,11 +76,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: fontFamilyFor('400'),
     color: colors.textPrimary,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
   button: { minHeight: 44, paddingHorizontal: spacing.md, justifyContent: 'center', borderRadius: radius.pill },
-  cancel: { color: colors.primary },
+  cancel: { color: colors.primaryText },
   confirm: { backgroundColor: colors.accent },
   confirmText: { color: colors.onAccent },
   disabled: { opacity: 0.5 },

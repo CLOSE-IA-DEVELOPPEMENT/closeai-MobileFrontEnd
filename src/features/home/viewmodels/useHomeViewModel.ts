@@ -3,7 +3,7 @@ import { listConversations, type Conversation } from '@/features/chat';
 import { useConnectionStatus } from '@/features/connection';
 import { useSyncSnapshot } from '@/features/offline';
 import { useSpacesViewModel } from '@/features/spaces';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getInitials } from '../utils/initials';
@@ -11,6 +11,7 @@ import { getInitials } from '../utils/initials';
 // Données de l'accueil. Tout est relu à chaque retour sur l'écran (et en tirant la liste vers le bas) :
 // les discussions, les espaces et le profil (rôle, groupes) ne restent jamais figés.
 export function useHomeViewModel() {
+  const t = useStrings();
   const { user, refreshProfile } = useAuth();
   const connection = useConnectionStatus();
   const spacesVm = useSpacesViewModel();
@@ -73,8 +74,8 @@ export function useHomeViewModel() {
     displayName,
     initials: getInitials(displayName),
     photo: user?.photo ?? null,
-    roleLabel: user?.role ? fr.roles[user.role] : null,
-    groupLabel: groups.length === 0 ? null : groups.length === 1 ? fr.home.group(groups[0]) : fr.home.groups(groups.join(', ')),
+    roleLabel: user?.role ? t.roles[user.role] : null,
+    groupLabel: groups.length === 0 ? null : groups.length === 1 ? t.home.group(groups[0]) : t.home.groups(groups.join(', ')),
     connection,
     loading: isLoading && conversationsLoading,
     refreshing: isRefreshing,

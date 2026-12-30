@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, fontFamilyFor, radius, spacing } from '@/themes';
+import { fontFamilyFor, radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -12,6 +12,9 @@ type Props = {
 };
 
 export function RenameDialog({ visible, initialTitle, onCancel, onConfirm }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const [value, setValue] = useState(initialTitle);
   useEffect(() => {
     if (visible) setValue(initialTitle);
@@ -24,25 +27,25 @@ export function RenameDialog({ visible, initialTitle, onCancel, onConfirm }: Pro
         <Pressable style={styles.backdrop} onPress={onCancel} />
         <View style={styles.dialog}>
           <AppText variant="title" style={styles.title}>
-            {fr.chat.renameTitle}
+            {t.chat.renameTitle}
           </AppText>
           <TextInput
             value={value}
             onChangeText={setValue}
-            placeholder={fr.chat.renamePlaceholder}
+            placeholder={t.chat.renamePlaceholder}
             placeholderTextColor={colors.textMuted}
             maxLength={120}
             autoFocus
             selectTextOnFocus
             returnKeyType="done"
             onSubmitEditing={() => valid && onConfirm(value)}
-            accessibilityLabel={fr.chat.renameTitle}
+            accessibilityLabel={t.chat.renameTitle}
             style={styles.input}
           />
           <View style={styles.buttons}>
             <Pressable onPress={onCancel} accessibilityRole="button" style={styles.button}>
               <AppText variant="button" style={styles.cancel}>
-                {fr.chat.sheet.cancel}
+                {t.chat.sheet.cancel}
               </AppText>
             </Pressable>
             <Pressable
@@ -52,7 +55,7 @@ export function RenameDialog({ visible, initialTitle, onCancel, onConfirm }: Pro
               style={[styles.button, styles.confirm, !valid && styles.disabled]}
             >
               <AppText variant="button" style={styles.confirmText}>
-                {fr.chat.renameConfirm}
+                {t.chat.renameConfirm}
               </AppText>
             </Pressable>
           </View>
@@ -62,7 +65,7 @@ export function RenameDialog({ visible, initialTitle, onCancel, onConfirm }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   root: { flex: 1, justifyContent: 'center', padding: spacing.lg },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay },
   dialog: {
@@ -81,11 +84,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: fontFamilyFor('400'),
     color: colors.textPrimary,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
   button: { minHeight: 44, paddingHorizontal: spacing.md, justifyContent: 'center', borderRadius: radius.pill },
-  cancel: { color: colors.primary },
+  cancel: { color: colors.primaryText },
   confirm: { backgroundColor: colors.accent },
   confirmText: { color: colors.onAccent },
   disabled: { opacity: 0.5 },

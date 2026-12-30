@@ -1,14 +1,15 @@
 import { BottomSheet, SheetRow } from '@/features/chat/views/components/BottomSheet';
 import { Toast } from '@/features/chat/views/components/Toast';
 import { useToast } from '@/features/chat/viewmodels/useToast';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
+import { useDialog } from '@/shared/dialogs/DialogProvider';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, Card, Screen, ScreenHeader } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PendingQuestion } from '../../models/offline.types';
 import { formatWhen } from '../../utils/format';
@@ -17,9 +18,13 @@ import { EditQuestionDialog } from '../components/EditQuestionDialog';
 
 // « Questions en attente » : les questions posées sans connexion, avant leur envoi.
 export function PendingQuestionsScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const toast = useToast(2600);
+  const { confirm } = useDialog();
   const { items, spaceNames, loading, connection, sending, edit, remove, sendNow } = usePendingQuestions();
   const [menuFor, setMenuFor] = useState<PendingQuestion | null>(null);
   const [editing, setEditing] = useState<PendingQuestion | null>(null);
@@ -33,29 +38,46 @@ export function PendingQuestionsScreen() {
     setBusy(true);
     try {
       const result = await sendNow();
-      if (result.sent > 0) toast.show(fr.pending.sentToast(result.sent));
-      else if (result.failed > 0) toast.show(fr.pending.failedToast);
-      else if (result.offline) toast.show(fr.pending.stillWaiting);
+      if (result.sent > 0) toast.show(t.pending.sentToast(result.sent));
+      else if (result.failed > 0) toast.show(t.pending.failedToast);
+      else if (result.offline) toast.show(t.pending.stillWaiting);
     } finally {
       setBusy(false);
     }
   };
 
-  const confirmRemove = (question: PendingQuestion) => {
+  const confirmRemove = async (question: PendingQuestion) => {
     setMenuFor(null);
-    Alert.alert(fr.pending.removeTitle, fr.pending.removeMessage, [
-      { text: fr.pending.cancel, style: 'cancel' },
-      { text: fr.pending.remove, style: 'destructive', onPress: () => void remove(question.id) },
-    ]);
+    const accepted = await confirm({
+      icon: 'trash-outline',
+      danger: true,
+      title: t.pending.removeTitle,
+      message: t.pending.removeMessage,
+      confirmLabel: t.pending.remove,
+      cancelLabel: t.pending.cancel,
+    });
+    if (accepted) void remove(question.id);
+  };
+
+  const failedCount = items.filter((item) => item.status === 'failed').length;
+  const retryOne = async () => {
+    if (offline || busy) return;
+    await onSendNow();
   };
 
   return (
     <Screen edges={['left', 'right']}>
       <ScreenHeader
-        title={fr.pending.title}
-        subtitle={items.length === 0 ? fr.pending.subtitleEmpty : fr.pending.subtitle(items.length, sending)}
+        title={t.pending.title}
+        subtitle={
+          items.length === 0
+            ? t.pending.subtitleEmpty
+            : failedCount > 0 && !sending
+              ? t.pending.subtitleFailed(items.length)
+              : t.pending.subtitle(items.length, sending)
+        }
         onBack={back}
-        backLabel={fr.sync.back}
+        backLabel={t.sync.back}
         compact
       />
 
@@ -70,14 +92,14 @@ export function PendingQuestionsScreen() {
               <View style={styles.banner} accessibilityRole="alert">
                 <Ionicons name="cloud-offline-outline" size={18} color={colors.textSecondary} />
                 <AppText variant="caption" style={styles.bannerText}>
-                  {fr.pending.offlineBanner}
+                  {t.pending.offlineBanner}
                 </AppText>
               </View>
             ) : sending ? (
               <View style={[styles.banner, styles.bannerOnline]} accessibilityLiveRegion="polite">
                 <Ionicons name="wifi" size={18} color={colors.success} />
                 <AppText variant="caption" style={[styles.bannerText, { color: colors.success }]}>
-                  {fr.pending.onlineBanner}
+                  {t.pending.onlineBanner}
                 </AppText>
               </View>
             ) : null
@@ -85,22 +107,22 @@ export function PendingQuestionsScreen() {
         }
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator color={colors.primary} style={styles.loader} />
+            <ActivityIndicator color={colors.primaryText} style={styles.loader} />
           ) : (
             <View style={styles.empty}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="time-outline" size={32} color={colors.primary} />
+                <Ionicons name="checkmark" size={34} color={colors.success} />
               </View>
               <AppText variant="title" style={styles.emptyTitle}>
-                {fr.pending.emptyTitle}
+                {t.pending.emptyTitle}
               </AppText>
-              <AppText>{fr.pending.emptyMessage}</AppText>
+              <AppText>{t.pending.emptyMessage}</AppText>
             </View>
           )
         }
-        ListFooterComponent={items.length > 0 ? <AppText variant="caption" style={styles.footerNote}>{fr.pending.footerNote}</AppText> : null}
+        ListFooterComponent={items.length > 0 ? <AppText variant="caption" style={styles.footerNote}>{t.pending.footerNote}</AppText> : null}
         renderItem={({ item }) => {
-          const spaceName = item.spaceName ?? (item.spaceId ? spaceNames[item.spaceId] : null) ?? fr.pending.allSpaces;
+          const spaceName = item.spaceName ?? (item.spaceId ? spaceNames[item.spaceId] : null) ?? t.pending.allSpaces;
           return (
             <Pressable
               onPress={() => router.push(routes.conversation(item.conversationId))}
@@ -109,7 +131,12 @@ export function PendingQuestionsScreen() {
             >
               <Card style={styles.card}>
                 <View style={styles.cardTop}>
-                  <Ionicons name="time-outline" size={20} color={colors.accent} style={styles.clock} />
+                  <Ionicons
+                    name={item.status === 'failed' ? 'alert-circle' : 'time-outline'}
+                    size={20}
+                    color={item.status === 'failed' ? colors.danger : colors.accent}
+                    style={styles.clock}
+                  />
                   <AppText style={styles.question} numberOfLines={3}>
                     {item.question}
                   </AppText>
@@ -118,7 +145,7 @@ export function PendingQuestionsScreen() {
                     disabled={item.status === 'sending'}
                     hitSlop={8}
                     accessibilityRole="button"
-                    accessibilityLabel={fr.pending.options}
+                    accessibilityLabel={t.pending.options}
                     style={styles.more}
                   >
                     <Ionicons name="ellipsis-vertical" size={18} color={colors.textSecondary} />
@@ -131,10 +158,23 @@ export function PendingQuestionsScreen() {
                     </AppText>
                   </View>
                   <AppText variant="caption" style={styles.when}>
-                    {fr.pending.asked(formatWhen(item.createdAt))}
+                    {t.pending.asked(formatWhen(item.createdAt))}
                   </AppText>
                 </View>
                 <StatusChip status={item.status} />
+                {item.status === 'failed' ? (
+                  <Pressable
+                    onPress={() => void retryOne()}
+                    disabled={offline || busy}
+                    accessibilityRole="button"
+                    style={({ pressed }) => [styles.retryOne, (offline || busy) && styles.retryOff, pressed && styles.pressed]}
+                  >
+                    <Ionicons name="refresh" size={16} color={colors.danger} />
+                    <AppText variant="button" style={styles.retryOneText}>
+                      {t.pending.retry}
+                    </AppText>
+                  </Pressable>
+                ) : null}
               </Card>
             </Pressable>
           );
@@ -156,34 +196,34 @@ export function PendingQuestionsScreen() {
             <>
               <Ionicons name="sync-outline" size={18} color={offline || items.length === 0 ? colors.textSecondary : colors.white} />
               <AppText variant="button" style={{ color: offline || items.length === 0 ? colors.textSecondary : colors.white }}>
-                {fr.pending.sendNow}
+                {t.pending.sendNow}
               </AppText>
             </>
           )}
         </Pressable>
         {offline && items.length > 0 ? (
           <AppText variant="caption" style={styles.sendNowNote}>
-            {fr.pending.sendNowOffline}
+            {t.pending.sendNowOffline}
           </AppText>
         ) : null}
       </View>
 
       <BottomSheet visible={menuFor !== null} title={menuFor?.question} onClose={() => setMenuFor(null)}>
         <SheetRow
-          label={fr.pending.edit}
-          icon={<Ionicons name="pencil" size={20} color={colors.primary} />}
+          label={t.pending.edit}
+          icon={<Ionicons name="pencil" size={20} color={colors.primaryText} />}
           onPress={() => {
             setEditing(menuFor);
             setMenuFor(null);
           }}
         />
         <SheetRow
-          label={fr.pending.remove}
+          label={t.pending.remove}
           danger
           icon={<Ionicons name="trash-outline" size={20} color={colors.danger} />}
-          onPress={() => menuFor && confirmRemove(menuFor)}
+          onPress={() => menuFor && void confirmRemove(menuFor)}
         />
-        <SheetRow label={fr.pending.cancel} onPress={() => setMenuFor(null)} />
+        <SheetRow label={t.pending.cancel} onPress={() => setMenuFor(null)} />
       </BottomSheet>
 
       <EditQuestionDialog
@@ -203,6 +243,9 @@ export function PendingQuestionsScreen() {
 }
 
 function StatusChip({ status }: { status: PendingQuestion['status'] }) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const sending = status === 'sending';
   const failed = status === 'failed';
   return (
@@ -213,13 +256,13 @@ function StatusChip({ status }: { status: PendingQuestion['status'] }) {
         <View style={[styles.dot, failed && { backgroundColor: colors.danger }]} />
       )}
       <AppText variant="caption" style={[styles.statusText, failed && { color: colors.danger }]}>
-        {fr.pending.status[status]}
+        {t.pending.status[status]}
       </AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   list: { padding: spacing.md, paddingBottom: spacing.xl, flexGrow: 1 },
   separator: { height: spacing.sm + 4 },
   loader: { marginTop: spacing.xl },
@@ -242,7 +285,7 @@ const styles = StyleSheet.create({
   spinner: { transform: [{ scale: 0.6 }], width: 14, height: 14 },
   footerNote: { textAlign: 'left', color: colors.textSecondary, marginTop: spacing.md },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.lg },
-  emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
+  emptyIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.successSurface, alignItems: 'center', justifyContent: 'center' },
   emptyTitle: { fontSize: 20, textAlign: 'center' },
   bottom: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.xs, backgroundColor: colors.background },
   sendNow: { minHeight: 52, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
@@ -250,4 +293,7 @@ const styles = StyleSheet.create({
   sendNowOff: { backgroundColor: colors.neutralSurface },
   sendNowNote: { textAlign: 'center', color: colors.textSecondary },
   pressed: { opacity: 0.85 },
+  retryOne: { minHeight: 44, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.danger, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 2 },
+  retryOff: { opacity: 0.5 },
+  retryOneText: { color: colors.danger },
 });

@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,9 @@ type Props = { onSelect: (item: MenuItem) => void; onClose: () => void; onSignOu
 
 
 export function MenuContent({ onSelect, onClose, onSignOut }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const vm = useMenuViewModel();
   const insets = useSafeAreaInsets();
 
@@ -23,7 +26,7 @@ export function MenuContent({ onSelect, onClose, onSignOut }: Props) {
           onPress={onClose}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel={fr.menu.close}
+          accessibilityLabel={t.menu.close}
           style={[styles.closeButton, { top: insets.top + spacing.sm }]}
         >
           <Ionicons name="close" size={24} color={colors.white} />
@@ -47,15 +50,15 @@ export function MenuContent({ onSelect, onClose, onSignOut }: Props) {
         <Pressable
           onPress={onSignOut}
           accessibilityRole="button"
-          accessibilityLabel={fr.menu.signOut}
+          accessibilityLabel={t.menu.signOut}
           style={({ pressed }) => [styles.signOut, pressed && styles.signOutPressed]}
         >
-          <Ionicons name="log-out-outline" size={22} color={colors.primary} />
-          <AppText style={styles.signOutText}>{fr.menu.signOut}</AppText>
+          <Ionicons name="log-out-outline" size={22} color={colors.primaryText} />
+          <AppText style={styles.signOutText}>{t.menu.signOut}</AppText>
         </Pressable>
         {vm.version ? (
           <AppText variant="caption" style={styles.version}>
-            {fr.menu.version(vm.version)}
+            {t.menu.version(vm.version)}
           </AppText>
         ) : null}
       </View>
@@ -63,10 +66,10 @@ export function MenuContent({ onSelect, onClose, onSignOut }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.backgroundLight },
   header: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.band,
     paddingHorizontal: 20,
     paddingBottom: 20,
     gap: 6,
@@ -93,6 +96,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   signOutPressed: { backgroundColor: colors.border },
-  signOutText: { fontSize: 15, fontWeight: '600', color: colors.primary },
+  signOutText: { fontSize: 15, fontWeight: '600', color: colors.primaryText },
   version: { paddingHorizontal: 20, color: colors.textMuted, textAlign: 'left' },
-});
+});

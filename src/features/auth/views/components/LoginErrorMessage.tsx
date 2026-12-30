@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useThemedStyles, type ThemeColors } from '@/themes';
 import { StyleSheet, View } from 'react-native';
 import type { AuthErrorKind } from '../../models/auth.errors';
 
@@ -11,10 +11,12 @@ export function LoginErrorMessage({
   kind: AuthErrorKind;
   detail?: string;
 }) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.box} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <AppText variant="caption" style={styles.text}>
-        {fr.login.errors[kind]}
+        {t.login.errors[kind]}
       </AppText>
       {__DEV__ && detail ? (
         <AppText variant="caption" style={styles.detail}>
@@ -25,7 +27,7 @@ export function LoginErrorMessage({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   box: {
     width: '100%',
     backgroundColor: colors.dangerSurface,

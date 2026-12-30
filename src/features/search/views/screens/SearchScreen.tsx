@@ -1,19 +1,23 @@
 import { refreshConnection } from '@/features/connection';
 import { useDrawer } from '@/features/menu';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, BottomTabBar, Screen, ScreenHeader, TAB_BAR_TOTAL_HEIGHT } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { SearchResult } from '../../models/search.types';
-import { useSearchViewModel, type TypeFilter } from '../../viewmodels/useSearchViewModel';
+import { useSearchViewModel } from '../../viewmodels/useSearchViewModel';
 import { RecentSearches } from '../components/RecentSearches';
 import { SearchResultCard } from '../components/SearchResultCard';
-import { SpaceFilterChips } from '../components/SpaceFilterChips';
+import { FilterDropdowns } from '../components/FilterDropdowns';
+import { ResultsSkeleton } from '../components/ResultsSkeleton';
 
 export function SearchScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { open: openMenu } = useDrawer();
   const vm = useSearchViewModel();
@@ -45,29 +49,22 @@ export function SearchScreen() {
         <RecentSearches items={vm.recent} onSelect={vm.setQuery} onClear={vm.clearHistory} />
       ) : (
         <View style={styles.centered}>
-          <AppText style={styles.hintTitle}>{fr.search.hintTitle}</AppText>
-          <AppText variant="body" style={styles.hintMessage}>{fr.search.hintMessage}</AppText>
+          <AppText style={styles.hintTitle}>{t.search.hintTitle}</AppText>
+          <AppText variant="body" style={styles.hintMessage}>{t.search.hintMessage}</AppText>
         </View>
       );
     }
 
-    if (vm.status === 'loading') {
-      return (
-        <View style={styles.centered}>
-          <ActivityIndicator color={colors.primary} />
-          <AppText variant="caption" style={styles.hintMessage}>{fr.search.loading}</AppText>
-        </View>
-      );
-    }
+    if (vm.status === 'loading') return <ResultsSkeleton />;
 
     const failure = vm.status === 'error' ? (vm.errorKind ?? 'unknown') : vm.results.length === 0 ? vm.serverError : null;
     if (failure) {
-      const message = fr.search.errors[failure];
+      const message = t.search.errors[failure];
       return (
         <View style={styles.centered}>
           <AppText variant="body" style={styles.hintMessage}>{message}</AppText>
           <Pressable onPress={vm.retry} accessibilityRole="button" style={styles.retry}>
-            <AppText style={styles.retryText}>{fr.search.retry}</AppText>
+            <AppText style={styles.retryText}>{t.search.retry}</AppText>
           </Pressable>
         </View>
       );
@@ -76,8 +73,8 @@ export function SearchScreen() {
     if (vm.results.length === 0) {
       return (
         <View style={styles.centered}>
-          <AppText style={styles.hintTitle}>{fr.search.noResultsTitle(vm.searchedTerm)}</AppText>
-          <AppText variant="body" style={styles.hintMessage}>{fr.search.noResultsMessage}</AppText>
+          <AppText style={styles.hintTitle}>{t.search.noResultsTitle(vm.searchedTerm)}</AppText>
+          <AppText variant="body" style={styles.hintMessage}>{t.search.noResultsMessage}</AppText>
         </View>
       );
     }
@@ -89,13 +86,13 @@ export function SearchScreen() {
         ListHeaderComponent={
           <View style={styles.headerBlock}>
             <AppText variant="caption" style={styles.count}>
-              {fr.search.resultsCount(vm.results.length)}
+              {t.search.resultsCount(vm.results.length)}
             </AppText>
             {vm.fromDevice ? (
               <View style={styles.deviceNote} accessibilityLiveRegion="polite">
                 <Ionicons name="phone-portrait-outline" size={14} color={colors.info} />
                 <AppText variant="caption" style={styles.deviceNoteText}>
-                  {vm.offline || vm.serverError === 'network' ? fr.search.offlineNote : fr.search.serverUnavailableNote}
+                  {vm.offline || vm.serverError === 'network' ? t.search.offlineNote : t.search.serverUnavailableNote}
                 </AppText>
               </View>
             ) : null}
@@ -103,7 +100,7 @@ export function SearchScreen() {
         }
         onEndReached={vm.loadMore}
         onEndReachedThreshold={0.4}
-        ListFooterComponent={vm.isLoadingMore ? <ActivityIndicator color={colors.primary} style={styles.more} /> : null}
+        ListFooterComponent={vm.isLoadingMore ? <ActivityIndicator color={colors.primaryText} style={styles.more} /> : null}
         renderItem={({ item }) => (
           <SearchResultCard result={item} query={vm.searchedTerm} onPress={() => openResult(item)} />
         )}
@@ -116,15 +113,15 @@ export function SearchScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <ScreenHeader title={fr.search.title} subtitle={fr.search.subtitle} onMenu={openMenu} menuLabel={fr.search.menu} />
+      <ScreenHeader title={t.search.title} subtitle={t.search.subtitle} onMenu={openMenu} menuLabel={t.search.menu} />
 
       {vm.nothingToSearch ? (
         <View style={styles.offlineEmpty}>
           <View style={styles.bigIcon}>
             <Ionicons name="cloud-offline-outline" size={44} color={colors.iconInactive} />
           </View>
-          <AppText style={styles.offlineTitle}>{fr.search.noConnectionTitle}</AppText>
-          <AppText variant="body" style={styles.hintMessage}>{fr.search.noConnectionMessage}</AppText>
+          <AppText style={styles.offlineTitle}>{t.search.noConnectionTitle}</AppText>
+          <AppText variant="body" style={styles.hintMessage}>{t.search.noConnectionMessage}</AppText>
           <Pressable
             onPress={async () => {
               await refreshConnection();
@@ -134,41 +131,48 @@ export function SearchScreen() {
             style={styles.retryWide}
           >
             <Ionicons name="refresh" size={16} color={colors.white} />
-            <AppText style={styles.retryText}>{fr.search.retry}</AppText>
+            <AppText style={styles.retryText}>{t.search.retry}</AppText>
           </Pressable>
           <Pressable onPress={() => router.push(routes.offlineSync)} accessibilityRole="button" style={styles.outlineWide}>
-            <Ionicons name="cloud-done-outline" size={16} color={colors.primary} />
-            <AppText style={styles.outlineText}>{fr.search.viewOffline}</AppText>
+            <Ionicons name="cloud-done-outline" size={16} color={colors.primaryText} />
+            <AppText style={styles.outlineText}>{t.search.viewOffline}</AppText>
           </Pressable>
         </View>
       ) : (
         <>
 
-      <View style={styles.searchRow}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search" size={20} color={colors.primary} />
-          <TextInput
-            value={vm.query}
-            onChangeText={vm.setQuery}
-            placeholder={fr.search.placeholder}
-            placeholderTextColor={colors.textMuted}
-            style={styles.input}
-            returnKeyType="search"
-            autoCorrect={false}
-            accessibilityLabel={fr.search.placeholder}
+          <View style={styles.searchRow}>
+            <View style={styles.searchBox}>
+              <Ionicons name="search" size={20} color={colors.primaryText} />
+              <TextInput
+                value={vm.query}
+                onChangeText={vm.setQuery}
+                placeholder={t.search.placeholder}
+                placeholderTextColor={colors.textMuted}
+                style={styles.input}
+                returnKeyType="search"
+                autoCorrect={false}
+                accessibilityLabel={t.search.placeholder}
+              />
+              {vm.query.length > 0 ? (
+                <Pressable onPress={() => vm.setQuery('')} accessibilityRole="button" accessibilityLabel={t.search.clear} hitSlop={8}>
+                  <Ionicons name="close" size={20} color={colors.textSecondary} />
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+
+          <FilterDropdowns
+            spaces={vm.spaces}
+            spaceId={vm.spaceId}
+            onSpace={vm.setSpaceId}
+            format={vm.formatFilter}
+            onFormat={vm.setFormatFilter}
+            type={vm.typeFilter}
+            onType={vm.setTypeFilter}
           />
-          {vm.query.length > 0 ? (
-            <Pressable onPress={() => vm.setQuery('')} accessibilityRole="button" accessibilityLabel={fr.search.clear} hitSlop={8}>
-              <Ionicons name="close" size={20} color={colors.textSecondary} />
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
 
-      <SpaceFilterChips spaces={vm.spaces} value={vm.spaceId} onChange={vm.setSpaceId} />
-      <TypeChips value={vm.typeFilter} onChange={vm.setTypeFilter} />
-
-      <View style={styles.body}>{body()}</View>
+          <View style={styles.body}>{body()}</View>
         </>
       )}
 
@@ -177,45 +181,17 @@ export function SearchScreen() {
   );
 }
 
-const TYPE_OPTIONS: TypeFilter[] = ['all', 'documents', 'chats'];
-
-function TypeChips({ value, onChange }: { value: TypeFilter; onChange: (value: TypeFilter) => void }) {
-  return (
-    <View style={styles.typeRow} accessibilityRole="radiogroup">
-      {TYPE_OPTIONS.map((option) => {
-        const selected = option === value;
-        return (
-          <Pressable
-            key={option}
-            onPress={() => onChange(option)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            style={[styles.typeChip, selected && styles.typeChipOn]}
-          >
-            <AppText style={[styles.typeLabel, selected && styles.typeLabelOn]}>{fr.search.types[option]}</AppText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   headerBlock: { gap: spacing.xs, marginBottom: spacing.sm },
   deviceNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.peach, borderRadius: radius.md, padding: spacing.sm },
   deviceNoteText: { flex: 1, textAlign: 'left', color: colors.info, fontWeight: '600' },
   more: { marginVertical: spacing.md },
-  typeRow: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
-  typeChip: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.neutralSurface },
-  typeChipOn: { backgroundColor: colors.primary },
-  typeLabel: { fontSize: 13, color: colors.textPrimary },
-  typeLabelOn: { color: colors.white, fontWeight: '600' },
   offlineEmpty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.lg, paddingBottom: TAB_BAR_TOTAL_HEIGHT + spacing.lg },
   bigIcon: { width: 110, height: 110, borderRadius: 55, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
-  offlineTitle: { fontSize: 22, fontWeight: '700', color: colors.primary, textAlign: 'center' },
+  offlineTitle: { fontSize: 22, fontWeight: '700', color: colors.primaryText, textAlign: 'center' },
   retryWide: { alignSelf: 'stretch', minHeight: 52, borderRadius: radius.pill, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  outlineWide: { alignSelf: 'stretch', minHeight: 52, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  outlineText: { color: colors.primary, fontWeight: '600' },
+  outlineWide: { alignSelf: 'stretch', minHeight: 52, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.primaryText, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  outlineText: { color: colors.primaryText, fontWeight: '600' },
   searchRow: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
   searchBox: {
     flexDirection: 'row',

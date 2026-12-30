@@ -1,7 +1,7 @@
 import { type ConnectionStatus } from '@/features/connection';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { RoundButton, ScreenHeader } from '@/shared/ui';
-import { colors } from '@/themes';
+import { useThemedStyles, type ThemeColors } from '@/themes';
 import { StyleSheet, View } from 'react-native';
 import { UserAvatar } from './UserAvatar';
 
@@ -17,21 +17,23 @@ type Props = {
 
 // En-tête de l'accueil : menu, appareil photo, notifications, avatar avec statut de connexion.
 export function HomeHeader({ initials, photo, connection, onMenu, onCamera, onNotifications, onProfile }: Props) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   return (
     <ScreenHeader
-      title={fr.brand.name + ' ' + fr.brand.accent}
+      title={t.brand.name + ' ' + t.brand.accent}
       compact
       onMenu={onMenu}
-      menuLabel={fr.home.menu}
+      menuLabel={t.home.menu}
       right={
         <View style={styles.actions}>
-          <RoundButton icon="camera-outline" label={fr.home.camera} onPress={onCamera} />
-          <RoundButton icon="notifications-outline" label={fr.home.notifications} onPress={onNotifications} />
+          <RoundButton icon="camera-outline" label={t.home.camera} onPress={onCamera} />
+          <RoundButton icon="notifications-outline" label={t.home.notifications} onPress={onNotifications} />
           <UserAvatar
             initials={initials}
             photo={photo}
             status={connection}
-            label={`${fr.home.profile}. ${fr.connection[connection]}`}
+            label={`${t.home.profile}. ${t.connection[connection]}`}
             onPress={onProfile}
           />
         </View>
@@ -40,6 +42,6 @@ export function HomeHeader({ initials, photo, connection, onMenu, onCamera, onNo
   );
 }
 
-const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primary },
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.band },
 });

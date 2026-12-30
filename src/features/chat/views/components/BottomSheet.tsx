@@ -1,5 +1,6 @@
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useThemedStyles, type ThemeColors } from '@/themes';
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,11 +9,13 @@ type Props = { visible: boolean; title?: string; onClose: () => void; children: 
 
 // Feuille du bas (fond assombri, glisse depuis le bas). Se ferme en touchant le fond.
 export function BottomSheet({ visible, title, onClose, children }: Props) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.root}>
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Fermer" />
+        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t.filters.close} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
           <View style={styles.handle} />
           {title ? (
@@ -40,6 +43,7 @@ export function SheetRow({
   danger?: boolean;
   children?: ReactNode;
 }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -56,7 +60,7 @@ export function SheetRow({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay },
   sheet: {

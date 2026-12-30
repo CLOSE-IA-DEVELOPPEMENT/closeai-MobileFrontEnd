@@ -1,5 +1,5 @@
-import { fr } from '@/i18n';
-import { colors, radius, spacing } from '@/themes';
+import { useStrings } from '@/i18n';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -8,7 +8,11 @@ import { Screen } from './Screen';
 import { ScreenHeader } from './ScreenHeader';
 
 // Écran provisoire pour les destinations pas encore réalisées.
-export function ComingSoonScreen({ title }: { title?: string }) {
+export function ComingSoonScreen({ topic }: { topic?: 'assistanceAR' | 'notifications' | 'history' }) {
+  const t = useStrings();
+  const title = topic === 'history' ? t.menu.history : topic ? t.destinations[topic] : undefined;
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const goBack = () => {
     if (router.canGoBack()) router.back();
@@ -18,23 +22,23 @@ export function ComingSoonScreen({ title }: { title?: string }) {
   return (
     <Screen edges={['bottom', 'left', 'right']}>
       <ScreenHeader
-        title={title || fr.comingSoon.title}
+        title={title || t.comingSoon.title}
         onBack={goBack}
-        backLabel={fr.comingSoon.back}
+        backLabel={t.comingSoon.back}
         compact
       />
       <View style={styles.body}>
         <View style={styles.iconBox}>
-          <Ionicons name="construct-outline" size={30} color={colors.primary} />
+          <Ionicons name="construct-outline" size={30} color={colors.primaryText} />
         </View>
-        <AppText variant="button">{fr.comingSoon.title}</AppText>
-        <AppText variant="body">{fr.comingSoon.message}</AppText>
+        <AppText variant="button">{t.comingSoon.title}</AppText>
+        <AppText variant="body">{t.comingSoon.message}</AppText>
       </View>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   body: {
     flex: 1,
     alignItems: 'center',

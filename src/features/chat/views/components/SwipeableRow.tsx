@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius } from '@/themes';
+import { radius, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useRef, type ReactNode } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
@@ -13,6 +13,9 @@ type Props = { children: ReactNode; onDelete: () => void };
 // Balayage vers la gauche : révèle « Supprimer » (rouge). Sans bibliothèque de gestes :
 // uniquement PanResponder et Animated de React Native.
 export function SwipeableRow({ children, onDelete }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const x = useRef(new Animated.Value(0)).current;
   const offset = useRef(0);
   const open = useRef(false);
@@ -54,12 +57,12 @@ export function SwipeableRow({ children, onDelete }: Props) {
             onDelete();
           }}
           accessibilityRole="button"
-          accessibilityLabel={fr.chat.deleteConfirm}
+          accessibilityLabel={t.chat.deleteConfirm}
           style={styles.button}
         >
           <Ionicons name="trash-outline" size={22} color={colors.white} />
           <AppText variant="caption" style={styles.label}>
-            {fr.chat.deleteConfirm}
+            {t.chat.deleteConfirm}
           </AppText>
         </Pressable>
       </Animated.View>
@@ -70,7 +73,7 @@ export function SwipeableRow({ children, onDelete }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   wrap: { borderRadius: radius.md, overflow: 'hidden' },
   action: {
     position: 'absolute',
