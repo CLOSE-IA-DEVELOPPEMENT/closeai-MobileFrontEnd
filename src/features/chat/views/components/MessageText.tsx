@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, fontFamilyFor } from '@/themes';
+import { fontFamilyFor, useThemedStyles, type ThemeColors } from '@/themes';
 import { useEffect, useRef } from 'react';
 import { Animated, Platform, StyleSheet, Text } from 'react-native';
 import type { Reference } from '@/features/references';
@@ -15,6 +15,8 @@ type Props = {
 
 // Texte d'une réponse : **gras**, *italique*, `code` et marqueurs [n] jaunes qui ouvrent la source.
 export function MessageText({ content, references, streaming = false, onMarkerPress }: Props) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   const segments = splitSegments(content, references.map((reference) => reference.marker));
 
   return (
@@ -49,7 +51,7 @@ export function MessageText({ content, references, streaming = false, onMarkerPr
               key={index}
               onPress={() => onMarkerPress(reference)}
               accessibilityRole="link"
-              accessibilityLabel={fr.chat.markerLabel(segment.marker)}
+              accessibilityLabel={t.chat.markerLabel(segment.marker)}
               style={styles.marker}
             >
               {` ${segment.marker} `}
@@ -65,6 +67,7 @@ export function MessageText({ content, references, streaming = false, onMarkerPr
 
 // Curseur clignotant pendant la rédaction.
 function Cursor() {
+  const styles = useThemedStyles(makeStyles);
   const opacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     const loop = Animated.loop(
@@ -84,7 +87,7 @@ function Cursor() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   text: { color: colors.textPrimary, textAlign: 'left', fontSize: 15, lineHeight: 23 },
   // Police personnalisée : la graisse se choisit par le nom de la famille, pas par fontWeight.
   bold: { fontFamily: fontFamilyFor('700') },

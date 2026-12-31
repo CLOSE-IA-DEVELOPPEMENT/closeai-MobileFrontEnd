@@ -1,5 +1,5 @@
-import { fr } from '@/i18n';
-import { colors } from '@/themes';
+import { useStrings } from '@/i18n';
+import { useColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { BottomSheet, SheetRow } from './BottomSheet';
 
@@ -14,25 +14,27 @@ type Props = {
 
 // Feuille « … » de la conversation : Renommer, Changer d'espace, Supprimer, Annuler.
 export function ConversationOptionsSheet({ title, visible, onClose, onRename, onChangeSpace, onDelete }: Props) {
+  const t = useStrings();
+  const colors = useColors();
   return (
-    <BottomSheet visible={visible} title={title ?? fr.chat.newConversation} onClose={onClose}>
+    <BottomSheet visible={visible} title={title ?? t.chat.newConversation} onClose={onClose}>
       <SheetRow
-        label={fr.chat.sheet.rename}
-        icon={<Ionicons name="pencil-outline" size={22} color={colors.primary} />}
+        label={t.chat.sheet.rename}
+        icon={<Ionicons name="pencil-outline" size={22} color={colors.primaryText} />}
         onPress={onRename}
       />
       <SheetRow
-        label={fr.chat.sheet.changeSpace}
-        icon={<Ionicons name="folder-open-outline" size={22} color={colors.primary} />}
+        label={t.chat.sheet.changeSpace}
+        icon={<Ionicons name="folder-open-outline" size={22} color={colors.primaryText} />}
         onPress={onChangeSpace}
       />
       <SheetRow
-        label={fr.chat.sheet.delete}
+        label={t.chat.sheet.delete}
         danger
         icon={<Ionicons name="trash-outline" size={22} color={colors.danger} />}
         onPress={onDelete}
       />
-      <SheetRow label={fr.chat.sheet.cancel} onPress={onClose} />
+      <SheetRow label={t.chat.sheet.cancel} onPress={onClose} />
     </BottomSheet>
   );
 }

@@ -1,7 +1,7 @@
 import { ReferenceCard, type Reference } from '@/features/references';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing, statusColors } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ChatMessage } from '../../models/chatState';
@@ -14,7 +14,7 @@ type Props = {
   message: ChatMessage;
   isLast: boolean;
   saved: boolean;
-    speaking: boolean;
+  speaking: boolean;
   onSpeak: () => void;
   onOpenReference: (reference: Reference) => void;
   onRetry: () => void;
@@ -32,33 +32,36 @@ export function MessageBubble(props: Props) {
 }
 
 function UserBubble({ message, onRetry }: { message: ChatMessage; onRetry: () => void }) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.userRow}>
       <View style={styles.userBubble}>
         <AppText style={styles.userText}>{message.content}</AppText>
       </View>
-            {!message.queued ? (
+      {!message.queued ? (
         <AppText variant="caption" style={styles.time}>
           {formatClock(message.createdAt)}
         </AppText>
       ) : null}
-            {message.queued ? (
+      {message.queued ? (
         <View style={styles.queued} accessibilityLiveRegion="polite">
           <View style={styles.queuedTitleRow}>
             <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
             <AppText variant="caption" style={styles.queuedText}>
-              {fr.chat.queuedTitle}
+              {t.chat.queuedTitle}
             </AppText>
           </View>
           <AppText variant="caption" style={styles.queuedText}>
-            {fr.chat.queuedMessage}
+            {t.chat.queuedMessage}
           </AppText>
         </View>
       ) : null}
       {message.status === 'error' ? (
         <Pressable onPress={onRetry} accessibilityRole="button" style={styles.retryInline}>
           <Ionicons name="refresh" size={16} color={colors.link} />
-          <AppText variant="link">{fr.chat.retryAnswer}</AppText>
+          <AppText variant="link">{t.chat.retryAnswer}</AppText>
         </Pressable>
       ) : null}
     </View>
@@ -69,7 +72,7 @@ function AssistantBubble({
   message,
   isLast,
   saved,
-    speaking,
+  speaking,
   onSpeak,
   onOpenReference,
   onRetry,
@@ -80,6 +83,9 @@ function AssistantBubble({
   onShare,
   onReport,
 }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const waiting = (message.status === 'sending' || message.status === 'streaming') && message.content === '';
   const streaming = message.status === 'streaming';
   const insufficient = message.status === 'insufficient';
@@ -97,7 +103,7 @@ function AssistantBubble({
         {insufficient ? (
           <View style={styles.insufficient} accessibilityRole="alert">
             <Ionicons name="information-circle-outline" size={22} color={colors.info} />
-            <AppText style={styles.insufficientText}>{fr.chat.insufficient}</AppText>
+            <AppText style={styles.insufficientText}>{t.chat.insufficient}</AppText>
           </View>
         ) : message.content !== '' ? (
           <MessageText
@@ -111,7 +117,7 @@ function AssistantBubble({
         {!insufficient && message.references.length > 0 ? (
           <View style={styles.sources}>
             <AppText variant="caption" style={styles.sourcesTitle}>
-              {fr.chat.sources}
+              {t.chat.sources}
             </AppText>
             {message.references.map((reference) => (
               <ReferenceCard key={reference.id} reference={reference} onPress={onOpenReference} />
@@ -121,33 +127,33 @@ function AssistantBubble({
 
         {insufficient && isLast ? (
           <View style={styles.outlineRow}>
-            <OutlineButton label={fr.chat.rephrase} onPress={onRephrase} />
-            <OutlineButton label={fr.chat.changeSpace} onPress={onChangeSpace} />
+            <OutlineButton label={t.chat.rephrase} onPress={onRephrase} />
+            <OutlineButton label={t.chat.changeSpace} onPress={onChangeSpace} />
           </View>
         ) : null}
 
         {failed ? (
           <View style={styles.failure} accessibilityRole="alert">
-            <Ionicons name="alert-circle" size={18} color={statusColors.danger.text} />
+            <Ionicons name="alert-circle" size={18} color={colors.status.danger.text} />
             <AppText variant="caption" style={styles.failureText}>
-              {fr.chat.failures[message.failure ?? 'server']}
+              {t.chat.failures[message.failure ?? 'server']}
             </AppText>
             {isLast ? (
               <Pressable onPress={onRetry} accessibilityRole="button" style={styles.retryInline}>
                 <Ionicons name="refresh" size={16} color={colors.link} />
-                <AppText variant="link">{fr.chat.retryAnswer}</AppText>
+                <AppText variant="link">{t.chat.retryAnswer}</AppText>
               </Pressable>
             ) : null}
           </View>
         ) : null}
-                {finished ? (
+        {finished ? (
           <AppText variant="caption" style={styles.timeAssistant}>
             {formatClock(message.createdAt)}
           </AppText>
         ) : null}
 
         {finished && !insufficient ? (
-                  <MessageActions
+          <MessageActions
             saved={saved}
             speaking={speaking}
             onSpeak={onSpeak}
@@ -163,6 +169,7 @@ function AssistantBubble({
 }
 
 function OutlineButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -176,7 +183,7 @@ function OutlineButton({ label, onPress }: { label: string; onPress: () => void 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   userRow: { alignItems: 'flex-end', gap: 4 },
   userBubble: {
     maxWidth: '85%',
@@ -187,9 +194,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   userText: { color: colors.white, textAlign: 'left', fontSize: 15, lineHeight: 22 },
-    queued: { alignItems: 'flex-end', gap: 2, maxWidth: '85%' },
+  queued: { alignItems: 'flex-end', gap: 2, maxWidth: '85%' },
   queuedTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    time: { color: colors.textMuted, fontSize: 11 },
+  time: { color: colors.textMuted, fontSize: 11 },
   timeAssistant: { color: colors.textMuted, fontSize: 11, alignSelf: 'flex-end' },
   queuedText: { color: colors.textSecondary },
   queuedStrong: { color: colors.textSecondary, fontWeight: '700' },
@@ -223,22 +230,22 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderColor: colors.primaryText,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
   },
   outlinePressed: { backgroundColor: colors.surfaceTint },
-  outlineText: { color: colors.primary },
+  outlineText: { color: colors.primaryText },
   failure: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: statusColors.danger.background,
+    backgroundColor: colors.status.danger.background,
     borderRadius: radius.sm,
     padding: spacing.sm,
   },
-  failureText: { flexShrink: 1, color: statusColors.danger.text },
+  failureText: { flexShrink: 1, color: colors.status.danger.text },
   retryInline: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

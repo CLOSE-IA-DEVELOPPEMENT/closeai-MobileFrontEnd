@@ -1,10 +1,10 @@
 import { ConnectionBadge } from '@/features/connection';
 import { useDrawer } from '@/features/menu';
 import { toneFor } from '@/features/spaces';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, Screen } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -18,6 +18,9 @@ import { StatCard } from '../components/StatCard';
 // Accueil : qui je suis (rôle, groupe), l'action principale (poser une question),
 // puis de quoi reprendre : mes dernières discussions et mes espaces.
 export function HomeScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { open: openMenu } = useDrawer();
   const vm = useHomeViewModel();
@@ -41,15 +44,15 @@ export function HomeScreen() {
           <RefreshControl
             refreshing={vm.refreshing}
             onRefresh={() => void vm.refresh()}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
+            tintColor={colors.primaryText}
+            colors={[colors.primaryText]}
           />
         }
       >
         <View style={styles.chips}>
           {vm.roleLabel ? (
             <View style={styles.chip}>
-              <Ionicons name="school-outline" size={14} color={colors.primary} />
+              <Ionicons name="school-outline" size={14} color={colors.primaryText} />
               <AppText variant="caption" style={styles.chipText}>
                 {vm.roleLabel}
               </AppText>
@@ -57,7 +60,7 @@ export function HomeScreen() {
           ) : null}
           {vm.groupLabel ? (
             <View style={styles.chip}>
-              <Ionicons name="people-outline" size={14} color={colors.primary} />
+              <Ionicons name="people-outline" size={14} color={colors.primaryText} />
               <AppText variant="caption" style={styles.chipText} numberOfLines={1}>
                 {vm.groupLabel}
               </AppText>
@@ -69,22 +72,22 @@ export function HomeScreen() {
 
         <View style={styles.greeting}>
           <AppText variant="title" style={styles.greetingTitle} accessibilityRole="header">
-            {vm.displayName ? fr.home.greeting(vm.displayName) : fr.home.greetingAnonymous}
+            {vm.displayName ? t.home.greeting(vm.displayName) : t.home.greetingAnonymous}
           </AppText>
           <AppText variant="body" style={styles.left}>
-            {fr.home.ready}
+            {t.home.ready}
           </AppText>
         </View>
 
         <Pressable
           onPress={() => router.push(routes.newConversation)}
           accessibilityRole="button"
-          accessibilityLabel={fr.home.ask}
+          accessibilityLabel={t.home.ask}
           style={({ pressed }) => [styles.ask, pressed && styles.askPressed]}
         >
           <Ionicons name="sparkles-outline" size={20} color={colors.onAccent} />
           <AppText variant="button" style={styles.askText}>
-            {fr.home.ask}
+            {t.home.ask}
           </AppText>
         </Pressable>
 
@@ -94,20 +97,20 @@ export function HomeScreen() {
           <StatCard
             icon="document-text-outline"
             value={vm.stats.documents}
-            label={fr.home.documents}
+            label={t.home.documents}
             onPress={() => router.push(routes.spaces)}
           />
           <StatCard
             icon="chatbubbles-outline"
             value={vm.stats.discussions}
-            label={fr.home.discussions}
+            label={t.home.discussions}
             onPress={() => router.push(routes.conversations)}
           />
           <StatCard
             icon="cloud-done-outline"
             iconColor={colors.success}
             value={vm.stats.offline}
-            label={fr.home.offline}
+            label={t.home.offline}
             onPress={() => router.push(routes.offlineSync)}
           />
         </View>
@@ -116,10 +119,10 @@ export function HomeScreen() {
           <View style={styles.section}>
             <View style={styles.sectionRow}>
               <AppText variant="caption" style={styles.sectionTitle}>
-                {fr.home.recentDiscussions}
+                {t.home.recentDiscussions}
               </AppText>
               <Pressable onPress={() => router.push(routes.conversations)} hitSlop={8} accessibilityRole="link">
-                <AppText variant="link">{fr.home.seeAll}</AppText>
+                <AppText variant="link">{t.home.seeAll}</AppText>
               </Pressable>
             </View>
             {vm.recentConversations.map((conversation) => (
@@ -136,10 +139,10 @@ export function HomeScreen() {
           <View style={styles.section}>
             <View style={styles.sectionRow}>
               <AppText variant="caption" style={styles.sectionTitle}>
-                {fr.home.recent}
+                {t.home.recent}
               </AppText>
               <Pressable onPress={() => router.push(routes.spaces)} hitSlop={8} accessibilityRole="link">
-                <AppText variant="link">{fr.home.seeAll}</AppText>
+                <AppText variant="link">{t.home.seeAll}</AppText>
               </Pressable>
             </View>
             {vm.recentSpaces.map((space, index) => (
@@ -157,7 +160,7 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg - 4 },
   chips: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
@@ -170,7 +173,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.peach,
     maxWidth: '100%',
   },
-  chipText: { color: colors.primary, fontWeight: '600', flexShrink: 1 },
+  chipText: { color: colors.primaryText, fontWeight: '600', flexShrink: 1 },
   greeting: { gap: 4 },
   greetingTitle: { textAlign: 'left', fontSize: 24 },
   left: { textAlign: 'left' },

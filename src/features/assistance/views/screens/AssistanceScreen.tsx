@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, ScreenHeader } from '@/shared/ui';
 import { colors, palette, radius, spacing } from '@/themes';
 import { useState } from 'react';
@@ -27,6 +27,7 @@ const ignoreCode = () => undefined;
 
 // Assistance en réalité augmentée : la caméra reconnaît l'équipement et affiche l'étape sur l'objet.
 export function AssistanceScreen({ spaceId }: Props) {
+  const t = useStrings();
   const insets = useSafeAreaInsets();
   const camera = useCameraAccess();
   const vm = useAssistanceViewModel(spaceId);
@@ -39,7 +40,7 @@ export function AssistanceScreen({ spaceId }: Props) {
   const { equipment, step } = vm;
   const stepId = step?.id ?? null;
   const problem = work.error ?? (picture.hasFailed ? 'photo' : null);
-  const labels = fr.assistance.intervention;
+  const labels = t.assistance.intervention;
 
   // Pendant une intervention ou une question, un autre QR code ne change pas l'équipement par surprise.
   const isLocked = work.isOpen || assistant.isOpen;
@@ -60,12 +61,12 @@ export function AssistanceScreen({ spaceId }: Props) {
   if (equipment && picture.photo) {
     return (
       <View style={[styles.root, { paddingBottom: insets.bottom }]}>
-        <ScreenHeader title={fr.assistance.annotate.title} align="center" compact />
+        <ScreenHeader title={t.assistance.annotate.title} align="center" compact />
         <PhotoAnnotator
           photo={picture.photo}
           caption={[equipment.name, step?.title, formatDateTime(new Date())].filter(Boolean).join(' · ')}
           saving={work.busy === 'photo'}
-          error={problem ? fr.assistance.notices[problem] : null}
+          error={problem ? t.assistance.notices[problem] : null}
           onCancel={picture.discard}
           onSave={(base64) => void picture.submit(base64, (uri) => work.sendPhoto(uri, stepId))}
           onExportError={picture.fail}
@@ -76,7 +77,7 @@ export function AssistanceScreen({ spaceId }: Props) {
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding">
-      <ScreenHeader title={fr.assistance.title} onBack={vm.goBack} backLabel={fr.assistance.back} align="center" compact />
+      <ScreenHeader title={t.assistance.title} onBack={vm.goBack} backLabel={t.assistance.back} align="center" compact />
 
       <View style={styles.camera}>
         {camera.isGranted && equipment && view3d.isActive ? (
@@ -103,7 +104,7 @@ export function AssistanceScreen({ spaceId }: Props) {
           <View style={styles.viewSwitch}>
             <PanelButton
               icon={view3d.isActive ? 'qr-code-outline' : 'cube-outline'}
-              label={view3d.isActive ? fr.assistance.view3d.close : fr.assistance.view3d.open}
+              label={view3d.isActive ? t.assistance.view3d.close : t.assistance.view3d.open}
               onPress={view3d.toggle}
             />
           </View>
@@ -150,7 +151,7 @@ export function AssistanceScreen({ spaceId }: Props) {
             onProof={vm.openProof}
             onClose={leaveEquipment}
           >
-            <PanelButton icon="sparkles-outline" label={fr.assistance.ask.open} onPress={assistant.open} />
+            <PanelButton icon="sparkles-outline" label={t.assistance.ask.open} onPress={assistant.open} />
             {work.isOpen ? (
               <>
                 {stepId && !work.isConfirmed(stepId) ? (
@@ -184,7 +185,7 @@ export function AssistanceScreen({ spaceId }: Props) {
         )}
         {equipment && problem ? (
           <AppText style={styles.problem} accessibilityRole="alert">
-            {fr.assistance.notices[problem]}
+            {t.assistance.notices[problem]}
           </AppText>
         ) : null}
       </View>

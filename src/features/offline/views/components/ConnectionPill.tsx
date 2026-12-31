@@ -1,23 +1,20 @@
-import { fr } from '@/i18n';
 import type { ConnectionStatus } from '@/features/connection';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { connectionColors } from '@/themes';
+import { useColors } from '@/themes';
 import { StyleSheet, View } from 'react-native';
-
-const LABEL: Record<ConnectionStatus, string> = {
-  stable: fr.offline.statusOnline,
-  unstable: fr.offline.statusUnstable,
-  offline: fr.offline.statusOffline,
-};
 
 // Pastille « En ligne » / « Hors ligne » : toujours un mot en plus de la couleur.
 export function ConnectionPill({ status }: { status: ConnectionStatus }) {
-  const color = connectionColors[status];
+  const t = useStrings();
+  const colors = useColors();
+  const label = { stable: t.offline.statusOnline, unstable: t.offline.statusUnstable, offline: t.offline.statusOffline }[status];
+  const color = colors.connection[status];
   return (
-    <View style={[styles.pill, { backgroundColor: `${color}22` }]} accessible accessibilityLabel={LABEL[status]}>
+    <View style={[styles.pill, { backgroundColor: `${color}22` }]} accessible accessibilityLabel={label}>
       <View style={[styles.dot, { backgroundColor: color }]} />
       <AppText variant="caption" style={[styles.text, { color }]}>
-        {LABEL[status]}
+        {label}
       </AppText>
     </View>
   );

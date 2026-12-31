@@ -1,16 +1,20 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, softShadow, spacing } from '@/themes';
+import { radius, softShadow, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 function Marker({ n }: { n: string }) {
+  const styles = useThemedStyles(makeStyles);
   return <AppText style={styles.marker}> [{n}] </AppText>;
 }
 
 // Page 2 : une réponse avec ses marqueurs de citation [1] [2] et la source associée.
 export function AnswerPreview() {
-  const t = fr.onboarding.preview;
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const c = t.onboarding.preview;
   return (
     <View style={styles.wrap} accessible={false} importantForAccessibility="no-hide-descendants">
       <View style={styles.answer}>
@@ -21,11 +25,11 @@ export function AnswerPreview() {
           <View style={styles.bar} />
         </View>
         <AppText style={styles.text}>
-          {t.answerBefore}
+          {c.answerBefore}
           <Marker n="1" />
-          {t.answerMiddle}
+          {c.answerMiddle}
           <Marker n="2" />
-          {t.answerAfter}
+          {c.answerAfter}
         </AppText>
         <View style={[styles.bar, styles.fullBar]} />
         <View style={[styles.bar, styles.fullBar, { width: '70%' }]} />
@@ -33,12 +37,12 @@ export function AnswerPreview() {
 
       <View style={styles.source}>
         <View style={styles.tile}>
-          <Ionicons name="document-text-outline" size={20} color={colors.primary} />
+          <Ionicons name="document-text-outline" size={20} color={colors.primaryText} />
         </View>
         <View style={styles.sourceTexts}>
-          <AppText style={styles.sourceLabel}>{t.sourceLabel}</AppText>
+          <AppText style={styles.sourceLabel}>{c.sourceLabel}</AppText>
           <AppText style={styles.sourceFile} numberOfLines={1}>
-            {t.sourceFile}
+            {c.sourceFile}
           </AppText>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
@@ -47,7 +51,7 @@ export function AnswerPreview() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   wrap: { width: 300, gap: spacing.sm },
   answer: {
     gap: spacing.sm,
@@ -96,6 +100,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sourceTexts: { flex: 1 },
-  sourceLabel: { fontSize: 10, fontWeight: '700', color: colors.primary, letterSpacing: 0.4 },
+  sourceLabel: { fontSize: 10, fontWeight: '700', color: colors.primaryText, letterSpacing: 0.4 },
   sourceFile: { fontSize: 14, fontWeight: '600', color: colors.textPrimary },
 });

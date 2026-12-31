@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { colors, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,11 +17,12 @@ type Props = {
 
 // Avant la reconnaissance : consigne, problème éventuel, et choix manuel si le QR code est illisible.
 export function SearchPanel({ loading, notice, equipments, onOpen, onRetry }: Props) {
+  const t = useStrings();
   if (loading) {
     return (
       <View style={styles.row} accessibilityLiveRegion="polite">
         <ActivityIndicator color={colors.primary} />
-        <AppText style={styles.title}>{fr.assistance.loading}</AppText>
+        <AppText style={styles.title}>{t.assistance.loading}</AppText>
       </View>
     );
   }
@@ -33,12 +34,12 @@ export function SearchPanel({ loading, notice, equipments, onOpen, onRetry }: Pr
           size={24}
           color={notice ? colors.danger : colors.primary}
         />
-        <AppText style={styles.title}>{notice ? fr.assistance.notices[notice] : fr.assistance.aim}</AppText>
+        <AppText style={styles.title}>{notice ? t.assistance.notices[notice] : t.assistance.aim}</AppText>
       </View>
-      {notice ? <PanelButton icon="refresh" label={fr.assistance.scanAgain} onPress={onRetry} /> : null}
+      {notice ? <PanelButton icon="refresh" label={t.assistance.scanAgain} onPress={onRetry} /> : null}
       {equipments.length > 0 ? (
         <>
-          <AppText variant="caption">{fr.assistance.chooseManually}</AppText>
+          <AppText variant="caption">{t.assistance.chooseManually}</AppText>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {equipments.map((equipment) => (
               <Pressable

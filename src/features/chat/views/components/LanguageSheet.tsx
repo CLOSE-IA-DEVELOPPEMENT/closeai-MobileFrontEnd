@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { LANGUAGES, type LanguageCode } from '../../utils/languages';
@@ -15,15 +15,18 @@ type Props = {
 
 // Choix de la langue des réponses et de la voix (dictée et lecture).
 export function LanguageSheet({ visible, selected, onSelect, onClose }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
-    <BottomSheet visible={visible} title={fr.chat.language.title} onClose={onClose}>
+    <BottomSheet visible={visible} title={t.chat.language.title} onClose={onClose}>
       <AppText variant="caption" style={styles.hint}>
-        {fr.chat.language.hint}
+        {t.chat.language.hint}
       </AppText>
       {LANGUAGES.map((option) => (
         <SheetRow
           key={option.code}
-          label={option.code === 'auto' ? fr.chat.language.auto : option.label}
+          label={option.code === 'auto' ? t.chat.language.auto : option.label}
           onPress={() => onSelect(option.code)}
           icon={
             <View style={styles.short}>
@@ -33,17 +36,17 @@ export function LanguageSheet({ visible, selected, onSelect, onClose }: Props) {
             </View>
           }
         >
-          {selected === option.code ? <Ionicons name="checkmark" size={22} color={colors.primary} /> : null}
+          {selected === option.code ? <Ionicons name="checkmark" size={22} color={colors.primaryText} /> : null}
         </SheetRow>
       ))}
       <AppText variant="caption" style={styles.note}>
-        {fr.chat.language.note}
+        {t.chat.language.note}
       </AppText>
     </BottomSheet>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   hint: { textAlign: 'center', color: colors.textSecondary, marginBottom: spacing.xs },
   note: { textAlign: 'center', color: colors.textMuted, marginTop: spacing.sm, fontSize: 11 },
   short: {
@@ -53,5 +56,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 3,
   },
-  shortText: { color: colors.primary, fontWeight: '700', fontSize: 11 },
+  shortText: { color: colors.primaryText, fontWeight: '700', fontSize: 11 },
 });

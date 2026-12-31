@@ -1,28 +1,31 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
 
 // « Réponses limitées à : Tous mes espaces ▾ » : ouvre le choix de l'espace.
 export function ScopeChip({ spaceName, onPress }: { spaceName: string | null; onPress: () => void }) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={fr.chat.scope(spaceName ?? fr.chat.allSpaces)}
-      accessibilityHint={fr.chat.scopeHint}
+      accessibilityLabel={t.chat.scope(spaceName ?? t.chat.allSpaces)}
+      accessibilityHint={t.chat.scopeHint}
       style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
     >
       <AppText variant="caption" numberOfLines={1} style={styles.text}>
-        {fr.chat.scope(spaceName ?? fr.chat.allSpaces)}
+        {t.chat.scope(spaceName ?? t.chat.allSpaces)}
       </AppText>
       <Ionicons name="chevron-down" size={16} color={colors.info} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   chip: {
     alignSelf: 'center',
     maxWidth: '92%',

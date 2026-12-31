@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, RoundButton } from '@/shared/ui';
 import { colors, fontFamilyFor, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,33 +15,34 @@ type Props = {
 
 // Question à l'IA : la réponse vient des documents, et chaque source s'ouvre à la bonne page.
 export function AskPanel({ step, assistant, onSource }: Props) {
+  const t = useStrings();
   const { state } = assistant;
   return (
     <View style={styles.content}>
       <View style={styles.row}>
         <View style={styles.round}>
-          <RoundButton icon="arrow-back" label={fr.assistance.ask.back} onPress={assistant.close} />
+          <RoundButton icon="arrow-back" label={t.assistance.ask.back} onPress={assistant.close} />
         </View>
         <AppText style={styles.title} numberOfLines={1}>
-          {step?.title ?? fr.assistance.ask.title}
+          {step?.title ?? t.assistance.ask.title}
         </AppText>
       </View>
 
       {state.status === 'loading' ? (
         <View style={styles.row} accessibilityLiveRegion="polite">
           <ActivityIndicator color={colors.primary} />
-          <AppText style={styles.text}>{fr.assistance.ask.loading}</AppText>
+          <AppText style={styles.text}>{t.assistance.ask.loading}</AppText>
         </View>
       ) : state.status === 'error' ? (
         <AppText style={styles.error} accessibilityRole="alert">
-          {fr.assistance.notices[state.kind]}
+          {t.assistance.notices[state.kind]}
         </AppText>
       ) : state.status === 'answered' ? (
         <ScrollView style={styles.answer} contentContainerStyle={styles.answerContent} keyboardShouldPersistTaps="handled">
           {!state.answer.hasProof ? (
             <View style={styles.row}>
               <Ionicons name="alert-circle-outline" size={18} color={colors.info} />
-              <AppText style={styles.noProof}>{fr.assistance.ask.noProof}</AppText>
+              <AppText style={styles.noProof}>{t.assistance.ask.noProof}</AppText>
             </View>
           ) : null}
           <AppText style={styles.text} selectable>
@@ -52,12 +53,12 @@ export function AskPanel({ step, assistant, onSource }: Props) {
               key={source.id}
               onPress={() => onSource(source.document, { marker: source.marker, excerpt: source.excerpt })}
               accessibilityRole="button"
-              accessibilityHint={fr.assistance.proof}
+              accessibilityHint={t.assistance.proof}
               style={({ pressed }) => [styles.source, pressed && styles.pressed]}
             >
               <Ionicons name="document-text-outline" size={18} color={colors.onAccent} />
               <AppText style={styles.sourceText} numberOfLines={2}>
-                {fr.assistance.ask.source(source.marker, source.document.title, source.document.page)}
+                {t.assistance.ask.source(source.marker, source.document.title, source.document.page)}
               </AppText>
             </Pressable>
           ))}
@@ -67,9 +68,9 @@ export function AskPanel({ step, assistant, onSource }: Props) {
       <TextInput
         value={assistant.question}
         onChangeText={assistant.setQuestion}
-        placeholder={fr.assistance.ask.placeholder}
+        placeholder={t.assistance.ask.placeholder}
         placeholderTextColor={colors.textMuted}
-        accessibilityLabel={fr.assistance.ask.placeholder}
+        accessibilityLabel={t.assistance.ask.placeholder}
         maxLength={MAX_QUESTION_LENGTH}
         multiline
         style={styles.input}
@@ -78,12 +79,12 @@ export function AskPanel({ step, assistant, onSource }: Props) {
         {step ? (
           <PanelButton
             icon="bulb-outline"
-            label={fr.assistance.ask.explain}
+            label={t.assistance.ask.explain}
             onPress={assistant.explain}
             disabled={state.status === 'loading'}
           />
         ) : null}
-        <PanelButton tone="action" icon="send" label={fr.assistance.ask.send} onPress={assistant.ask} disabled={!assistant.canSend} />
+        <PanelButton tone="action" icon="send" label={t.assistance.ask.send} onPress={assistant.ask} disabled={!assistant.canSend} />
       </View>
     </View>
   );

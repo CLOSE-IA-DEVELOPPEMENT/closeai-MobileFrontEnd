@@ -1,6 +1,6 @@
 import { ConnectionDot, type ConnectionStatus } from '@/features/connection';
 import { AppText } from '@/shared/ui';
-import { colors } from '@/themes';
+import { useThemedStyles, type ThemeColors } from '@/themes';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -15,6 +15,7 @@ type Props = {
 
 // Avatar (photo ou initiales sur jaune) avec le point de statut de connexion en bas à droite.
 export function UserAvatar({ initials, photo, status, label, onPress, size = 44 }: Props) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -37,7 +38,7 @@ export function UserAvatar({ initials, photo, status, label, onPress, size = 44 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   circle: {
     backgroundColor: colors.proof,
     alignItems: 'center',
@@ -45,6 +46,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   photo: { width: '100%', height: '100%' },
-  initials: { fontSize: 15, fontWeight: '700', color: colors.primary },
+  initials: { fontSize: 15, fontWeight: '700', color: colors.primaryText },
   dot: { position: 'absolute', right: -2, bottom: -2 },
 });

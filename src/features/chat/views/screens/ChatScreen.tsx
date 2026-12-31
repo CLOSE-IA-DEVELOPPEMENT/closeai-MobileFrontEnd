@@ -1,9 +1,9 @@
 import { ReferenceSheet, type Reference } from '@/features/references';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { isApiConfigured } from '@/shared/api/httpClient';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, RoundButton, Screen, ScreenHeader } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -51,6 +51,9 @@ import { DayDivider } from '../components/DayDivider';
 type Props = { conversationId: string; initialSpaceId: string | null };
 
 export function ChatScreen({ conversationId, initialSpaceId }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const vm = useChatViewModel(conversationId, initialSpaceId);
@@ -66,12 +69,12 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
 
   const [reportTarget, setReportTarget] = useState<ChatMessage | null>(null);
   const [draft, setDraft] = useState<{ text: string; key: number } | null>(null);
-    const [sheetReference, setSheetReference] = useState<Reference | null>(null);
-    const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [sheetReference, setSheetReference] = useState<Reference | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const stickToBottom = useRef(true);
 
-    const openReference = useCallback(
+  const openReference = useCallback(
     // La source s'ouvre en feuille sur le chat (pas de changement d'écran).
     (reference: Reference) => setSheetReference(reference),
     [],
@@ -87,8 +90,8 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     stickToBottom.current = true;
     vm.send(text);
   };
-    const onVoiceError = useCallback(
-    (failure: VoiceFailure) => toast.show(fr.chat.voice.errors[failure]),
+  const onVoiceError = useCallback(
+    (failure: VoiceFailure) => toast.show(t.chat.voice.errors[failure]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [toast.show],
   );
@@ -99,13 +102,13 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
   // ---------- Actions sur une réponse ----------
   const withServerId = (message: ChatMessage, run: (id: string) => Promise<void>) => {
     if (isApiConfigured && isLocalId(message.id)) {
-      toast.show(fr.chat.toasts.notReady);
+      toast.show(t.chat.toasts.notReady);
       return;
     }
-    run(message.id).catch(() => toast.show(fr.chat.toasts.actionFailed));
+    run(message.id).catch(() => toast.show(t.chat.toasts.actionFailed));
   };
 
-    const toggleSpeak = (message: ChatMessage) => {
+  const toggleSpeak = (message: ChatMessage) => {
     if (speakingId === message.id) {
       stopSpeaking();
       setSpeakingId(null);
@@ -118,12 +121,12 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
       voiceLocaleFor(language, speech),
     );
     if (started) setSpeakingId(message.id);
-    else toast.show(fr.chat.toasts.speechUnavailable);
+    else toast.show(t.chat.toasts.speechUnavailable);
   };
 
   const copy = async (message: ChatMessage) => {
     const copied = await copyToClipboard(toPlainText(message.content));
-    toast.show(copied ? fr.chat.toasts.copied : fr.chat.toasts.copyUnavailable);
+    toast.show(copied ? t.chat.toasts.copied : t.chat.toasts.copyUnavailable);
   };
 
   const share = async (message: ChatMessage) => {
@@ -133,7 +136,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     try {
       await Share.share({ message: [toPlainText(message.content), sources].filter(Boolean).join('\n\n') });
     } catch {
-      toast.show(fr.chat.toasts.actionFailed);
+      toast.show(t.chat.toasts.actionFailed);
     }
   };
 
@@ -149,7 +152,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
       };
       setMarkedSaved((current) => flip(current, !was));
       setMarkedUnsaved((current) => flip(current, was));
-      toast.show(result.queued ? fr.chat.offlineActionLater : was ? fr.chat.toasts.unsaved : fr.chat.toasts.saved);
+      toast.show(result.queued ? t.chat.offlineActionLater : was ? t.chat.toasts.unsaved : t.chat.toasts.saved);
     });
 
   const report = (message: ChatMessage) => setReportTarget(message);
@@ -160,24 +163,24 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     if (!target) return;
     withServerId(target, async (id) => {
       const result = await reportMessage(id, payload);
-      toast.show(result.queued ? fr.report.queued : fr.report.sent);
+      toast.show(result.queued ? t.report.queued : t.report.sent);
     });
   };
 
   // ---------- Conversation ----------
   const confirmDelete = () => {
     setSheet(null);
-    Alert.alert(fr.chat.deleteTitle, fr.chat.deleteMessage, [
-      { text: fr.chat.sheet.cancel, style: 'cancel' },
+    Alert.alert(t.chat.deleteTitle, t.chat.deleteMessage, [
+      { text: t.chat.sheet.cancel, style: 'cancel' },
       {
-        text: fr.chat.deleteConfirm,
+        text: t.chat.deleteConfirm,
         style: 'destructive',
         onPress: async () => {
           try {
             if (vm.conversationId) await deleteConversation(vm.conversationId);
             router.back();
           } catch {
-            toast.show(fr.chat.toasts.actionFailed);
+            toast.show(t.chat.toasts.actionFailed);
           }
         },
       },
@@ -193,13 +196,13 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     <Screen edges={['left', 'right']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScreenHeader
-          title={vm.title ?? fr.chat.newConversation}
+          title={vm.title ?? t.chat.newConversation}
           compact
           onBack={() => router.back()}
-          backLabel={fr.chat.back}
+          backLabel={t.chat.back}
           right={
             hasConversation ? (
-              <RoundButton icon="ellipsis-horizontal" label={fr.chat.options} onPress={() => setSheet('options')} />
+              <RoundButton icon="ellipsis-horizontal" label={t.chat.options} onPress={() => setSheet('options')} />
             ) : undefined
           }
         />
@@ -213,21 +216,21 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
         <View style={styles.flex}>
           {vm.isLoadingHistory ? (
             <View style={styles.center}>
-              <ActivityIndicator size="large" color={colors.primary} />
+              <ActivityIndicator size="large" color={colors.primaryText} />
             </View>
           ) : vm.historyError ? (
             <View style={styles.center} accessibilityRole="alert">
               <AppText style={styles.message}>
                 {vm.historyError === 'network'
-                  ? fr.chat.historyErrors.network
+                  ? t.chat.historyErrors.network
                   : vm.historyError === 'not_found'
-                    ? fr.chat.historyErrors.not_found
-                    : fr.chat.historyErrors.other}
+                    ? t.chat.historyErrors.not_found
+                    : t.chat.historyErrors.other}
               </AppText>
               {vm.historyError !== 'not_found' ? (
                 <Pressable onPress={vm.reloadHistory} accessibilityRole="button" style={styles.retry}>
                   <AppText variant="button" style={styles.retryText}>
-                    {fr.chat.retry}
+                    {t.chat.retry}
                   </AppText>
                 </Pressable>
               ) : null}
@@ -235,19 +238,19 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
           ) : vm.messages.length === 0 ? (
             <View style={styles.center}>
               <View style={styles.iconBox}>
-                <Ionicons name="chatbubble-ellipses-outline" size={32} color={colors.primary} />
+                <Ionicons name="chatbubble-ellipses-outline" size={32} color={colors.primaryText} />
               </View>
               <AppText variant="title" style={styles.emptyTitle}>
-                {fr.chat.emptyChatTitle}
+                {t.chat.emptyChatTitle}
               </AppText>
-              <AppText style={styles.message}>{fr.chat.emptyChatMessage}</AppText>
+              <AppText style={styles.message}>{t.chat.emptyChatMessage}</AppText>
             </View>
           ) : (
             <FlatList
               ref={listRef}
               data={vm.messages}
               keyExtractor={(item) => item.id}
-                            renderItem={({ item, index }) => (
+              renderItem={({ item, index }) => (
                 <View>
                   {index === 0 || !isSameDay(vm.messages[index - 1].createdAt, item.createdAt) ? (
                     <DayDivider iso={item.createdAt} />
@@ -280,10 +283,10 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
                     style={styles.older}
                   >
                     {vm.isLoadingOlder ? (
-                      <ActivityIndicator color={colors.primary} />
+                      <ActivityIndicator color={colors.primaryText} />
                     ) : (
                       <AppText variant="button" style={styles.olderText}>
-                        {fr.chat.loadOlder}
+                        {t.chat.loadOlder}
                       </AppText>
                     )}
                   </Pressable>
@@ -302,7 +305,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
         </View>
 
         <View style={{ paddingBottom: insets.bottom }}>
-                   <ChatComposer
+          <ChatComposer
             streaming={vm.isStreaming}
             onSend={handleSend}
             onStop={vm.stop}
@@ -314,7 +317,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
           />
         </View>
       </KeyboardAvoidingView>
-            <ReferenceSheet
+      <ReferenceSheet
         reference={sheetReference}
         onClose={() => setSheetReference(null)}
         onOpenDocument={(reference) => {
@@ -334,7 +337,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
         }}
         onCopyExcerpt={async (reference) => {
           const copied = await copyToClipboard(reference.excerpt);
-          toast.show(copied ? fr.chat.toasts.excerptCopied : fr.chat.toasts.copyUnavailable);
+          toast.show(copied ? t.chat.toasts.excerptCopied : t.chat.toasts.copyUnavailable);
         }}
       />
 
@@ -365,7 +368,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
         onCancel={() => setSheet(null)}
         onConfirm={async (title) => {
           setSheet(null);
-          toast.show((await vm.rename(title)) ? fr.chat.toasts.renamed : fr.chat.toasts.actionFailed);
+          toast.show((await vm.rename(title)) ? t.chat.toasts.renamed : t.chat.toasts.actionFailed);
         }}
       />
       <SpacePickerSheet
@@ -374,16 +377,16 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
         onClose={() => setSheet(null)}
         onPick={async (spaceId, spaceName) => {
           setSheet(null);
-          toast.show((await vm.changeSpace(spaceId, spaceName)) ? fr.chat.toasts.spaceChanged : fr.chat.toasts.actionFailed);
+          toast.show((await vm.changeSpace(spaceId, spaceName)) ? t.chat.toasts.spaceChanged : t.chat.toasts.actionFailed);
         }}
       />
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   older: { alignSelf: 'center', minHeight: 40, paddingHorizontal: spacing.lg, justifyContent: 'center', marginBottom: spacing.md },
-  olderText: { color: colors.primary, fontWeight: '700' },
+  olderText: { color: colors.primaryText, fontWeight: '700' },
   flex: { flex: 1 },
   list: { padding: spacing.md, paddingBottom: spacing.lg },
   separator: { height: spacing.md },

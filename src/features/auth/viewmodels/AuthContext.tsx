@@ -20,7 +20,7 @@ import {
   verifySessionWithBackend,
 } from '../services/authService';
 import { signOutGoogle } from '../services/googleSignInService';
-import { clearSession, loadSession } from '../services/sessionStore';
+import { clearSession, loadLastLogin, loadSession, saveLastLogin } from '../services/sessionStore';
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -32,7 +32,19 @@ type AuthContextValue = {
   signOut: () => void;
   /** Relit le profil sur le serveur (rôle, groupes…). Silencieux : une erreur réseau ne déconnecte pas. */
   refreshProfile: () => Promise<void>;
+  /** Date ISO de l'ouverture de la session en cours (ou de la dernière connue). */
+  lastLoginAt: string | null;
+  /** Le jeton a expiré ou a été révoqué : l'écran reste affiché, une fenêtre propose de se reconnecter. */
+  sessionExpired: boolean;
+  confirmSessionExpired: () => void;
+  /** Le rôle, le groupe ou l'école de l'utilisateur ont changé côté serveur. */
+  accessChanged: boolean;
+  dismissAccessChanged: () => void;
 };
+
+// Signature stable des droits d'accès : sert à repérer un changement de rôle ou de groupe.
+const accessSignature = (user: AuthUser) =>
+  JSON.stringify([user.role ?? null, user.schoolId ?? null, [...(user.groups ?? [])].sort()]);
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -40,16 +52,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [authError, setAuthError] = useState<AuthErrorKind | null>(null);
+  const [lastLoginAt, setLastLoginAt] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [accessChanged, setAccessChanged] = useState(false);
 
   useEffect(() => {
     setUnauthorizedHandler((code) => {
-      const kind: AuthErrorKind =
-        code === 'ACCOUNT_SUSPENDED' ? 'account_suspended' : 'session_expired';
       setAccessToken(null);
-      setUser(null);
-      setAuthError(kind);
-      void clearSession();
-      void signOutGoogle();
+      if (code === 'ACCOUNT_SUSPENDED') {
+        // Compte suspendu : retour immédiat à l'écran de connexion, qui explique la situation.
+        setUser(null);
+        setAuthError('account_suspended');
+        void clearSession();
+        void signOutGoogle();
+        return;
+      }
+      // Session expirée : l'écran reste affiché (données locales, questions en attente conservées).
+      setSessionExpired(true);
     });
     return () => setUnauthorizedHandler(null);
   }, []);
@@ -59,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const bootstrapSession = async () => {
       try {
+        void loadLastLogin().then((value) => !cancelled && setLastLoginAt(value));
         const session = await loadSession();
         if (cancelled || !session) return;
 
@@ -109,7 +129,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const fresh = await verifySessionWithBackend();
       // Évite un nouveau rendu de toute l'application quand rien n'a changé.
-      setUser((current) => (JSON.stringify(current) === JSON.stringify(fresh) ? current : fresh));
+      setUser((current) => {
+        if (current && accessSignature(current) !== accessSignature(fresh)) setAccessChanged(true);
+        return JSON.stringify(current) === JSON.stringify(fresh) ? current : fresh;
+      });
     } catch {
       // Hors ligne ou erreur passagère : on garde le profil déjà affiché.
       // Une session révoquée est traitée par le gestionnaire 401 (déconnexion).
@@ -123,18 +146,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authError,
       clearAuthError: () => setAuthError(null),
       signIn: (newUser) => {
+        const now = new Date().toISOString();
         setAuthError(null);
+        setSessionExpired(false);
+        setAccessChanged(false);
+        setLastLoginAt(now);
+        void saveLastLogin(now);
         setUser(newUser);
       },
       signOut: () => {
         setAuthError(null);
+        setSessionExpired(false);
+        setAccessChanged(false);
         setUser(null);
         void signOutFromBackend();
         void signOutGoogle();
       },
       refreshProfile,
+      lastLoginAt,
+      sessionExpired,
+      confirmSessionExpired: () => {
+        setSessionExpired(false);
+        setAuthError(null);
+        setUser(null);
+        void clearSession();
+        void signOutGoogle();
+      },
+      accessChanged,
+      dismissAccessChanged: () => setAccessChanged(false),
     }),
-    [user, isReady, authError, refreshProfile],
+    [user, isReady, authError, refreshProfile, lastLoginAt, sessionExpired, accessChanged],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

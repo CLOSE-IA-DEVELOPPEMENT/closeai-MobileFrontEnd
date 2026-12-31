@@ -1,7 +1,7 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, Card, Screen, ScreenHeader } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -15,6 +15,9 @@ const STEPS: SyncStepKey[] = ['spaces', 'conversations', 'documents', 'reference
 
 // « Synchronisation » : progression en direct (anneau, étapes), pause, annulation.
 export function SyncStatusScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { sync, pendingCount, pause, resume, cancel, retry } = useSyncProgress();
 
@@ -24,7 +27,7 @@ export function SyncStatusScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <ScreenHeader title={fr.sync.title} onBack={close} backLabel={fr.sync.back} compact />
+      <ScreenHeader title={t.sync.title} onBack={close} backLabel={t.sync.back} compact />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.ringWrap}>
           <ProgressRing progress={sync.phase === 'idle' || sync.phase === 'blocked' ? 0 : percent / 100}>
@@ -32,10 +35,10 @@ export function SyncStatusScreen() {
               <Ionicons name="checkmark-circle" size={64} color={colors.success} />
             ) : (
               <>
-                <AppText style={styles.percent}>{fr.sync.percent(percent)}</AppText>
+                <AppText style={styles.percent}>{t.sync.percent(percent)}</AppText>
                 {sync.bytesTotal > 0 && active ? (
                   <AppText variant="caption" style={styles.bytes}>
-                    {fr.sync.bytes(formatBytes(sync.bytesDone), formatBytes(sync.bytesTotal))}
+                    {t.sync.bytes(formatBytes(sync.bytesDone), formatBytes(sync.bytesTotal))}
                   </AppText>
                 ) : null}
               </>
@@ -56,7 +59,7 @@ export function SyncStatusScreen() {
           <View style={styles.message} accessibilityRole="alert">
             <Ionicons name="cloud-offline-outline" size={20} color={colors.info} />
             <AppText variant="caption" style={styles.messageText}>
-              {fr.offline.blocked[sync.blockedReason ?? 'offline']}
+              {t.offline.blocked[sync.blockedReason ?? 'offline']}
             </AppText>
           </View>
         ) : null}
@@ -65,7 +68,7 @@ export function SyncStatusScreen() {
           <View style={[styles.message, styles.messageError]} accessibilityRole="alert">
             <Ionicons name="alert-circle" size={20} color={colors.danger} />
             <AppText variant="caption" style={[styles.messageText, { color: colors.danger }]}>
-              {fr.sync.errors[sync.errorKind]}
+              {t.sync.errors[sync.errorKind]}
             </AppText>
           </View>
         ) : null}
@@ -74,7 +77,7 @@ export function SyncStatusScreen() {
           <Pressable onPress={() => router.push(routes.pendingQuestions)} accessibilityRole="button">
             <Card style={[styles.card, styles.pendingCard]}>
               <Ionicons name="time-outline" size={18} color={colors.accent} />
-              <AppText style={styles.pendingText}>{fr.sync.pendingRow(pendingCount)}</AppText>
+              <AppText style={styles.pendingText}>{t.sync.pendingRow(pendingCount)}</AppText>
               <Ionicons name="chevron-forward" size={18} color={colors.iconInactive} />
             </Card>
           </Pressable>
@@ -90,14 +93,14 @@ export function SyncStatusScreen() {
               accessibilityRole="button"
               style={({ pressed }) => [styles.outline, pressed && styles.pressed, sync.phase === 'pausing' && styles.disabled]}
             >
-              <Ionicons name={sync.phase === 'paused' ? 'play' : 'pause'} size={16} color={colors.primary} />
+              <Ionicons name={sync.phase === 'paused' ? 'play' : 'pause'} size={16} color={colors.primaryText} />
               <AppText variant="button" style={styles.outlineText}>
-                {sync.phase === 'paused' ? fr.sync.resume : sync.phase === 'pausing' ? fr.sync.pausing : fr.sync.pause}
+                {sync.phase === 'paused' ? t.sync.resume : sync.phase === 'pausing' ? t.sync.pausing : t.sync.pause}
               </AppText>
             </Pressable>
             <Pressable onPress={cancel} accessibilityRole="button" style={styles.link}>
               <AppText variant="button" style={styles.linkText}>
-                {fr.sync.cancel}
+                {t.sync.cancel}
               </AppText>
             </Pressable>
           </>
@@ -115,13 +118,13 @@ export function SyncStatusScreen() {
                 ]}
               >
                 <AppText variant="button" style={styles.primaryText}>
-                  {sync.phase === 'blocked' && sync.blockedReason === 'wifi_only' ? fr.offline.cellularConfirm : fr.sync.retry}
+                  {sync.phase === 'blocked' && sync.blockedReason === 'wifi_only' ? t.offline.cellularConfirm : t.sync.retry}
                 </AppText>
               </Pressable>
             ) : null}
             <Pressable onPress={close} accessibilityRole="button" style={sync.phase === 'done' ? styles.primary : styles.link}>
               <AppText variant="button" style={sync.phase === 'done' ? styles.primaryText : styles.linkText}>
-                {fr.sync.close}
+                {t.sync.close}
               </AppText>
             </Pressable>
           </>
@@ -132,17 +135,19 @@ export function SyncStatusScreen() {
 }
 
 function Headline({ sync }: { sync: SyncSnapshot }) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   const text =
     sync.phase === 'done'
-      ? fr.sync.doneTitle
+      ? t.sync.doneTitle
       : sync.phase === 'cancelled'
-        ? fr.sync.cancelledTitle
+        ? t.sync.cancelledTitle
         : sync.phase === 'error'
-          ? fr.sync.errorTitle
+          ? t.sync.errorTitle
           : sync.phase === 'paused'
-            ? fr.sync.paused
+            ? t.sync.paused
             : sync.phase === 'idle'
-              ? fr.sync.idleTitle
+              ? t.sync.idleTitle
               : null;
   if (!text) return null;
   return (
@@ -150,7 +155,7 @@ function Headline({ sync }: { sync: SyncSnapshot }) {
       <AppText style={styles.headlineText}>{text}</AppText>
       {sync.phase === 'idle' ? (
         <AppText variant="caption" style={styles.headlineSub}>
-          {fr.sync.idleMessage}
+          {t.sync.idleMessage}
         </AppText>
       ) : null}
     </View>
@@ -158,6 +163,9 @@ function Headline({ sync }: { sync: SyncSnapshot }) {
 }
 
 function StepRow({ step, sync, last }: { step: SyncStepKey; sync: SyncSnapshot; last: boolean }) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const state = sync.steps[step];
   const running = state.state === 'running';
   const done = state.state === 'done' || state.state === 'skipped';
@@ -165,14 +173,14 @@ function StepRow({ step, sync, last }: { step: SyncStepKey; sync: SyncSnapshot; 
 
   const right =
     state.state === 'done'
-      ? fr.sync.stepDone
+      ? t.sync.stepDone
       : state.state === 'skipped'
-        ? fr.sync.stepSkipped
+        ? t.sync.stepSkipped
         : state.state === 'error'
-          ? fr.sync.stepError
+          ? t.sync.stepError
           : running && state.total > 0
-            ? fr.sync.count(state.done, state.total)
-            : fr.sync.stepPending;
+            ? t.sync.count(state.done, state.total)
+            : t.sync.stepPending;
   const rightColor = done ? colors.success : failed ? colors.danger : running ? colors.info : colors.textSecondary;
 
   return (
@@ -189,7 +197,7 @@ function StepRow({ step, sync, last }: { step: SyncStepKey; sync: SyncSnapshot; 
         )}
       </View>
       <View style={styles.stepInfo}>
-        <AppText style={styles.stepLabel}>{fr.sync.steps[step]}</AppText>
+        <AppText style={styles.stepLabel}>{t.sync.steps[step]}</AppText>
         {step === 'documents' && running && sync.currentFile ? (
           <AppText variant="caption" numberOfLines={1} style={styles.stepFile}>
             {sync.currentFile}
@@ -203,13 +211,13 @@ function StepRow({ step, sync, last }: { step: SyncStepKey; sync: SyncSnapshot; 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.lg },
   ringWrap: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
-  percent: { fontSize: 40, fontWeight: '700', color: colors.primary, lineHeight: 48 },
+  percent: { fontSize: 40, fontWeight: '700', color: colors.primaryText, lineHeight: 48 },
   bytes: { color: colors.textSecondary, fontWeight: '600' },
   headline: { alignItems: 'center', gap: 2 },
-  headlineText: { fontSize: 18, fontWeight: '700', color: colors.primary },
+  headlineText: { fontSize: 18, fontWeight: '700', color: colors.primaryText },
   headlineSub: { color: colors.textSecondary, textAlign: 'center' },
   card: { padding: spacing.md, borderRadius: radius.md },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4, paddingVertical: 12 },
@@ -240,13 +248,13 @@ const styles = StyleSheet.create({
     minHeight: 50,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderColor: colors.primaryText,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  outlineText: { color: colors.primary },
+  outlineText: { color: colors.primaryText },
   primary: { minHeight: 50, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: colors.white },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },

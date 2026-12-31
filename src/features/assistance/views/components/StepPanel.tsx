@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, RoundButton } from '@/shared/ui';
 import { colors, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,6 +22,7 @@ type Props = {
 
 // Étape en cours : elle reste lisible ici même quand la caméra ne voit plus le QR code.
 export function StepPanel({ equipment, step, stepIndex, confirmed, onPrevious, onNext, onProof, onClose, children }: Props) {
+  const t = useStrings();
   const count = equipment.steps.length;
   const proof = step?.proof ?? null;
 
@@ -39,21 +40,21 @@ export function StepPanel({ equipment, step, stepIndex, confirmed, onPrevious, o
           ) : null}
         </View>
         <View style={styles.round}>
-          <RoundButton icon="close" label={fr.assistance.close} onPress={onClose} />
+          <RoundButton icon="close" label={t.assistance.close} onPress={onClose} />
         </View>
       </View>
 
       {step ? (
         <>
           <View style={styles.steps}>
-            <StepArrow icon="chevron-back" label={fr.assistance.previous} onPress={onPrevious} disabled={stepIndex === 0} />
+            <StepArrow icon="chevron-back" label={t.assistance.previous} onPress={onPrevious} disabled={stepIndex === 0} />
             <AppText variant="caption" style={styles.counter}>
-              {fr.assistance.step(stepIndex + 1, count)}
+              {t.assistance.step(stepIndex + 1, count)}
             </AppText>
             {confirmed ? (
-              <Ionicons name="checkmark-circle" size={20} color={colors.success} accessibilityLabel={fr.assistance.intervention.confirmed} />
+              <Ionicons name="checkmark-circle" size={20} color={colors.success} accessibilityLabel={t.assistance.intervention.confirmed} />
             ) : null}
-            <StepArrow icon="chevron-forward" label={fr.assistance.next} onPress={onNext} disabled={stepIndex === count - 1} />
+            <StepArrow icon="chevron-forward" label={t.assistance.next} onPress={onNext} disabled={stepIndex === count - 1} />
           </View>
           <ScrollView style={styles.scroll} contentContainerStyle={styles.text}>
             <AppText style={styles.title}>{step.title}</AppText>
@@ -70,7 +71,7 @@ export function StepPanel({ equipment, step, stepIndex, confirmed, onPrevious, o
               <PanelButton
                 tone="proof"
                 icon="document-text-outline"
-                label={proof.page ? fr.assistance.proofPage(proof.page) : fr.assistance.proof}
+                label={proof.page ? t.assistance.proofPage(proof.page) : t.assistance.proof}
                 onPress={() => onProof(proof)}
               />
             ) : null}
@@ -79,7 +80,7 @@ export function StepPanel({ equipment, step, stepIndex, confirmed, onPrevious, o
         </>
       ) : (
         <>
-          <AppText style={styles.instruction}>{equipment.description || fr.assistance.noSteps}</AppText>
+          <AppText style={styles.instruction}>{equipment.description || t.assistance.noSteps}</AppText>
           <View style={styles.buttons}>{children}</View>
         </>
       )}

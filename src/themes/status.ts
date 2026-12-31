@@ -1,3 +1,5 @@
+// Anciennes constantes : les couleurs de statut suivent maintenant le thème (voir buildColors → status, connection).
+// Elles restent exportées pour le code qui n'a pas accès au contexte de thème.
 export const statusColors = {
   neutral: { text: '#6D4C41', background: '#F3E9E0' },
   progress: { text: '#8A4B00', background: '#FFE0B2' },
@@ -5,7 +7,6 @@ export const statusColors = {
   danger: { text: '#B3261E', background: '#FDE7E4' },
 } as const;
 
-// Point de statut de connexion (accueil et profil). Toujours doublé d'un texte.
 export const connectionColors = {
   stable: '#2E7D32',
   unstable: '#F9A825',

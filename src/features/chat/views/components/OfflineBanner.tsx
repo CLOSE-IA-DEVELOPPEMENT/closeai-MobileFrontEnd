@@ -1,21 +1,24 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 export function OfflineBanner({ draft = false }: { draft?: boolean }) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.banner} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Ionicons name="cloud-offline-outline" size={16} color={colors.textSecondary} />
       <AppText variant="caption" style={styles.text}>
-        {draft ? fr.chat.offlineNewBanner : fr.chat.offlineBanner}
+        {draft ? t.chat.offlineNewBanner : t.chat.offlineBanner}
       </AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -25,4 +28,4 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   text: { color: colors.textSecondary, fontWeight: '600' },
-});
+});

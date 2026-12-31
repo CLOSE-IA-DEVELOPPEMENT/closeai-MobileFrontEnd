@@ -1,5 +1,5 @@
 import { AppText } from '@/shared/ui';
-import { colors, fontFamilyFor } from '@/themes';
+import { fontFamilyFor, useColors } from '@/themes';
 import { Text, type StyleProp, type TextStyle } from 'react-native';
 import { splitHighlight } from '../../utils/highlight';
 
@@ -7,6 +7,7 @@ type Props = { text: string; query: string; style?: StyleProp<TextStyle> };
 
 // Extrait avec les mots recherchés mis en évidence.
 export function HighlightedText({ text, query, style }: Props) {
+  const colors = useColors();
   const segments = splitHighlight(text, query);
   return (
     <AppText style={style}>

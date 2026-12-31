@@ -30,6 +30,24 @@ export async function loadSession(): Promise<StoredSession | null> {
   }
 }
 
+const LAST_LOGIN_KEY = 'closeia.lastLogin';
+
+export async function saveLastLogin(iso: string): Promise<void> {
+  try {
+    await SecureStore.setItemAsync(LAST_LOGIN_KEY, iso);
+  } catch {
+    // Information d'affichage seulement.
+  }
+}
+
+export async function loadLastLogin(): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(LAST_LOGIN_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export async function clearSession(): Promise<void> {
   await Promise.all([
     SecureStore.deleteItemAsync(TOKEN_KEY),

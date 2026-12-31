@@ -1,7 +1,7 @@
 import { toneFor } from '@/features/spaces/utils/folderTone';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Switch, View } from 'react-native';
 import type { OfflineSpaceInfo } from '../../models/offline.types';
@@ -11,6 +11,9 @@ type Props = { space: OfflineSpaceInfo; onToggle: (offline: boolean) => void; la
 
 // Un espace de la liste « Espaces disponibles hors ligne » : on choisit de le garder (ou non) sur le téléphone.
 export function OfflineSpaceRow({ space, onToggle, last = false }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const palette = colors.folder[toneFor(space.tone)];
   return (
     <View style={[styles.row, !last && styles.separator]}>
@@ -22,7 +25,7 @@ export function OfflineSpaceRow({ space, onToggle, last = false }: Props) {
           {space.name}
         </AppText>
         <AppText variant="caption" style={styles.line}>
-          {fr.offline.spaceLine(space.documentCount, formatBytes(space.bytes))}
+          {t.offline.spaceLine(space.documentCount, formatBytes(space.bytes))}
         </AppText>
       </View>
       <Switch
@@ -30,13 +33,13 @@ export function OfflineSpaceRow({ space, onToggle, last = false }: Props) {
         onValueChange={onToggle}
         trackColor={{ false: colors.peach, true: colors.primary }}
         thumbColor={colors.white}
-        accessibilityLabel={fr.offline.spaceToggle(space.name)}
+        accessibilityLabel={t.offline.spaceToggle(space.name)}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12 },
   separator: { borderBottomWidth: 1, borderBottomColor: colors.border },
   tile: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

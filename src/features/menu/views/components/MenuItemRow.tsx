@@ -1,5 +1,5 @@
 import { AppText } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { MenuItem } from '../../models/menu.types';
@@ -7,8 +7,10 @@ import type { MenuItem } from '../../models/menu.types';
 type Props = { item: MenuItem; onPress: (item: MenuItem) => void };
 
 export function MenuItemRow({ item, onPress }: Props) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const disabled = Boolean(item.disabledLabel);
-  const iconColor = item.active ? colors.primary : colors.iconInactive;
+  const iconColor = item.active ? colors.primaryText : colors.iconInactive;
 
   return (
     <Pressable
@@ -45,7 +47,7 @@ export function MenuItemRow({ item, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: {
     minHeight: 52,
     flexDirection: 'row',
@@ -59,10 +61,10 @@ const styles = StyleSheet.create({
   active: { backgroundColor: colors.peach, borderLeftColor: colors.accent },
   pressed: { backgroundColor: colors.border },
   label: { flex: 1, fontSize: 15, fontWeight: '500', color: colors.textPrimary, textAlign: 'left' },
-  labelActive: { color: colors.primary, fontWeight: '700' },
+  labelActive: { color: colors.primaryText, fontWeight: '700' },
   labelDisabled: { color: colors.textMuted },
   badge: { backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   badgeText: { color: colors.onAccent, fontWeight: '700' },
   soon: { backgroundColor: colors.neutralSurface, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   soonText: { color: colors.neutral, fontWeight: '600' },
-});
+});

@@ -1,8 +1,8 @@
 import { useDrawer } from '@/features/menu';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, Card, Screen, ScreenHeader } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -18,6 +18,9 @@ import { OfflineSpaceRow } from '../components/OfflineSpaceRow';
 // « Hors ligne et synchronisation » : espace utilisé, espaces gardés sur le téléphone,
 // règle Wi-Fi, questions en attente, synchronisation manuelle.
 export function OfflineSyncScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { open: openMenu } = useDrawer();
   const vm = useOfflineOverview();
@@ -52,13 +55,13 @@ export function OfflineSyncScreen() {
       return;
     }
     if (vm.connection === 'offline') {
-      say(fr.offline.blocked.offline);
+      say(t.offline.blocked.offline);
       return;
     }
     if (vm.wifiOnly && vm.networkKind === 'cellular') {
-      Alert.alert(fr.offline.cellularTitle, fr.offline.cellularMessage, [
-        { text: fr.offline.cancel, style: 'cancel' },
-        { text: fr.offline.cellularConfirm, onPress: () => go(true) },
+      Alert.alert(t.offline.cellularTitle, t.offline.cellularMessage, [
+        { text: t.offline.cancel, style: 'cancel' },
+        { text: t.offline.cellularConfirm, onPress: () => go(true) },
       ]);
       return;
     }
@@ -66,55 +69,55 @@ export function OfflineSyncScreen() {
   };
 
   const onFree = () =>
-    Alert.alert(fr.offline.freeTitle, fr.offline.freeMessage, [
-      { text: fr.offline.cancel, style: 'cancel' },
+    Alert.alert(t.offline.freeTitle, t.offline.freeMessage, [
+      { text: t.offline.cancel, style: 'cancel' },
       {
-        text: fr.offline.freeConfirm,
+        text: t.offline.freeConfirm,
         style: 'destructive',
         onPress: async () => {
           await vm.free();
-          say(fr.offline.freed);
+          say(t.offline.freed);
         },
       },
     ]);
 
   return (
     <Screen edges={['left', 'right']}>
-      <ScreenHeader title={fr.offline.title} onMenu={openMenu} menuLabel={fr.offline.menu} compact />
+      <ScreenHeader title={t.offline.title} onMenu={openMenu} menuLabel={t.offline.menu} compact />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {!available ? (
           <View style={styles.warning} accessibilityRole="alert">
             <Ionicons name="alert-circle-outline" size={20} color={colors.danger} />
             <AppText variant="caption" style={styles.warningText}>
-              {fr.offline.unavailable}
+              {t.offline.unavailable}
             </AppText>
           </View>
         ) : null}
 
         <Card style={styles.card}>
           <View style={styles.storageHead}>
-            <AppText style={styles.cardTitle}>{fr.offline.storageUsed}</AppText>
+            <AppText style={styles.cardTitle}>{t.offline.storageUsed}</AppText>
             <ConnectionPill status={vm.connection} />
           </View>
           <AppText style={styles.storageValue}>
             {formatBytes(vm.storage.usedBytes)}{' '}
-            <AppText style={styles.storageLimit}>{fr.offline.storageOf(formatBytes(vm.storage.limitBytes))}</AppText>
+            <AppText style={styles.storageLimit}>{t.offline.storageOf(formatBytes(vm.storage.limitBytes))}</AppText>
           </AppText>
           <View style={styles.track} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(usedRatio * 100) }}>
             <View style={[styles.fill, { width: `${Math.max(usedRatio * 100, usedRatio > 0 ? 3 : 0)}%` }]} />
           </View>
           <AppText variant="caption" style={styles.lastSync}>
-            {vm.lastSyncAt ? fr.offline.lastSync(formatWhen(vm.lastSyncAt)) : fr.offline.neverSynced}
+            {vm.lastSyncAt ? t.offline.lastSync(formatWhen(vm.lastSyncAt)) : t.offline.neverSynced}
           </AppText>
         </Card>
 
         <AppText variant="caption" style={styles.sectionLabel}>
-          {fr.offline.spacesSection.toUpperCase()}
+          {t.offline.spacesSection.toUpperCase()}
         </AppText>
         <Card style={styles.card}>
           {vm.spaces.length === 0 ? (
             <AppText variant="caption" style={styles.empty}>
-              {vm.loading ? fr.spaces.subtitleLoading : fr.offline.noSpaces}
+              {vm.loading ? t.spaces.subtitleLoading : t.offline.noSpaces}
             </AppText>
           ) : (
             vm.spaces.map((space, index) => (
@@ -130,13 +133,13 @@ export function OfflineSyncScreen() {
 
         <Card style={styles.card}>
           <View style={[styles.settingRow, styles.settingSeparator]}>
-            <AppText style={styles.settingLabel}>{fr.offline.wifiOnly}</AppText>
+            <AppText style={styles.settingLabel}>{t.offline.wifiOnly}</AppText>
             <Switch
               value={vm.wifiOnly}
               onValueChange={(value) => void setWifiOnly(value)}
               trackColor={{ false: colors.peach, true: colors.primary }}
               thumbColor={colors.white}
-              accessibilityLabel={fr.offline.wifiOnly}
+              accessibilityLabel={t.offline.wifiOnly}
             />
           </View>
           <Pressable
@@ -147,7 +150,7 @@ export function OfflineSyncScreen() {
           >
             <Ionicons name="time-outline" size={18} color={colors.accent} />
             <AppText style={[styles.settingLabel, styles.pendingLabel]}>
-              {vm.pendingCount > 0 ? fr.offline.pendingRow(vm.pendingCount) : fr.offline.pendingNone}
+              {vm.pendingCount > 0 ? t.offline.pendingRow(vm.pendingCount) : t.offline.pendingNone}
             </AppText>
             {vm.pendingCount > 0 ? <Ionicons name="chevron-forward" size={18} color={colors.iconInactive} /> : null}
           </Pressable>
@@ -169,21 +172,21 @@ export function OfflineSyncScreen() {
         >
           <Ionicons name="sync-outline" size={18} color={colors.white} />
           <AppText variant="button" style={styles.primaryText}>
-            {running ? `${fr.offline.syncing} ${Math.round(overallProgress(vm.sync) * 100)} %` : fr.offline.syncNow}
+            {running ? `${t.offline.syncing} ${Math.round(overallProgress(vm.sync) * 100)} %` : t.offline.syncNow}
           </AppText>
         </Pressable>
 
         <Pressable onPress={onFree} accessibilityRole="button" style={({ pressed }) => [styles.outline, pressed && styles.pressed]}>
-          <Ionicons name="trash-outline" size={18} color={colors.primary} />
+          <Ionicons name="trash-outline" size={18} color={colors.primaryText} />
           <AppText variant="button" style={styles.outlineText}>
-            {fr.offline.free}
+            {t.offline.free}
           </AppText>
         </Pressable>
 
         <View style={styles.info}>
           <Ionicons name="information-circle" size={18} color={colors.info} />
           <AppText variant="caption" style={styles.infoText}>
-            {fr.offline.info}
+            {t.offline.info}
           </AppText>
         </View>
       </ScrollView>
@@ -191,12 +194,12 @@ export function OfflineSyncScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { padding: spacing.md, borderRadius: radius.md, gap: spacing.xs },
   storageHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cardTitle: { textAlign: 'left', fontSize: 15, fontWeight: '700', color: colors.textPrimary },
-  storageValue: { textAlign: 'left', fontSize: 30, fontWeight: '700', color: colors.primary, lineHeight: 40 },
+  storageValue: { textAlign: 'left', fontSize: 30, fontWeight: '700', color: colors.primaryText, lineHeight: 40 },
   storageLimit: { fontSize: 15, fontWeight: '500', color: colors.textSecondary },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.peach, overflow: 'hidden', marginTop: 2 },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.accent },
@@ -221,13 +224,13 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderColor: colors.primaryText,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  outlineText: { color: colors.primary },
+  outlineText: { color: colors.primaryText },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.45 },
   info: { flexDirection: 'row', gap: spacing.sm, backgroundColor: colors.peach, borderRadius: radius.md, padding: spacing.md },

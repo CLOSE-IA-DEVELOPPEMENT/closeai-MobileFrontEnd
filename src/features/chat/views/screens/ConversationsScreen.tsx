@@ -1,8 +1,8 @@
 import { useDrawer } from '@/features/menu';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, BottomTabBar, RoundButton, Screen, ScreenHeader, TAB_BAR_TOTAL_HEIGHT } from '@/shared/ui';
-import { colors, radius, softShadow, spacing, statusColors } from '@/themes';
+import { radius, softShadow, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -26,6 +26,9 @@ import { SpacePickerSheet } from '../components/SpacePickerSheet';
 import { Toast } from '../components/Toast';
 
 export function ConversationsScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { open: openMenu } = useDrawer();
   const vm = useConversationsViewModel();
@@ -40,13 +43,13 @@ export function ConversationsScreen() {
 
   const confirmDelete = (conversation: Conversation) => {
     close();
-    Alert.alert(fr.chat.deleteTitle, fr.chat.deleteMessage, [
-      { text: fr.chat.sheet.cancel, style: 'cancel' },
+    Alert.alert(t.chat.deleteTitle, t.chat.deleteMessage, [
+      { text: t.chat.sheet.cancel, style: 'cancel' },
       {
-        text: fr.chat.deleteConfirm,
+        text: t.chat.deleteConfirm,
         style: 'destructive',
         onPress: async () => {
-          toast.show((await vm.remove(conversation.id)) ? fr.chat.toasts.deleted : fr.chat.toasts.actionFailed);
+          toast.show((await vm.remove(conversation.id)) ? t.chat.toasts.deleted : t.chat.toasts.actionFailed);
         },
       },
     ]);
@@ -55,18 +58,18 @@ export function ConversationsScreen() {
   return (
     <Screen edges={['left', 'right']}>
       <ScreenHeader
-        title={fr.chat.listTitle}
+        title={t.chat.listTitle}
         onMenu={openMenu}
-        menuLabel={fr.chat.menu}
+        menuLabel={t.chat.menu}
         right={
-          <RoundButton icon="bookmark-outline" label={fr.chat.saved} onPress={() => router.push(routes.savedAnswers)} />
+          <RoundButton icon="bookmark-outline" label={t.chat.saved} onPress={() => router.push(routes.savedAnswers)} />
         }
       />
 
       <View style={styles.body}>
         {vm.isLoading ? (
-          <View style={styles.center} accessibilityLabel={fr.chat.loading}>
-            <ActivityIndicator size="large" color={colors.primary} />
+          <View style={styles.center} accessibilityLabel={t.chat.loading}>
+            <ActivityIndicator size="large" color={colors.primaryText} />
           </View>
         ) : vm.error && vm.items.length === 0 ? (
           <View style={styles.center} accessibilityRole="alert">
@@ -74,13 +77,13 @@ export function ConversationsScreen() {
               <Ionicons
                 name={vm.error === 'network' ? 'cloud-offline-outline' : 'alert-circle-outline'}
                 size={32}
-                color={statusColors.danger.text}
+                color={colors.status.danger.text}
               />
             </View>
-            <AppText style={styles.message}>{fr.chat.listErrors[vm.error]}</AppText>
+            <AppText style={styles.message}>{t.chat.listErrors[vm.error]}</AppText>
             <Pressable onPress={vm.retry} accessibilityRole="button" style={styles.retry}>
               <AppText variant="button" style={styles.retryText}>
-                {fr.chat.retry}
+                {t.chat.retry}
               </AppText>
             </Pressable>
           </View>
@@ -91,7 +94,7 @@ export function ConversationsScreen() {
             stickySectionHeadersEnabled={false}
             renderSectionHeader={({ section }) => (
               <AppText variant="caption" accessibilityRole="header" style={styles.section}>
-                {fr.chat.sections[section.key]}
+                {t.chat.sections[section.key]}
               </AppText>
             )}
             renderItem={({ item }) => (
@@ -110,9 +113,9 @@ export function ConversationsScreen() {
             ListHeaderComponent={
               vm.error ? (
                 <View style={styles.banner} accessibilityRole="alert">
-                  <Ionicons name="alert-circle" size={18} color={statusColors.danger.text} />
+                  <Ionicons name="alert-circle" size={18} color={colors.status.danger.text} />
                   <AppText variant="caption" style={styles.bannerText}>
-                    {fr.chat.listErrors[vm.error]}
+                    {t.chat.listErrors[vm.error]}
                   </AppText>
                 </View>
               ) : undefined
@@ -120,21 +123,21 @@ export function ConversationsScreen() {
             ListEmptyComponent={
               <View style={styles.center}>
                 <View style={styles.iconBox}>
-                  <Ionicons name="chatbubbles-outline" size={32} color={colors.primary} />
+                  <Ionicons name="chatbubbles-outline" size={32} color={colors.primaryText} />
                 </View>
                 <AppText variant="title" style={styles.emptyTitle}>
-                  {fr.chat.emptyTitle}
+                  {t.chat.emptyTitle}
                 </AppText>
-                <AppText style={styles.message}>{fr.chat.emptyMessage}</AppText>
+                <AppText style={styles.message}>{t.chat.emptyMessage}</AppText>
               </View>
             }
             ListFooterComponent={
               vm.hasMore ? (
                 <Pressable onPress={vm.loadMore} accessibilityRole="button" style={styles.more}>
                   {vm.isLoadingMore ? (
-                    <ActivityIndicator color={colors.primary} />
+                    <ActivityIndicator color={colors.primaryText} />
                   ) : (
-                    <AppText variant="link">{fr.chat.loadMore}</AppText>
+                    <AppText variant="link">{t.chat.loadMore}</AppText>
                   )}
                 </Pressable>
               ) : undefined
@@ -147,8 +150,8 @@ export function ConversationsScreen() {
               <RefreshControl
                 refreshing={vm.isRefreshing}
                 onRefresh={vm.refresh}
-                colors={[colors.primary]}
-                tintColor={colors.primary}
+                colors={[colors.primaryText]}
+                tintColor={colors.primaryText}
               />
             }
           />
@@ -158,18 +161,18 @@ export function ConversationsScreen() {
           <Pressable
             onPress={() => router.push(routes.newConversation)}
             accessibilityRole="button"
-            accessibilityLabel={fr.chat.newConversation}
+            accessibilityLabel={t.chat.newConversation}
             style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
           >
             <Ionicons name="add" size={22} color={colors.onAccent} />
             <AppText variant="button" style={styles.fabText}>
-              {fr.chat.newConversation}
+              {t.chat.newConversation}
             </AppText>
           </Pressable>
         ) : null}
       </View>
 
-      <Toast message={toast.message ?? (vm.actionError ? fr.chat.toasts.actionFailed : null)} bottom={TAB_BAR_TOTAL_HEIGHT + 84} />
+      <Toast message={toast.message ?? (vm.actionError ? t.chat.toasts.actionFailed : null)} bottom={TAB_BAR_TOTAL_HEIGHT + 84} />
       <BottomTabBar active="conversations" />
 
       <ConversationOptionsSheet
@@ -187,7 +190,7 @@ export function ConversationsScreen() {
         onConfirm={async (title) => {
           const target = selected;
           close();
-          if (target) toast.show((await vm.patch(target.id, { title })) ? fr.chat.toasts.renamed : fr.chat.toasts.actionFailed);
+          if (target) toast.show((await vm.patch(target.id, { title })) ? t.chat.toasts.renamed : t.chat.toasts.actionFailed);
         }}
       />
       <SpacePickerSheet
@@ -197,14 +200,14 @@ export function ConversationsScreen() {
         onPick={async (spaceId) => {
           const target = selected;
           close();
-          if (target) toast.show((await vm.patch(target.id, { spaceId })) ? fr.chat.toasts.spaceChanged : fr.chat.toasts.actionFailed);
+          if (target) toast.show((await vm.patch(target.id, { spaceId })) ? t.chat.toasts.spaceChanged : t.chat.toasts.actionFailed);
         }}
       />
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   body: { flex: 1 },
   list: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: 96 },
   emptyContent: { flexGrow: 1, paddingHorizontal: spacing.md },
@@ -233,11 +236,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: statusColors.danger.background,
+    backgroundColor: colors.status.danger.background,
     borderRadius: radius.sm,
     padding: spacing.sm,
   },
-  bannerText: { flex: 1, color: statusColors.danger.text },
+  bannerText: { flex: 1, color: colors.status.danger.text },
   more: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   fab: {
     position: 'absolute',

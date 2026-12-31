@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { colors, fontFamilyFor, radius, spacing } from '@/themes';
 import { useState } from 'react';
@@ -14,27 +14,28 @@ type Props = {
 };
 
 export function FinishPanel({ done, total, saving, onCancel, onFinish }: Props) {
+  const t = useStrings();
   const [note, setNote] = useState('');
   return (
     <View style={styles.content}>
-      <AppText style={styles.title}>{fr.assistance.intervention.finishTitle}</AppText>
-      <AppText style={styles.text}>{fr.assistance.intervention.progress(done, total)}</AppText>
+      <AppText style={styles.title}>{t.assistance.intervention.finishTitle}</AppText>
+      <AppText style={styles.text}>{t.assistance.intervention.progress(done, total)}</AppText>
       <TextInput
         value={note}
         onChangeText={setNote}
-        placeholder={fr.assistance.intervention.note}
+        placeholder={t.assistance.intervention.note}
         placeholderTextColor={colors.textMuted}
-        accessibilityLabel={fr.assistance.intervention.note}
+        accessibilityLabel={t.assistance.intervention.note}
         maxLength={1000}
         multiline
         style={styles.input}
       />
       <View style={styles.buttons}>
-        <PanelButton icon="arrow-back" label={fr.assistance.ask.back} onPress={onCancel} disabled={saving} />
+        <PanelButton icon="arrow-back" label={t.assistance.ask.back} onPress={onCancel} disabled={saving} />
         <PanelButton
           tone="action"
           icon="checkmark-done"
-          label={fr.assistance.intervention.save}
+          label={t.assistance.intervention.save}
           onPress={() => onFinish(note)}
           loading={saving}
         />

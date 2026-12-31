@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Reference } from '../../models/reference.type';
@@ -9,14 +9,17 @@ type Props = { reference: Reference; onPress: (reference: Reference) => void };
 
 // Une source sous la réponse du chat : pastille jaune [n], nom du fichier, page. Touchable (56 px).
 export function ReferenceCard({ reference, onPress }: Props) {
-  const where = reference.page !== null ? fr.references.page(reference.page) : fr.references.image;
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const where = reference.page !== null ? t.references.page(reference.page) : t.references.image;
 
   return (
     <Pressable
       onPress={() => onPress(reference)}
       accessibilityRole="button"
-      accessibilityLabel={fr.references.cardLabel(reference.marker, reference.documentName, where)}
-      accessibilityHint={fr.references.cardHint}
+      accessibilityLabel={t.references.cardLabel(reference.marker, reference.documentName, where)}
+      accessibilityHint={t.references.cardHint}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.marker}>
@@ -35,7 +38,7 @@ export function ReferenceCard({ reference, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     minHeight: 56,
     flexDirection: 'row',
@@ -63,4 +66,4 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: 1 },
   name: { fontSize: 14, fontWeight: '600', color: colors.textPrimary, textAlign: 'left' },
   where: { textAlign: 'left' },
-});
+});

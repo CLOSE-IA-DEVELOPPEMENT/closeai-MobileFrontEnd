@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, Screen } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRef } from 'react';
 import {
@@ -29,6 +29,9 @@ function Illustration({ page }: { page: OnboardingPage }) {
 
 // Présentation de l'application en trois pages. La dernière demande d'accepter les conditions.
 export function OnboardingScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const { width } = useWindowDimensions();
   const listRef = useRef<FlatList<OnboardingPage>>(null);
   const { page, setPage, isLast, accepting, accept, lastPage } = useOnboardingViewModel();
@@ -61,7 +64,7 @@ export function OnboardingScreen() {
         onMomentumScrollEnd={handleScrollEnd}
         getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
         renderItem={({ item, index }) => {
-          const slide = fr.onboarding.slides[index];
+          const slide = t.onboarding.slides[index];
           return (
             <View style={[styles.slide, { width }]}>
               <View style={styles.illustration}>
@@ -85,13 +88,13 @@ export function OnboardingScreen() {
           onPress={handleNext}
           disabled={accepting}
           accessibilityRole="button"
-          accessibilityLabel={isLast ? fr.onboarding.accept : fr.onboarding.next}
+          accessibilityLabel={isLast ? t.onboarding.accept : t.onboarding.next}
           accessibilityState={{ disabled: accepting }}
           style={({ pressed }) => [styles.button, pressed && styles.pressed, accepting && styles.disabled]}
         >
           {isLast ? <Ionicons name="shield-checkmark-outline" size={20} color={colors.white} /> : null}
           <AppText variant="button" style={styles.buttonText}>
-            {isLast ? fr.onboarding.accept : fr.onboarding.next}
+            {isLast ? t.onboarding.accept : t.onboarding.next}
           </AppText>
           {isLast ? null : <Ionicons name="arrow-forward" size={20} color={colors.white} />}
         </Pressable>
@@ -100,7 +103,7 @@ export function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   slide: {
     flex: 1,
     alignItems: 'center',

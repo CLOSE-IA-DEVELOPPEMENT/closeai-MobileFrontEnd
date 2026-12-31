@@ -1,20 +1,21 @@
-import { fr } from '@/i18n';
 import { spaceDetailsLine, type Space } from '@/features/spaces';
 import { AppText, Card } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   space: Space;
-  tone: keyof typeof colors.folder;
+  tone: keyof ThemeColors['folder'];
   onPress: () => void;
 };
 
 // Ligne « Reprendre rapidement » : un espace récent.
 export function RecentRow({ space, tone, onPress }: Props) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const palette = colors.folder[tone];
-   const details = spaceDetailsLine(space);
+  const details = spaceDetailsLine(space);
 
   return (
     <Pressable
@@ -41,7 +42,7 @@ export function RecentRow({ space, tone, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   pressed: { opacity: 0.9 },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: 20 },
   tile: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { colors, palette, radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,6 +21,7 @@ const CARD_WIDTH = 230;
 
 // Repère posé sur l'image de la caméra : contour du QR code, trait, et carte de l'étape qui suit l'objet.
 export function ArMarker({ anchor, view, equipmentName, step, stepIndex, stepCount }: Props) {
+  const t = useStrings();
   const [cardHeight, setCardHeight] = useState(110);
   const place = placeCard(anchor, { width: CARD_WIDTH, height: cardHeight }, view);
 
@@ -69,7 +70,7 @@ export function ArMarker({ anchor, view, equipmentName, step, stepIndex, stepCou
           <>
             <View style={styles.row}>
               <View style={styles.badge}>
-                <AppText style={styles.badgeText}>{fr.assistance.stepShort(stepIndex + 1, stepCount)}</AppText>
+                <AppText style={styles.badgeText}>{t.assistance.stepShort(stepIndex + 1, stepCount)}</AppText>
               </View>
               <AppText style={styles.title} numberOfLines={2}>
                 {step.title}

@@ -1,4 +1,4 @@
-import { colors } from '@/themes';
+import { useThemedStyles, type ThemeColors } from '@/themes';
 import { ReactNode } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ type Props = {
 };
 
 export function Screen({ children, background = 'plain', edges, style }: Props) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.root}>
       {background === 'shapes' && <BackgroundShapes variant="login" />}
@@ -28,7 +29,7 @@ export function Screen({ children, background = 'plain', edges, style }: Props) 
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   safe: { flex: 1 },
 });

@@ -1,5 +1,8 @@
 import axios from 'axios';
+import Constants from 'expo-constants';
+import { observeResponse } from './appStatus';
 
+const APP_VERSION = Constants.expoConfig?.version ?? '';
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
 
 export const apiBaseUrl = API_URL || null;
@@ -29,6 +32,7 @@ export function notifyUnauthorized(code?: string) {
 }
 
 httpClient.interceptors.request.use((config) => {
+  if (APP_VERSION) config.headers['x-app-version'] = APP_VERSION; // permet au serveur d'exiger une version minimale
   if (accessToken && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
@@ -36,8 +40,14 @@ httpClient.interceptors.request.use((config) => {
 });
 
 httpClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    observeResponse(response.status, response.data, response.config?.url ?? '', response.headers as Record<string, unknown>);
+    return response;
+  },
   (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response) {
+      observeResponse(error.response.status, error.response.data, error.config?.url ?? '', error.response.headers as Record<string, unknown>);
+    }
     if (axios.isAxiosError(error) && error.response?.status === 401 && accessToken) {
       const url = error.config?.url ?? '';
       const isLoginEndpoint =

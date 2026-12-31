@@ -13,6 +13,7 @@ const DEBOUNCE_MS = 350; // court délai avant l'envoi, pour ne pas interroger l
 
 export type SearchStatus = 'loading' | 'done' | 'error';
 export type TypeFilter = 'all' | 'documents' | 'chats';
+export type FormatFilter = 'all' | 'pdf' | 'image';
 
 const isDocumentLike = (item: SearchResult) =>
   item.type === 'passage' || item.type === 'document' || item.type === 'reference';
@@ -22,6 +23,7 @@ export function useSearchViewModel() {
   const [query, setQuery] = useState('');
   const [spaceId, setSpaceId] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
+  const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -127,9 +129,11 @@ export function useSearchViewModel() {
     setRecent([]);
   }, []);
 
-  const visible = results.filter((item) =>
-    typeFilter === 'all' ? true : typeFilter === 'documents' ? isDocumentLike(item) : !isDocumentLike(item),
-  );
+  const visible = results.filter((item) => {
+    const typeOk = typeFilter === 'all' ? true : typeFilter === 'documents' ? isDocumentLike(item) : !isDocumentLike(item);
+    const formatOk = formatFilter === 'all' ? true : isDocumentLike(item) ? item.kind === formatFilter : false;
+    return typeOk && formatOk;
+  });
 
   return {
     query,
@@ -140,6 +144,8 @@ export function useSearchViewModel() {
     setSpaceId,
     typeFilter,
     setTypeFilter,
+    formatFilter,
+    setFormatFilter,
     results: visible,
     status,
     errorKind,

@@ -1,8 +1,9 @@
-import { colors } from '@/themes';
+import { useColors } from '@/themes';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 export function SoftBackground() {
+  const colors = useColors();
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Svg width="100%" height="100%">

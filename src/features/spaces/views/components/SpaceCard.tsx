@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, Card } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -10,6 +10,9 @@ import { spaceDetailsLine } from '../../utils/spaceDetails';
 type Props = { space: Space; tone: FolderTone; onPress: () => void };
 
 export function SpaceCard({ space, tone, onPress }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const palette = colors.folder[tone];
   const processing = space.processingCount ?? 0;
 
@@ -33,7 +36,7 @@ export function SpaceCard({ space, tone, onPress }: Props) {
             {processing > 0 && (
               <View style={styles.processingPill}>
                 <Ionicons name="hourglass-outline" size={12} color={colors.info} />
-                <AppText style={styles.processingText}>{fr.spaces.processing(processing)}</AppText>
+                <AppText style={styles.processingText}>{t.spaces.processing(processing)}</AppText>
               </View>
             )}
           </View>
@@ -41,13 +44,13 @@ export function SpaceCard({ space, tone, onPress }: Props) {
           <View style={styles.metaRow}>
             {space.documentCount !== null && (
               <>
-                <Meta icon="document-text-outline" text={fr.spaces.documentsCount(space.documentCount)} />
+                <Meta icon="document-text-outline" text={t.spaces.documentsCount(space.documentCount)} />
                 <View style={styles.separator} />
               </>
             )}
-            <Meta icon="globe-outline" text={fr.spaces.language[space.language]} />
+            <Meta icon="globe-outline" text={t.spaces.language[space.language]} />
           </View>
-          <Meta icon="lock-closed-outline" text={fr.spaces.visibility[space.visibility]} />
+          <Meta icon="lock-closed-outline" text={t.spaces.visibility[space.visibility]} />
         </View>
 
         {space.availableOffline ? (
@@ -55,7 +58,7 @@ export function SpaceCard({ space, tone, onPress }: Props) {
             name="cloud-done"
             size={20}
             color={colors.success}
-            accessibilityLabel={fr.spaces.availableOffline}
+            accessibilityLabel={t.spaces.availableOffline}
           />
         ) : null}
         <Ionicons name="chevron-forward" size={20} color={colors.iconInactive} />
@@ -65,6 +68,8 @@ export function SpaceCard({ space, tone, onPress }: Props) {
 }
 
 function Meta({ icon, text }: { icon: ComponentProps<typeof Ionicons>['name']; text: string }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.meta}>
       <Ionicons name={icon} size={13} color={colors.textSecondary} />
@@ -75,7 +80,7 @@ function Meta({ icon, text }: { icon: ComponentProps<typeof Ionicons>['name']; t
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   pressed: { opacity: 0.9 },
   card: {
     flexDirection: 'row',
@@ -112,4 +117,4 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { color: colors.textSecondary, fontSize: 12 },
   separator: { width: 1, height: 12, backgroundColor: colors.borderStrong },
-});
+});

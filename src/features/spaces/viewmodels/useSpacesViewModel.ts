@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { isSpacesError, type Space, type SpacesErrorKind } from '../models/space.type';
@@ -8,6 +8,7 @@ import { listSpaces } from '../services/spaceService';
 type LoadMode = 'initial' | 'pull' | 'silent';
 
 export function useSpacesViewModel() {
+  const t = useStrings();
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -61,10 +62,10 @@ export function useSpacesViewModel() {
   }, [load]);
 
   const subtitle = isLoading
-    ? fr.spaces.subtitleLoading
+    ? t.spaces.subtitleLoading
     : error && spaces.length === 0
       ? ''
-      : fr.spaces.subtitle(spaces.length);
+      : t.spaces.subtitle(spaces.length);
 
   return { spaces, subtitle, isLoading, isRefreshing, error, refresh, retry };
 }

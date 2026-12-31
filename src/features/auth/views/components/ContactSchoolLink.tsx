@@ -1,17 +1,18 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { spacing } from '@/themes';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 export function ContactSchoolLink() {
-  const handlePress = () => Alert.alert(fr.login.contactTitle, fr.login.contactMessage);
+  const t = useStrings();
+  const handlePress = () => Alert.alert(t.login.contactTitle, t.login.contactMessage);
 
   return (
     <View style={styles.container}>
-      <AppText variant="caption">{fr.login.noAccount}</AppText>
+      <AppText variant="caption">{t.login.noAccount}</AppText>
       <Pressable onPress={handlePress} accessibilityRole="link" hitSlop={8}>
         <AppText variant="link" style={styles.link}>
-          {fr.login.contactSchool}
+          {t.login.contactSchool}
         </AppText>
       </Pressable>
     </View>

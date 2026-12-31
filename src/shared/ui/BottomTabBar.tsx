@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings, type Strings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
-import { colors, softShadow } from '@/themes';
+import { softShadow, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -23,15 +23,19 @@ type TabDef = {
   href: Href;
 };
 
-const TABS: TabDef[] = [
-  { key: 'conversations', label: fr.tabs.conversations, icon: 'chatbubbles-outline', iconActive: 'chatbubbles', href: routes.conversations },
-  { key: 'spaces', label: fr.tabs.spaces, icon: 'folder-open-outline', iconActive: 'folder-open', href: routes.spaces },
-  { key: 'search', label: fr.tabs.search, icon: 'search-outline', iconActive: 'search', href: routes.search },
+const makeTabs = (t: Strings): TabDef[] => [
+  { key: 'conversations', label: t.tabs.conversations, icon: 'chatbubbles-outline', iconActive: 'chatbubbles', href: routes.conversations },
+  { key: 'spaces', label: t.tabs.spaces, icon: 'folder-open-outline', iconActive: 'folder-open', href: routes.spaces },
+  { key: 'search', label: t.tabs.search, icon: 'search-outline', iconActive: 'search', href: routes.search },
 ];
 
 // Barre d'onglets : l'onglet actif est surélevé dans un cercle bordeaux.
 // À n'utiliser que sur Conversations, Espaces et Recherche.
 export function BottomTabBar({ active }: { active: TabKey }) {
+  const t = useStrings();
+  const TABS = makeTabs(t);
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -73,7 +77,7 @@ export function BottomTabBar({ active }: { active: TabKey }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   wrapper: { backgroundColor: 'transparent' },
   bar: {
     position: 'absolute',
@@ -109,5 +113,5 @@ const styles = StyleSheet.create({
     ...softShadow,
   },
   label: { fontSize: 12, fontWeight: '500', color: colors.textSecondary },
-  labelActive: { fontSize: 12, fontWeight: '700', color: colors.primary, marginTop: 2 },
+  labelActive: { fontSize: 12, fontWeight: '700', color: colors.primaryText, marginTop: 2 },
 });

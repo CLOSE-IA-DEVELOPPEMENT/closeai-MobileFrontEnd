@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { colors, palette, spacing } from '@/themes';
 import { useRef, useState } from 'react';
@@ -24,6 +24,7 @@ const CAPTION_HEIGHT = 26;
 
 // Dessin au doigt sur la photo. L'image finale (photo, traits et légende) est produite par le SVG lui-même.
 export function PhotoAnnotator({ photo, caption, saving, error, onCancel, onSave, onExportError }: Props) {
+  const t = useStrings();
   const svg = useRef<Svg>(null);
   const [area, setArea] = useState<Size>({ width: 0, height: 0 });
   const [strokes, setStrokes] = useState<string[]>([]);
@@ -59,7 +60,7 @@ export function PhotoAnnotator({ photo, caption, saving, error, onCancel, onSave
 
   return (
     <View style={styles.root}>
-      <AppText style={styles.hint}>{fr.assistance.annotate.hint}</AppText>
+      <AppText style={styles.hint}>{t.assistance.annotate.hint}</AppText>
       <View
         style={styles.area}
         onLayout={({ nativeEvent: { layout } }) => setArea({ width: layout.width, height: layout.height })}
@@ -107,17 +108,17 @@ export function PhotoAnnotator({ photo, caption, saving, error, onCancel, onSave
         </AppText>
       ) : null}
       <View style={styles.buttons}>
-        <PanelButton icon="close" label={fr.assistance.annotate.cancel} onPress={onCancel} disabled={busy} />
+        <PanelButton icon="close" label={t.assistance.annotate.cancel} onPress={onCancel} disabled={busy} />
         <PanelButton
           icon="arrow-undo"
-          label={fr.assistance.annotate.undo}
+          label={t.assistance.annotate.undo}
           onPress={() => setStrokes((previous) => previous.slice(0, -1))}
           disabled={busy || strokes.length === 0}
         />
         <PanelButton
           tone="action"
           icon="checkmark"
-          label={fr.assistance.annotate.save}
+          label={t.assistance.annotate.save}
           onPress={save}
           loading={busy}
           disabled={!isLoaded}

@@ -1,12 +1,15 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, softShadow, spacing } from '@/themes';
+import { radius, softShadow, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 // Page 3 : un téléphone hors ligne qui garde ses documents en stockage local.
 export function OfflinePreview() {
-  const t = fr.onboarding.offline;
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const c = t.onboarding.offline;
   return (
     <View style={styles.wrap} accessible={false} importantForAccessibility="no-hide-descendants">
       <View style={[styles.sideDoc, styles.left]}>
@@ -25,12 +28,12 @@ export function OfflinePreview() {
       <View style={styles.phone}>
         <View style={styles.offlineChip}>
           <View style={styles.dot} />
-          <AppText style={styles.offlineText}>{t.badge}</AppText>
+          <AppText style={styles.offlineText}>{c.badge}</AppText>
         </View>
         <View style={styles.storage}>
-          <Ionicons name="cloud-offline-outline" size={24} color={colors.primary} />
+          <Ionicons name="cloud-offline-outline" size={24} color={colors.primaryText} />
         </View>
-        <AppText style={styles.storageText}>{t.storage}</AppText>
+        <AppText style={styles.storageText}>{c.storage}</AppText>
       </View>
 
       <View style={styles.docCard}>
@@ -38,8 +41,8 @@ export function OfflinePreview() {
           <Ionicons name="folder-open-outline" size={18} color={colors.onAccent} />
         </View>
         <View>
-          <AppText style={styles.docName}>{t.docName}</AppText>
-          <AppText style={styles.docState}>{t.docState}</AppText>
+          <AppText style={styles.docName}>{c.docName}</AppText>
+          <AppText style={styles.docState}>{c.docState}</AppText>
         </View>
         <Ionicons name="checkmark-circle" size={18} color={colors.success} />
       </View>
@@ -47,7 +50,7 @@ export function OfflinePreview() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   wrap: { width: 300, height: 190 },
   sideDoc: {
     position: 'absolute',
@@ -74,7 +77,7 @@ const styles = StyleSheet.create({
     height: 140,
     borderRadius: 22,
     borderWidth: 3,
-    borderColor: colors.primary,
+    borderColor: colors.primaryText,
     backgroundColor: colors.surface,
     alignItems: 'center',
     paddingTop: spacing.md,

@@ -1,10 +1,12 @@
-import { fr } from '@/i18n';
-import { colors } from '@/themes';
+import { useStrings } from '@/i18n';
+import { useThemedStyles, type ThemeColors } from '@/themes';
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
 // Trois points orange avant l'arrivée du premier texte.
 export function StreamingDots() {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   const values = useRef([0, 1, 2].map(() => new Animated.Value(0.3))).current;
   useEffect(() => {
     const loops = values.map((value, index) =>
@@ -22,7 +24,7 @@ export function StreamingDots() {
   }, [values]);
 
   return (
-    <View style={styles.row} accessibilityLabel={fr.chat.generating} accessibilityLiveRegion="polite">
+    <View style={styles.row} accessibilityLabel={t.chat.generating} accessibilityLiveRegion="polite">
       {values.map((opacity, index) => (
         <Animated.View key={index} style={[styles.dot, { opacity }]} />
       ))}
@@ -30,7 +32,7 @@ export function StreamingDots() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: { flexDirection: 'row', gap: 6, paddingVertical: 8 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent },
 });

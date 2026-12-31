@@ -1,5 +1,5 @@
 import { AppText } from '@/shared/ui';
-import { colors, radius, softShadow, spacing, typography } from '@/themes';
+import { radius, softShadow, spacing, typography, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -15,6 +15,8 @@ type Props = {
 };
 
 export function SourceCard({ icon, iconColor, tileColor, title, description, onPress }: Props) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -36,7 +38,7 @@ export function SourceCard({ icon, iconColor, tileColor, title, description, onP
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -58,4 +60,4 @@ const styles = StyleSheet.create({
   },
   texts: { flex: 1, gap: 2 },
   title: { fontWeight: typography.weight.semibold, color: colors.primaryPressed },
-});
+});

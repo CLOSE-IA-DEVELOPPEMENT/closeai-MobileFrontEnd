@@ -1,19 +1,31 @@
 import { useAuth } from '@/features/auth';
 import { listConversations, type Conversation } from '@/features/chat';
 import { useConnectionStatus } from '@/features/connection';
+import { useSyncSnapshot } from '@/features/offline';
 import { useSpacesViewModel } from '@/features/spaces';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getInitials } from '../utils/initials';
 
 // Données de l'accueil. Tout est relu à chaque retour sur l'écran (et en tirant la liste vers le bas) :
 // les discussions, les espaces et le profil (rôle, groupes) ne restent jamais figés.
 export function useHomeViewModel() {
+  const t = useStrings();
   const { user, refreshProfile } = useAuth();
   const connection = useConnectionStatus();
   const spacesVm = useSpacesViewModel();
   const { spaces, isLoading, refresh: refreshSpaces } = spacesVm;
+
+  // Quand une synchronisation avance ou se termine, les espaces gardés sur le téléphone sont relus.
+  const sync = useSyncSnapshot();
+  const syncMarker = `${sync.phase}:${sync.steps.spaces.state}:${sync.steps.documents.done}`;
+  const lastMarker = useRef(syncMarker);
+  useEffect(() => {
+    if (lastMarker.current === syncMarker) return;
+    lastMarker.current = syncMarker;
+    if (sync.phase === 'done' || sync.phase === 'cancelled' || sync.phase === 'error') void refreshSpaces();
+  }, [syncMarker, sync.phase, refreshSpaces]);
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [hasMoreConversations, setHasMoreConversations] = useState(false);
@@ -62,8 +74,8 @@ export function useHomeViewModel() {
     displayName,
     initials: getInitials(displayName),
     photo: user?.photo ?? null,
-    roleLabel: user?.role ? fr.roles[user.role] : null,
-    groupLabel: groups.length === 0 ? null : groups.length === 1 ? fr.home.group(groups[0]) : fr.home.groups(groups.join(', ')),
+    roleLabel: user?.role ? t.roles[user.role] : null,
+    groupLabel: groups.length === 0 ? null : groups.length === 1 ? t.home.group(groups[0]) : t.home.groups(groups.join(', ')),
     connection,
     loading: isLoading && conversationsLoading,
     refreshing: isRefreshing,

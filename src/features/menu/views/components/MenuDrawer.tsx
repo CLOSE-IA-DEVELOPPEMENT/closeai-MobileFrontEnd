@@ -1,6 +1,6 @@
 import { useConfirmSignOut } from '@/features/auth';
-import { fr } from '@/i18n';
-import { colors, softShadow } from '@/themes';
+import { useStrings } from '@/i18n';
+import { softShadow, useThemedStyles, type ThemeColors } from '@/themes';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -15,6 +15,8 @@ type Props = { visible: boolean; onClose: () => void };
 
 
 export function MenuDrawer({ visible, onClose }: Props) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const confirmSignOut = useConfirmSignOut();
   const { width } = useWindowDimensions();
@@ -73,10 +75,10 @@ export function MenuDrawer({ visible, onClose }: Props) {
       <View style={styles.root} accessibilityViewIsModal>
         <Animated.View style={[styles.scrim, { opacity: progress }]}>
           <Pressable
-                        style={styles.fill}
+            style={styles.fill}
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel={fr.menu.close}
+            accessibilityLabel={t.menu.close}
           />
         </Animated.View>
         <Animated.View
@@ -95,9 +97,9 @@ export function MenuDrawer({ visible, onClose }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   root: { flex: 1 },
-   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay },
   drawer: {
     position: 'absolute',
@@ -110,4 +112,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.backgroundLight,
     ...softShadow,
   },
-});
+});

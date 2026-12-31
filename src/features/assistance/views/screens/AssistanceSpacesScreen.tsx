@@ -1,5 +1,5 @@
 import { SpaceCard, toneFor, useSpacesViewModel } from '@/features/spaces';
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, RoundButton, Screen, ScreenHeader } from '@/shared/ui';
 import { colors, spacing } from '@/themes';
@@ -9,20 +9,21 @@ import { PanelButton } from '../components/PanelButton';
 
 // Première étape : choisir l'espace documentaire dont les documents serviront de preuve.
 export function AssistanceSpacesScreen() {
+  const t = useStrings();
   const router = useRouter();
   const { spaces, isLoading, error, retry } = useSpacesViewModel();
 
   return (
     <Screen edges={['left', 'right', 'bottom']}>
       <ScreenHeader
-        title={fr.assistance.title}
-        subtitle={fr.assistance.chooseSpace}
+        title={t.assistance.title}
+        subtitle={t.assistance.chooseSpace}
         onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.home))}
-        backLabel={fr.assistance.back}
+        backLabel={t.assistance.back}
         right={
           <RoundButton
             icon="time-outline"
-            label={fr.assistance.history.title}
+            label={t.assistance.history.title}
             onPress={() => router.push(routes.assistanceHistory)}
           />
         }
@@ -39,10 +40,10 @@ export function AssistanceSpacesScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <AppText>{error ? fr.spaces.errors[error] : fr.spaces.emptyMessage}</AppText>
+              <AppText>{error ? t.spaces.errors[error] : t.spaces.emptyMessage}</AppText>
               {error ? (
                 <View style={styles.row}>
-                  <PanelButton tone="action" icon="refresh" label={fr.spaces.retry} onPress={retry} />
+                  <PanelButton tone="action" icon="refresh" label={t.spaces.retry} onPress={retry} />
                 </View>
               ) : null}
             </View>

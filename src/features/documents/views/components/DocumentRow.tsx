@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { DocumentItem } from '../../models/document.type';
@@ -10,8 +10,11 @@ import { StatusBadge } from './StatusBadge';
 type Props = { item: DocumentItem; onPress?: (item: DocumentItem) => void };
 
 export function DocumentRow({ item, onPress }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const isImage = item.mimeType.startsWith('image/');
-  const statusLabel = fr.documents.status[item.status];
+  const statusLabel = t.documents.status[item.status];
   // Un document encore en traitement ou en erreur n'est pas encore lisible.
   const canOpen = item.status === 'available' && Boolean(onPress);
 
@@ -22,14 +25,14 @@ export function DocumentRow({ item, onPress }: Props) {
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessible
       accessibilityRole={canOpen ? 'button' : undefined}
-      accessibilityLabel={`${item.name}, ${fr.documents.statusLabel} : ${statusLabel}`}
-      accessibilityHint={canOpen ? fr.documents.openHint : undefined}
+      accessibilityLabel={`${item.name}, ${t.documents.statusLabel} : ${statusLabel}`}
+      accessibilityHint={canOpen ? t.documents.openHint : undefined}
     >
       <View style={[styles.icon, isImage && styles.iconImage]}>
         <Ionicons
           name={isImage ? 'image-outline' : 'document-text-outline'}
           size={22}
-          color={isImage ? colors.onAccent : colors.primary}
+          color={isImage ? colors.onAccent : colors.primaryText}
         />
       </View>
       <View style={styles.texts}>
@@ -45,7 +48,7 @@ export function DocumentRow({ item, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -68,4 +71,4 @@ const styles = StyleSheet.create({
   iconImage: { backgroundColor: colors.proof },
   pressed: { opacity: 0.9 },
   texts: { flex: 1, gap: spacing.xs },
-});
+});

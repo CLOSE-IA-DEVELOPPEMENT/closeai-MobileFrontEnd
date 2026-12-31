@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, palette, radius, spacing } from '@/themes';
+import { palette, radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,27 +16,30 @@ type Props = {
 // Détail d'une source, en feuille du bas par-dessus le chat : « Source [1] », document, passage cité,
 // puis « Ouvrir le document à cette page » et « Copier l'extrait ».
 export function ReferenceSheet({ reference, onClose, onOpenDocument, onCopyExcerpt }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const meta = reference
     ? [
-        reference.spaceName || null,
-        reference.page !== null ? fr.references.page(reference.page) : fr.references.image,
-        reference.version ? fr.references.version(reference.version) : null,
-      ]
-        .filter(Boolean)
-        .join(' · ')
+      reference.spaceName || null,
+      reference.page !== null ? t.references.page(reference.page) : t.references.image,
+      reference.version ? t.references.version(reference.version) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ')
     : '';
 
   return (
     <Modal visible={reference !== null} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.root}>
-        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={fr.references.close} />
+        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t.references.close} />
         {reference ? (
           <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
             <View style={styles.handle} />
             <View style={styles.header}>
               <AppText variant="title" style={styles.title}>
-                {fr.references.title}
+                {t.references.title}
               </AppText>
               <View style={styles.marker}>
                 <AppText variant="caption" style={styles.markerText}>{`[${reference.marker}]`}</AppText>
@@ -46,7 +49,7 @@ export function ReferenceSheet({ reference, onClose, onOpenDocument, onCopyExcer
                 onPress={onClose}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={fr.references.close}
+                accessibilityLabel={t.references.close}
                 style={styles.close}
               >
                 <Ionicons name="close" size={24} color={colors.textPrimary} />
@@ -59,7 +62,7 @@ export function ReferenceSheet({ reference, onClose, onOpenDocument, onCopyExcer
                   <Ionicons
                     name={reference.kind === 'image' ? 'image-outline' : 'document-text-outline'}
                     size={24}
-                    color={colors.primary}
+                    color={colors.primaryText}
                   />
                 </View>
                 <View style={styles.flex}>
@@ -86,7 +89,7 @@ export function ReferenceSheet({ reference, onClose, onOpenDocument, onCopyExcer
             >
               <Ionicons name="open-outline" size={20} color={colors.white} />
               <AppText variant="button" style={styles.primaryText}>
-                {reference.page !== null ? fr.references.openAtPage : fr.references.openDocument}
+                {reference.page !== null ? t.references.openAtPage : t.references.openDocument}
               </AppText>
             </Pressable>
             <Pressable
@@ -94,9 +97,9 @@ export function ReferenceSheet({ reference, onClose, onOpenDocument, onCopyExcer
               accessibilityRole="button"
               style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed]}
             >
-              <Ionicons name="copy-outline" size={20} color={colors.primary} />
+              <Ionicons name="copy-outline" size={20} color={colors.primaryText} />
               <AppText variant="button" style={styles.secondaryText}>
-                {fr.references.copyExcerpt}
+                {t.references.copyExcerpt}
               </AppText>
             </Pressable>
           </View>
@@ -106,10 +109,10 @@ export function ReferenceSheet({ reference, onClose, onOpenDocument, onCopyExcer
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
   flex: { flex: 1 },
- backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.overlay },
   sheet: {
     maxHeight: '85%',
     backgroundColor: colors.surface,
@@ -166,8 +169,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     borderRadius: radius.pill,
     borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderColor: colors.primaryText,
   },
   secondaryPressed: { backgroundColor: colors.surfaceTint },
-  secondaryText: { color: colors.primary, fontWeight: '700' },
-});
+  secondaryText: { color: colors.primaryText, fontWeight: '700' },
+});

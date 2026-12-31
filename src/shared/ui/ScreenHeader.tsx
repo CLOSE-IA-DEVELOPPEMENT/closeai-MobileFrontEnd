@@ -1,4 +1,4 @@
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
@@ -34,6 +34,7 @@ export function ScreenHeader({
   compact = false,
   children,
 }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const hasLeft = Boolean(onBack || onMenu);
   const centered = align === 'center';
@@ -80,6 +81,8 @@ export function RoundButton({
   label?: string;
   onPress: () => void;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -93,9 +96,9 @@ export function RoundButton({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   band: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.band,
     borderBottomLeftRadius: radius.band,
     borderBottomRightRadius: radius.band,
     paddingHorizontal: spacing.lg,
@@ -118,5 +121,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, color: colors.white },
   titleCompact: { fontSize: 22, fontWeight: '600' },
   textCentered: { textAlign: 'center' },
-  subtitle: { color: colors.peach },
+  subtitle: { color: colors.onBandMuted },
 });

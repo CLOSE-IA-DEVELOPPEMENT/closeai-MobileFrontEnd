@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, Card, Screen, ScreenHeader } from '@/shared/ui';
 import { colors, radius, spacing, statusColors } from '@/themes';
 import { Image } from 'expo-image';
@@ -9,11 +9,12 @@ import { useInterventionsViewModel } from '../../viewmodels/useInterventionsView
 import { PanelButton } from '../components/PanelButton';
 
 export function InterventionsScreen() {
+  const t = useStrings();
   const { items, isLoading, error, loadMore, goBack } = useInterventionsViewModel();
 
   return (
     <Screen edges={['left', 'right', 'bottom']}>
-      <ScreenHeader title={fr.assistance.history.title} onBack={goBack} backLabel={fr.assistance.back} align="center" compact />
+      <ScreenHeader title={t.assistance.history.title} onBack={goBack} backLabel={t.assistance.back} align="center" compact />
       {isLoading ? (
         <ActivityIndicator style={styles.loader} color={colors.primary} />
       ) : (
@@ -25,13 +26,13 @@ export function InterventionsScreen() {
             if (!error) void loadMore();
           }}
           renderItem={({ item }) => <InterventionCard intervention={item} />}
-          ListEmptyComponent={error ? undefined : <AppText style={styles.empty}>{fr.assistance.history.empty}</AppText>}
+          ListEmptyComponent={error ? undefined : <AppText style={styles.empty}>{t.assistance.history.empty}</AppText>}
           ListFooterComponent={
             error ? (
               <View style={styles.error}>
-                <AppText>{fr.assistance.notices[error]}</AppText>
+                <AppText>{t.assistance.notices[error]}</AppText>
                 <View style={styles.row}>
-                  <PanelButton tone="action" icon="refresh" label={fr.spaces.retry} onPress={loadMore} />
+                  <PanelButton tone="action" icon="refresh" label={t.spaces.retry} onPress={loadMore} />
                 </View>
               </View>
             ) : undefined
@@ -43,6 +44,7 @@ export function InterventionsScreen() {
 }
 
 function InterventionCard({ intervention }: { intervention: Intervention }) {
+  const t = useStrings();
   const done = intervention.completedAt !== null;
   const tone = done ? statusColors.success : statusColors.progress;
   return (
@@ -53,7 +55,7 @@ function InterventionCard({ intervention }: { intervention: Intervention }) {
         </AppText>
         <View style={[styles.badge, { backgroundColor: tone.background }]}>
           <AppText style={[styles.badgeText, { color: tone.text }]}>
-            {done ? fr.assistance.history.done : fr.assistance.history.open}
+            {done ? t.assistance.history.done : t.assistance.history.open}
           </AppText>
         </View>
       </View>
@@ -61,7 +63,7 @@ function InterventionCard({ intervention }: { intervention: Intervention }) {
         {[formatDateTime(intervention.completedAt ?? intervention.startedAt), intervention.userName].filter(Boolean).join(' · ')}
       </AppText>
       <AppText style={styles.text}>
-        {fr.assistance.history.steps(intervention.confirmedSteps.length)}
+        {t.assistance.history.steps(intervention.confirmedSteps.length)}
         {intervention.confirmedSteps.map((step) => `\n✓ ${step.title}`).join('')}
       </AppText>
       {intervention.note ? <AppText style={styles.text}>{intervention.note}</AppText> : null}

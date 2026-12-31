@@ -1,45 +1,48 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Alert, StyleSheet, View } from 'react-native';
 
 // Rappel de l'acceptation des conditions, avec les deux liens vers les textes légaux.
 export function ConsentNote() {
-  const t = fr.onboarding.consent;
-  const legal = fr.onboarding.legal;
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const c = t.onboarding.consent;
+  const legal = t.onboarding.legal;
   const open = (page: 'terms' | 'privacy') =>
     Alert.alert(legal[page].title, legal[page].body, [{ text: legal.close }]);
 
   return (
     <View style={styles.box}>
-      <Ionicons name="shield-checkmark-outline" size={18} color={colors.primary} />
+      <Ionicons name="shield-checkmark-outline" size={18} color={colors.primaryText} />
       <AppText variant="caption" style={styles.text}>
-        {t.before}
+        {c.before}
         <AppText
           variant="link"
           accessibilityRole="link"
           style={styles.link}
           onPress={() => open('terms')}
         >
-          {t.terms}
+          {c.terms}
         </AppText>
-        {t.middle}
+        {c.middle}
         <AppText
           variant="link"
           accessibilityRole="link"
           style={styles.link}
           onPress={() => open('privacy')}
         >
-          {t.privacy}
+          {c.privacy}
         </AppText>
-        {t.after}
+        {c.after}
       </AppText>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'flex-start',

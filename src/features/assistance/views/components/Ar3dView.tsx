@@ -1,4 +1,4 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { colors, palette, radius, spacing } from '@/themes';
 import { useIsFocused } from 'expo-router';
@@ -30,6 +30,7 @@ export function Ar3dView({ equipment, step, stepIndex, onUnavailable }: Props) {
 }
 
 function Session({ equipment, step, stepIndex, onUnavailable }: Props) {
+  const t = useStrings();
   const scene = useRef<Ar3dSceneHandle>(null);
   const [isCameraFree, setIsCameraFree] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -41,7 +42,7 @@ function Session({ equipment, step, stepIndex, onUnavailable }: Props) {
   }, []);
 
   const count = equipment.steps.length;
-  const heading = step ? `${equipment.name} · ${fr.assistance.stepShort(stepIndex + 1, count)}` : equipment.name;
+  const heading = step ? `${equipment.name} · ${t.assistance.stepShort(stepIndex + 1, count)}` : equipment.name;
 
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -62,7 +63,7 @@ function Session({ equipment, step, stepIndex, onUnavailable }: Props) {
         <View style={styles.hint} accessibilityLiveRegion="polite">
           {isReady ? null : <ActivityIndicator size="small" color={palette.creme} />}
           <AppText style={styles.hintText}>
-            {!isReady ? fr.assistance.view3d.scanning : isPlaced ? fr.assistance.view3d.placed : fr.assistance.view3d.aim}
+            {!isReady ? t.assistance.view3d.scanning : isPlaced ? t.assistance.view3d.placed : t.assistance.view3d.aim}
           </AppText>
         </View>
         {isReady ? <View style={styles.reticle} pointerEvents="none" /> : null}
@@ -70,7 +71,7 @@ function Session({ equipment, step, stepIndex, onUnavailable }: Props) {
           <PanelButton
             tone={isPlaced ? 'plain' : 'action'}
             icon="pin"
-            label={isPlaced ? fr.assistance.view3d.move : fr.assistance.view3d.place}
+            label={isPlaced ? t.assistance.view3d.move : t.assistance.view3d.place}
             onPress={() => scene.current?.place()}
             disabled={!isReady}
           />
