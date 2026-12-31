@@ -48,9 +48,9 @@ import { Toast } from '../components/Toast';
 import { isSameDay } from '../../utils/groupByDate';
 import { DayDivider } from '../components/DayDivider';
 
-type Props = { conversationId: string; initialSpaceId: string | null };
+type Props = { conversationId: string; initialSpaceId: string | null; initialQuestion?: string | null };
 
-export function ChatScreen({ conversationId, initialSpaceId }: Props) {
+export function ChatScreen({ conversationId, initialSpaceId, initialQuestion = null }: Props) {
   const t = useStrings();
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
@@ -95,6 +95,15 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [toast.show],
   );
+
+  // Question venue d'un scan ou d'un code QR : envoyée une seule fois à l'ouverture.
+  const questionSent = useRef(false);
+  useEffect(() => {
+    if (!initialQuestion || questionSent.current || conversationId !== 'new') return;
+    questionSent.current = true;
+    vm.send(initialQuestion);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuestion, conversationId]);
 
   // La lecture s'arrête quand on quitte l'écran.
   useEffect(() => () => stopSpeaking(), []);

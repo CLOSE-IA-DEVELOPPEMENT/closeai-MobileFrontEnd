@@ -1,9 +1,10 @@
+import { logActivity } from '@/features/history/services/activityLog';
 import { useStrings } from '@/i18n';
 import type { DocumentTarget } from '@/shared/navigation/routes';
 import { AppText, RoundButton, Screen, ScreenHeader } from '@/shared/ui';
 import { palette, radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useDocumentViewerViewModel } from '../../viewmodels/useDocumentViewerViewModel';
 import { clampPage, nextScale, primaryAction } from '../../utils/viewerNav';
@@ -22,6 +23,16 @@ export function DocumentViewerScreen({ target }: Props) {
   const { state, pageInfo, retry, goBack, onRenderError, onPdfLoaded, onPageChanged, openElsewhere } =
     useDocumentViewerViewModel(target);
   const pdf = useRef<PdfViewerHandle>(null);
+
+  // Garde une trace du document consulté dans l'historique.
+  useEffect(() => {
+    if (!target.name) return;
+    void logActivity({
+      kind: 'document',
+      title: target.name,
+      target: { type: 'document', documentId: target.documentId, spaceId: target.spaceId, name: target.name, fileKind: target.kind },
+    });
+  }, [target.documentId, target.spaceId, target.name, target.kind]);
   const [scale, setScale] = useState(1);
   const [passageOpen, setPassageOpen] = useState(true);
 

@@ -1,3 +1,4 @@
+import { logActivity } from '@/features/history/services/activityLog';
 import { useConnectionStatus } from '@/features/connection';
 import { countLocalConversations } from '@/features/offline/repositories/chat';
 import { listLocalSpaces } from '@/features/offline/repositories/spaces';
@@ -18,9 +19,9 @@ export type FormatFilter = 'all' | 'pdf' | 'image';
 const isDocumentLike = (item: SearchResult) =>
   item.type === 'passage' || item.type === 'document' || item.type === 'reference';
 
-export function useSearchViewModel() {
+export function useSearchViewModel(initialQuery = '') {
   const connection = useConnectionStatus();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [spaceId, setSpaceId] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
@@ -86,7 +87,10 @@ export function useSearchViewModel() {
       setFromDevice(outcome.source === 'device');
       setServerError(outcome.serverError);
       setStatus('done');
-      if (outcome.items.length > 0) setRecent(await saveRecentSearch(text));
+      if (outcome.items.length > 0) {
+        setRecent(await saveRecentSearch(text));
+        void logActivity({ kind: 'search', title: text, target: { type: 'search', query: text } });
+      }
     } catch (caught) {
       if (id !== requestId.current) return;
       setErrorKind(isSearchError(caught) ? caught.kind : 'unknown');

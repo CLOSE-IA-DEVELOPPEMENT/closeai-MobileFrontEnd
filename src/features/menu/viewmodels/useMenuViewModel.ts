@@ -1,3 +1,4 @@
+import { useNotifications } from '@/features/notifications';
 import { useAuth } from '@/features/auth';
 import { useConnectionStatus } from '@/features/connection';
 import { useOutboxCounts } from '@/features/offline/viewmodels/useOffline';
@@ -22,13 +23,22 @@ export function useMenuViewModel() {
 
   // À brancher sur la file de synchronisation quand le mode hors ligne (SQLite) sera réalisé.
   const outbox = useOutboxCounts();
+  const unread = useNotifications().unreadCount;
   const pendingSync = outbox.questions + outbox.actions;
 
   const items: MenuItem[] = [
     { key: 'home', label: t.menu.home, icon: 'home-outline', href: routes.home, active: pathname === '/home' },
     { key: 'spaces', label: t.menu.spaces, icon: 'folder-open-outline', href: routes.spaces, active: pathname.startsWith('/spaces') },
     { key: 'conversations', label: t.menu.conversations, icon: 'chatbubbles-outline', href: routes.conversations, active: pathname.startsWith('/conversations') },
-    { key: 'history', label: t.menu.history, icon: 'time-outline', href: routes.history, active: false },
+    { key: 'history', label: t.menu.history, icon: 'time-outline', href: routes.history, active: pathname.startsWith('/history') },
+    {
+      key: 'notifications',
+      label: t.menu.notifications,
+      icon: 'notifications-outline',
+      href: routes.notifications,
+      active: pathname.startsWith('/notifications'),
+      badge: unread > 0 ? String(unread) : undefined,
+    },
     { key: 'profile', label: t.menu.profile, icon: 'person-outline', href: routes.profile, active: pathname.startsWith('/profile') },
     {
       key: 'offline',
@@ -47,8 +57,7 @@ export function useMenuViewModel() {
     label: t.menu.ar,
     icon: 'scan-outline',
     href: routes.assistanceAR,
-    active: false,
-    disabledLabel: t.menu.soon,
+    active: pathname.startsWith('/ar'),
   };
 
   return {

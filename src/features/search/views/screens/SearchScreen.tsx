@@ -5,7 +5,7 @@ import { routes } from '@/shared/navigation/routes';
 import { AppText, BottomTabBar, Screen, ScreenHeader, TAB_BAR_TOTAL_HEIGHT } from '@/shared/ui';
 import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { SearchResult } from '../../models/search.types';
 import { useSearchViewModel } from '../../viewmodels/useSearchViewModel';
@@ -20,7 +20,8 @@ export function SearchScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const { open: openMenu } = useDrawer();
-  const vm = useSearchViewModel();
+  const params = useLocalSearchParams<{ q?: string }>();
+  const vm = useSearchViewModel(typeof params.q === 'string' ? params.q : '');
 
   const openResult = (result: SearchResult) => {
     if (result.type === 'conversation' || result.type === 'message') {
