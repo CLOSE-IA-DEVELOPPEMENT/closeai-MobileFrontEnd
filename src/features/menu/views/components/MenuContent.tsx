@@ -44,6 +44,7 @@ export function MenuContent({ onSelect, onClose, onSignOut }: Props) {
         ))}
         <View style={styles.divider} />
         <MenuItemRow item={vm.arItem} onPress={onSelect} />
+        <MenuItemRow item={vm.scannerItem} onPress={onSelect} />
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>

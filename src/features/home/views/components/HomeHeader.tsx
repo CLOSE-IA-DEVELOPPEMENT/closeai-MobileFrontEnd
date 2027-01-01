@@ -13,10 +13,11 @@ type Props = {
   onCamera: () => void;
   onNotifications: () => void;
   onProfile: () => void;
+  unreadNotifications?: number;
 };
 
 // En-tête de l'accueil : menu, appareil photo, notifications, avatar avec statut de connexion.
-export function HomeHeader({ initials, photo, connection, onMenu, onCamera, onNotifications, onProfile }: Props) {
+export function HomeHeader({ initials, photo, connection, onMenu, onCamera, onNotifications, onProfile, unreadNotifications = 0 }: Props) {
   const t = useStrings();
   const styles = useThemedStyles(makeStyles);
   return (
@@ -28,7 +29,7 @@ export function HomeHeader({ initials, photo, connection, onMenu, onCamera, onNo
       right={
         <View style={styles.actions}>
           <RoundButton icon="camera-outline" label={t.home.camera} onPress={onCamera} />
-          <RoundButton icon="notifications-outline" label={t.home.notifications} onPress={onNotifications} />
+          <RoundButton icon="notifications-outline" label={t.home.notifications} onPress={onNotifications} badge={unreadNotifications} />
           <UserAvatar
             initials={initials}
             photo={photo}

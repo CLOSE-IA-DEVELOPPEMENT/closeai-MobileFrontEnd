@@ -8,7 +8,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const MOCK_SPACES: Space[] = [
   { id: 'space-1', name: 'Règlement intérieur', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-02T09:00:00Z', documentCount: 3, processingCount: 0 },
-  { id: 'space-2', name: 'Mathématiques 4ème année', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-05T10:30:00Z', documentCount: 12, processingCount: 2 },
+  { id: 'space-2', name: 'Mathématiques 4ème année', description: '', language: 'fr', visibility: 'groups', groups: ['L3 Informatique'], createdAt: '2026-11-05T10:30:00Z', documentCount: 12, processingCount: 2 },
   { id: 'space-3', name: 'Procédures d’atelier', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-09T14:00:00Z', documentCount: 5, processingCount: 0 },
   { id: 'space-4', name: 'English for engineers', description: '', language: 'en', visibility: 'private', createdAt: '2026-11-12T08:15:00Z', documentCount: 0, processingCount: 0 },
 ];

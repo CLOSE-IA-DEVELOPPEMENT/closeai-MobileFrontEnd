@@ -21,16 +21,17 @@ import { PhotoAnnotator } from '../components/PhotoAnnotator';
 import { SearchPanel } from '../components/SearchPanel';
 import { StepPanel } from '../components/StepPanel';
 
-type Props = { spaceId: string };
+// equipmentId : équipement déjà reconnu par le scanner AR, ouvert tout de suite.
+type Props = { spaceId: string; equipmentId?: string };
 
 const ignoreCode = () => undefined;
 
 // Assistance en réalité augmentée : la caméra reconnaît l'équipement et affiche l'étape sur l'objet.
-export function AssistanceScreen({ spaceId }: Props) {
+export function AssistanceScreen({ spaceId, equipmentId }: Props) {
   const t = useStrings();
   const insets = useSafeAreaInsets();
   const camera = useCameraAccess();
-  const vm = useAssistanceViewModel(spaceId);
+  const vm = useAssistanceViewModel(spaceId, equipmentId);
   const assistant = useAssistantQuestion(vm.equipment?.id ?? null, vm.step?.id ?? null);
   const work = useIntervention(vm.equipment?.id ?? null);
   const picture = usePhotoCapture();

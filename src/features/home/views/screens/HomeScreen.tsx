@@ -1,3 +1,4 @@
+import { useNotifications } from '@/features/notifications';
 import { ConnectionBadge } from '@/features/connection';
 import { useDrawer } from '@/features/menu';
 import { toneFor } from '@/features/spaces';
@@ -15,13 +16,14 @@ import { RecentRow } from '../components/RecentRow';
 import { SearchBar } from '../components/SearchBar';
 import { StatCard } from '../components/StatCard';
 
-// Accueil : qui je suis (rôle, groupe), l'action principale (poser une question),
+// Accueil : qui je suis (rôle), l'action principale (poser une question),
 // puis de quoi reprendre : mes dernières discussions et mes espaces.
 export function HomeScreen() {
   const t = useStrings();
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
+  const unread = useNotifications().unreadCount;
   const { open: openMenu } = useDrawer();
   const vm = useHomeViewModel();
 
@@ -32,8 +34,9 @@ export function HomeScreen() {
         photo={vm.photo}
         connection={vm.connection}
         onMenu={openMenu}
-        onCamera={() => router.push(routes.assistanceAR)}
+        onCamera={() => router.push(routes.scannerAR)}
         onNotifications={() => router.push(routes.notifications)}
+        unreadNotifications={unread}
         onProfile={() => router.push(routes.profile)}
       />
 
@@ -55,14 +58,6 @@ export function HomeScreen() {
               <Ionicons name="school-outline" size={14} color={colors.primaryText} />
               <AppText variant="caption" style={styles.chipText}>
                 {vm.roleLabel}
-              </AppText>
-            </View>
-          ) : null}
-          {vm.groupLabel ? (
-            <View style={styles.chip}>
-              <Ionicons name="people-outline" size={14} color={colors.primaryText} />
-              <AppText variant="caption" style={styles.chipText} numberOfLines={1}>
-                {vm.groupLabel}
               </AppText>
             </View>
           ) : null}

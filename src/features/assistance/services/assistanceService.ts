@@ -1,3 +1,4 @@
+import { getLocale } from '@/i18n';
 import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
 import axios from 'axios';
 import {
@@ -129,7 +130,7 @@ export function getEquipment(equipmentId: string): Promise<Equipment> {
 
 // Sans question, l'IA explique simplement l'étape.
 export function askAssistant(equipmentId: string, stepId: string | null, question: string): Promise<AssistanceAnswer> {
-  const body = { ...(stepId ? { stepId } : {}), ...(question ? { question } : {}) };
+  const body = { language: getLocale() === 'en' ? 'en' : 'fr', ...(stepId ? { stepId } : {}), ...(question ? { question } : {}) };
   return request(
     async () =>
       mapAnswer((await httpClient.post(`/equipments/${equipmentId}/assist`, body, { timeout: ANSWER_TIMEOUT_MS })).data),

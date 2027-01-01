@@ -18,7 +18,7 @@ type State =
   | { status: 'ready'; equipment: Equipment };
 
 // Reconnaissance de l'équipement, puis parcours de ses étapes.
-export function useAssistanceViewModel(spaceId: string) {
+export function useAssistanceViewModel(spaceId: string, initialEquipmentId?: string) {
   const router = useRouter();
   const [state, setState] = useState<State>({ status: 'searching', notice: null });
   const [stepIndex, setStepIndex] = useState(0);
@@ -62,6 +62,10 @@ export function useAssistanceViewModel(spaceId: string) {
     },
     [spaceId],
   );
+
+  useEffect(() => {
+    if (initialEquipmentId) void open(initialEquipmentId);
+  }, [initialEquipmentId, open]);
 
   const onCode = useCallback(
     (data: string) => {

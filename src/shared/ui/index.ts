@@ -12,3 +12,4 @@ export * from './SoftBackground';
 export * from './AppDialog';
 export * from './StatusScreen';
 export * from './AppStateScreens';
+export { GroupTags } from './GroupTags';

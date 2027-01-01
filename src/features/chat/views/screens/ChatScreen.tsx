@@ -25,7 +25,8 @@ import type { ChatMessage } from '../../models/chatState';
 import { deleteConversation } from '../../services/conversationService';
 import { copyToClipboard } from '../../services/clipboardService';
 import type { ReportPayload } from '@/features/offline/models/offline.types';
-import { reportMessage, saveMessage, unsaveMessage } from '../../services/messageActionService';
+import { newReport, reportMessage, saveMessage, unsaveMessage } from '../../services/messageActionService';
+import type { MessageReport } from '../../models/chat.types';
 import { isLocalId } from '../../utils/adoptServerIds';
 import { speak, stopSpeaking } from '../../services/speechService';
 import { toPlainText, toSpeechText } from '../../utils/messageSegments';
@@ -48,9 +49,9 @@ import { Toast } from '../components/Toast';
 import { isSameDay } from '../../utils/groupByDate';
 import { DayDivider } from '../components/DayDivider';
 
-type Props = { conversationId: string; initialSpaceId: string | null };
+type Props = { conversationId: string; initialSpaceId: string | null; initialQuestion?: string | null };
 
-export function ChatScreen({ conversationId, initialSpaceId }: Props) {
+export function ChatScreen({ conversationId, initialSpaceId, initialQuestion = null }: Props) {
   const t = useStrings();
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
@@ -67,6 +68,8 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
   const isSaved = (message: ChatMessage) =>
     markedSaved.has(message.id) || (message.saved === true && !markedUnsaved.has(message.id));
 
+  // Signalements envoyés depuis cet écran, affichés sans attendre le prochain chargement.
+  const [sentReports, setSentReports] = useState<Record<string, MessageReport>>({});
   const [reportTarget, setReportTarget] = useState<ChatMessage | null>(null);
   const [draft, setDraft] = useState<{ text: string; key: number } | null>(null);
   const [sheetReference, setSheetReference] = useState<Reference | null>(null);
@@ -95,6 +98,15 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [toast.show],
   );
+
+  // Question venue d'un scan ou d'un code QR : envoyée une seule fois à l'ouverture.
+  const questionSent = useRef(false);
+  useEffect(() => {
+    if (!initialQuestion || questionSent.current || conversationId !== 'new') return;
+    questionSent.current = true;
+    vm.send(initialQuestion);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuestion, conversationId]);
 
   // La lecture s'arrête quand on quitte l'écran.
   useEffect(() => () => stopSpeaking(), []);
@@ -155,7 +167,12 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
       toast.show(result.queued ? t.chat.offlineActionLater : was ? t.chat.toasts.unsaved : t.chat.toasts.saved);
     });
 
-  const report = (message: ChatMessage) => setReportTarget(message);
+  const reportOf = (message: ChatMessage) => message.report ?? sentReports[message.id] ?? null;
+
+  const report = (message: ChatMessage) => {
+    if (reportOf(message)) toast.show(t.reports.already);
+    else setReportTarget(message);
+  };
 
   const submitReport = (payload: ReportPayload) => {
     const target = reportTarget;
@@ -163,6 +180,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
     if (!target) return;
     withServerId(target, async (id) => {
       const result = await reportMessage(id, payload);
+      setSentReports((current) => ({ ...current, [target.id]: newReport(payload) }));
       toast.show(result.queued ? t.report.queued : t.report.sent);
     });
   };
@@ -256,7 +274,7 @@ export function ChatScreen({ conversationId, initialSpaceId }: Props) {
                     <DayDivider iso={item.createdAt} />
                   ) : null}
                   <MessageBubble
-                    message={item}
+                    message={{ ...item, report: reportOf(item) }}
                     isLast={index === lastIndex}
                     saved={isSaved(item)}
                     speaking={speakingId === item.id}

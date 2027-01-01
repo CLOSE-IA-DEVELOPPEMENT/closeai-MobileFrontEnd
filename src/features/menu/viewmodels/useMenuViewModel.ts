@@ -1,4 +1,6 @@
+import { useNotifications } from '@/features/notifications';
 import { useAuth } from '@/features/auth';
+import { useNewReportReplies } from '@/features/chat/viewmodels/useNewReportReplies';
 import { useConnectionStatus } from '@/features/connection';
 import { useOutboxCounts } from '@/features/offline/viewmodels/useOffline';
 import { useStrings } from '@/i18n';
@@ -22,13 +24,32 @@ export function useMenuViewModel() {
 
   // À brancher sur la file de synchronisation quand le mode hors ligne (SQLite) sera réalisé.
   const outbox = useOutboxCounts();
+  const unread = useNotifications().unreadCount;
   const pendingSync = outbox.questions + outbox.actions;
+
+  const newReplies = useNewReportReplies();
 
   const items: MenuItem[] = [
     { key: 'home', label: t.menu.home, icon: 'home-outline', href: routes.home, active: pathname === '/home' },
     { key: 'spaces', label: t.menu.spaces, icon: 'folder-open-outline', href: routes.spaces, active: pathname.startsWith('/spaces') },
     { key: 'conversations', label: t.menu.conversations, icon: 'chatbubbles-outline', href: routes.conversations, active: pathname.startsWith('/conversations') },
-    { key: 'history', label: t.menu.history, icon: 'time-outline', href: routes.history, active: false },
+    {
+      key: 'reports',
+      label: t.menu.reports,
+      icon: 'flag-outline',
+      href: routes.reports,
+      active: pathname.startsWith('/reports'),
+      badge: newReplies > 0 ? t.menu.newReplies(newReplies) : undefined,
+    },
+    { key: 'history', label: t.menu.history, icon: 'time-outline', href: routes.history, active: pathname.startsWith('/history') },
+    {
+      key: 'notifications',
+      label: t.menu.notifications,
+      icon: 'notifications-outline',
+      href: routes.notifications,
+      active: pathname.startsWith('/notifications'),
+      badge: unread > 0 ? String(unread) : undefined,
+    },
     { key: 'profile', label: t.menu.profile, icon: 'person-outline', href: routes.profile, active: pathname.startsWith('/profile') },
     {
       key: 'offline',
@@ -49,6 +70,13 @@ export function useMenuViewModel() {
     href: routes.assistanceAR,
     active: pathname.startsWith('/assistance'),
   };
+  const scannerItem: MenuItem = {
+    key: 'scanner',
+    label: t.menu.scanner,
+    icon: 'camera-outline',
+    href: routes.scannerAR,
+    active: pathname === '/ar',
+  };
 
   return {
     name,
@@ -59,6 +87,7 @@ export function useMenuViewModel() {
     connection,
     items,
     arItem,
+    scannerItem,
     version: Constants.expoConfig?.version ?? '',
   };
-}
+}

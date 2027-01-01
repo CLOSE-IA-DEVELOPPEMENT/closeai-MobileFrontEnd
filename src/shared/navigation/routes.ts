@@ -39,9 +39,15 @@ export const routes = {
     },
   }),
 
+  // Scan de documents, codes QR, guide des lieux et objets 3D.
+  scannerAR: '/ar',
+  // Assistance sur un équipement : QR code, étapes, preuves et intervention.
   assistanceAR: '/assistance',
   assistanceHistory: '/assistance/history',
-  assistance: (spaceId: string): Href => ({ pathname: '/assistance/[spaceId]', params: { spaceId } }),
+  assistance: (spaceId: string, equipmentId?: string): Href => ({
+    pathname: '/assistance/[spaceId]',
+    params: equipmentId ? { spaceId, equipmentId } : { spaceId },
+  }),
   profile: '/profile',
   search: '/search',
   conversations: '/conversations',
@@ -50,13 +56,14 @@ export const routes = {
     params: spaceId ? { id, spaceId } : { id },
   }),
   savedAnswers: '/saved',
+  reports: '/reports',
   offlineSync: '/offline',
   syncStatus: '/sync-status',
   pendingQuestions: '/pending',
   // « new » = brouillon : la conversation est créée à l'envoi de la première question.
   newConversation: { pathname: '/conversations/[id]', params: { id: 'new' } } as Href,
-  notifications: soon('notifications'),
-  history: soon('history'),
+  notifications: '/notifications',
+  history: '/history',
   settings: '/settings',
   about: '/legal',
 } as const;

@@ -1,5 +1,5 @@
 import { useStrings } from '@/i18n';
-import { AppText } from '@/shared/ui';
+import { AppText, GroupTags } from '@/shared/ui';
 import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -25,7 +25,7 @@ export function DocumentRow({ item, onPress }: Props) {
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessible
       accessibilityRole={canOpen ? 'button' : undefined}
-      accessibilityLabel={`${item.name}, ${t.documents.statusLabel} : ${statusLabel}`}
+      accessibilityLabel={`${item.name}, ${t.documents.statusLabel} : ${statusLabel}${item.groups?.length ? `, ${t.groups.label(item.groups.join(', '))}` : ''}`}
       accessibilityHint={canOpen ? t.documents.openHint : undefined}
     >
       <View style={[styles.icon, isImage && styles.iconImage]}>
@@ -42,6 +42,7 @@ export function DocumentRow({ item, onPress }: Props) {
         <AppText variant="caption">
           {formatFileSize(item.sizeBytes)} · {formatDate(item.createdAt)}
         </AppText>
+        <GroupTags names={item.groups ?? []} max={2} />
         <StatusBadge status={item.status} />
       </View>
     </Pressable>

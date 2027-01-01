@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { toneFor } from '../../utils/folderTone';
 import { useSpacesViewModel } from '../../viewmodels/useSpacesViewModel';
+import { GroupFilter } from '../components/GroupFilter';
 import { SpaceCard } from '../components/SpaceCard';
 import { SpacesSkeletonList } from '../components/SpaceCardSkeleton';
 import { SpacesEmptyState } from '../components/SpacesEmptyState';
@@ -22,7 +23,7 @@ export function SpacesScreen() {
   const router = useRouter();
   const { open: openMenu } = useDrawer();
   const outbox = useOutboxCounts();
-  const { spaces, subtitle, isLoading, isRefreshing, error, refresh, retry } = useSpacesViewModel();
+  const { spaces, visibleSpaces, groups, group, setGroup, subtitle, isLoading, isRefreshing, error, refresh, retry } = useSpacesViewModel();
 
   return (
     <Screen edges={['left', 'right']}>
@@ -54,7 +55,7 @@ export function SpacesScreen() {
           <SpacesErrorState kind={error} onRetry={retry} />
         ) : (
           <FlatList
-            data={spaces}
+            data={visibleSpaces}
             keyExtractor={(item) => item.id}
             renderItem={({ item, index }) => (
               <SpaceCard
@@ -64,9 +65,16 @@ export function SpacesScreen() {
               />
             )}
             ItemSeparatorComponent={() => <View style={styles.separator} />}
-            ListHeaderComponent={error ? <SpacesErrorBanner kind={error} /> : undefined}
-            ListEmptyComponent={<SpacesEmptyState />}
-            contentContainerStyle={spaces.length === 0 ? styles.emptyContent : styles.list}
+            ListHeaderComponent={
+              <>
+                {error ? <SpacesErrorBanner kind={error} /> : null}
+                {groups.length > 0 ? <GroupFilter groups={groups} value={group} onChange={setGroup} /> : null}
+              </>
+            }
+            ListEmptyComponent={
+              group ? <AppText style={styles.groupEmpty}>{t.groups.empty(group)}</AppText> : <SpacesEmptyState />
+            }
+            contentContainerStyle={visibleSpaces.length === 0 ? styles.emptyContent : styles.list}
             showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
@@ -96,4 +104,5 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   emptyContent: { flexGrow: 1, paddingHorizontal: spacing.md, paddingTop: spacing.md },
   separator: { height: spacing.md },
+  groupEmpty: { textAlign: 'center', color: colors.textSecondary, padding: spacing.lg },
 });

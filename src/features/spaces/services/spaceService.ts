@@ -3,6 +3,7 @@ import { isOnline } from '@/features/connection/services/connectionStore';
 import { getLocalSpace, listLocalSpaces, offlineSpaceIds, saveSpaces } from '@/features/offline/repositories/spaces';
 import { removeFiles } from '@/features/offline/services/offlineFiles';
 import { quietly } from '@/features/offline/services/network';
+import { groupNames } from '@/shared/utils/groupNames';
 import axios from 'axios';
 import { createSpacesError, type Space } from '../models/space.type';
 
@@ -20,10 +21,11 @@ function mapApiSpace(raw: Record<string, unknown>): Space {
     description: typeof raw.description === 'string' ? raw.description : '',
     language: raw.language === 'en' ? 'en' : 'fr',
     // Le serveur envoie « privacy » : PRIVATE, SCHOOL ou GROUPS (espace d'école réservé à des groupes).
-    visibility: raw.privacy === 'PRIVATE' ? 'private' : 'school',
+    visibility: raw.privacy === 'PRIVATE' ? 'private' : raw.privacy === 'GROUPS' ? 'groups' : 'school',
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date(0).toISOString(),
     documentCount: typeof raw.documentCount === 'number' ? raw.documentCount : null,
     processingCount: typeof raw.processingCount === 'number' ? raw.processingCount : null,
+    groups: groupNames(raw.groups),
   };
 }
 
