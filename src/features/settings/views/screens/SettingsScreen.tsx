@@ -151,7 +151,7 @@ export function SettingsScreen() {
         </SettingsSection>
 
         <SettingsSection title={t.settings.notifications}>
-          <ToggleRow label={t.settings.notifDocument} value={a.notifyDocument} onChange={(v) => vm.update({ notifyDocument: v })} />
+          <ToggleRow label={t.settings.notifDocument} value={a.notifyDocument} onChange={(v) => void vm.toggleDocumentNotifications(v)} />
           <Divider />
           <ToggleRow label={t.settings.notifSync} value={a.notifySync} onChange={(v) => vm.update({ notifySync: v })} />
         </SettingsSection>

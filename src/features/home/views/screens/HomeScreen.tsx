@@ -1,3 +1,4 @@
+import { useNotifications } from '@/features/notifications';
 import { ConnectionBadge } from '@/features/connection';
 import { useDrawer } from '@/features/menu';
 import { toneFor } from '@/features/spaces';
@@ -22,6 +23,7 @@ export function HomeScreen() {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
+  const unread = useNotifications().unreadCount;
   const { open: openMenu } = useDrawer();
   const vm = useHomeViewModel();
 
@@ -34,6 +36,7 @@ export function HomeScreen() {
         onMenu={openMenu}
         onCamera={() => router.push(routes.assistanceAR)}
         onNotifications={() => router.push(routes.notifications)}
+        unreadNotifications={unread}
         onProfile={() => router.push(routes.profile)}
       />
 

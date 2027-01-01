@@ -1,3 +1,4 @@
+import { unregisterPush } from '@/features/notifications/services/pushService';
 import {
   createContext,
   useCallback,
@@ -159,7 +160,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSessionExpired(false);
         setAccessChanged(false);
         setUser(null);
-        void signOutFromBackend();
+        // Le téléphone ne doit plus recevoir les notifications de ce compte (la requête part avant la fin de la session).
+        void Promise.race([unregisterPush(), new Promise((resolve) => setTimeout(resolve, 2000))]).finally(() => void signOutFromBackend());
         void signOutGoogle();
       },
       refreshProfile,

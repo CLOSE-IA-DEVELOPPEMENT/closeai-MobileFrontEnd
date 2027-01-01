@@ -1,6 +1,8 @@
 import axios from 'axios';
+import Constants from 'expo-constants';
 import { observeResponse } from './appStatus';
 
+const APP_VERSION = Constants.expoConfig?.version ?? '';
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
 
 export const apiBaseUrl = API_URL || null;
@@ -30,6 +32,7 @@ export function notifyUnauthorized(code?: string) {
 }
 
 httpClient.interceptors.request.use((config) => {
+  if (APP_VERSION) config.headers['x-app-version'] = APP_VERSION; // permet au serveur d'exiger une version minimale
   if (accessToken && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }

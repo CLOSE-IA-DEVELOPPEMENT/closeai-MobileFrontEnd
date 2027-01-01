@@ -39,7 +39,7 @@ export const routes = {
     },
   }),
 
-  assistanceAR: soon('assistanceAR'),
+  assistanceAR: '/ar',
   profile: '/profile',
   search: '/search',
   conversations: '/conversations',
@@ -54,8 +54,8 @@ export const routes = {
   pendingQuestions: '/pending',
   // « new » = brouillon : la conversation est créée à l'envoi de la première question.
   newConversation: { pathname: '/conversations/[id]', params: { id: 'new' } } as Href,
-  notifications: soon('notifications'),
-  history: soon('history'),
+  notifications: '/notifications',
+  history: '/history',
   settings: '/settings',
   about: '/legal',
 } as const;

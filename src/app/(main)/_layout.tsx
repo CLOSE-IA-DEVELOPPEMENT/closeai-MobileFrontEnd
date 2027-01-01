@@ -1,5 +1,6 @@
 import { useAuth } from '@/features/auth';
 import { DrawerProvider } from '@/features/menu';
+import { NotificationsProvider } from '@/features/notifications';
 import { startSync } from '@/features/offline/services/syncEngine';
 import { useStrings } from '@/i18n';
 import { RouteErrorBoundary } from '@/shared/state/RouteErrorBoundary';
@@ -19,6 +20,7 @@ export default function MainLayout() {
 
   return (
     <DrawerProvider>
+      <NotificationsProvider>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -26,6 +28,7 @@ export default function MainLayout() {
           contentStyle: { backgroundColor: colors.background },
         }}
       />
+      </NotificationsProvider>
 
       <AppDialog
         visible={sessionExpired}

@@ -24,3 +24,17 @@ export function formatWhen(iso: string | null, now: Date = new Date()): string {
   }
   return t.dates.at(day, clock);
 }
+
+// Forme courte pour les listes déjà regroupées par jour : « 08:23 » aujourd'hui et hier, sinon « 12 mars ».
+export function formatShort(iso: string | null, now: Date = new Date()): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const diff = startOfDay(now) - startOfDay(date);
+  if (diff >= 0 && diff <= DAY) return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  try {
+    return date.toLocaleDateString(intlTag(), { day: 'numeric', month: 'short' });
+  } catch {
+    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+  }
+}

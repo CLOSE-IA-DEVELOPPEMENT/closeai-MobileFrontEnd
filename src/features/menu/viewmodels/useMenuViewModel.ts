@@ -1,3 +1,4 @@
+import { useNotifications } from '@/features/notifications';
 import { useAuth } from '@/features/auth';
 import { useNewReportReplies } from '@/features/chat/viewmodels/useNewReportReplies';
 import { useConnectionStatus } from '@/features/connection';
@@ -23,6 +24,7 @@ export function useMenuViewModel() {
 
   // À brancher sur la file de synchronisation quand le mode hors ligne (SQLite) sera réalisé.
   const outbox = useOutboxCounts();
+  const unread = useNotifications().unreadCount;
   const pendingSync = outbox.questions + outbox.actions;
 
   const newReplies = useNewReportReplies();
@@ -39,7 +41,15 @@ export function useMenuViewModel() {
       active: pathname.startsWith('/reports'),
       badge: newReplies > 0 ? t.menu.newReplies(newReplies) : undefined,
     },
-    { key: 'history', label: t.menu.history, icon: 'time-outline', href: routes.history, active: false },
+    { key: 'history', label: t.menu.history, icon: 'time-outline', href: routes.history, active: pathname.startsWith('/history') },
+    {
+      key: 'notifications',
+      label: t.menu.notifications,
+      icon: 'notifications-outline',
+      href: routes.notifications,
+      active: pathname.startsWith('/notifications'),
+      badge: unread > 0 ? String(unread) : undefined,
+    },
     { key: 'profile', label: t.menu.profile, icon: 'person-outline', href: routes.profile, active: pathname.startsWith('/profile') },
     {
       key: 'offline',
@@ -58,8 +68,7 @@ export function useMenuViewModel() {
     label: t.menu.ar,
     icon: 'scan-outline',
     href: routes.assistanceAR,
-    active: false,
-    disabledLabel: t.menu.soon,
+    active: pathname.startsWith('/ar'),
   };
 
   return {
@@ -73,4 +82,4 @@ export function useMenuViewModel() {
     arItem,
     version: Constants.expoConfig?.version ?? '',
   };
-}
+}
