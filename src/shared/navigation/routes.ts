@@ -48,6 +48,7 @@ export const routes = {
     params: spaceId ? { id, spaceId } : { id },
   }),
   savedAnswers: '/saved',
+  reports: '/reports',
   offlineSync: '/offline',
   syncStatus: '/sync-status',
   pendingQuestions: '/pending',

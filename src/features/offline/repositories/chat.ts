@@ -1,4 +1,4 @@
-import type { Conversation, Message } from '@/features/chat/models/chat.types';
+import type { Conversation, Message, MessageReport, ReportedAnswer } from '@/features/chat/models/chat.types';
 import type { Reference } from '@/features/references/models/reference.type';
 import { db, transaction, type Executor } from '../db/database';
 import { LOCAL_CONVERSATION_PREFIX, newLocalId, nowIso } from './ids';
@@ -22,6 +22,7 @@ type MessageRow = {
   status: string;
   refs_json: string;
   saved: number;
+  report_json: string | null;
   created_at: string;
 };
 
@@ -44,6 +45,15 @@ function parseReferences(json: string): Reference[] {
   }
 }
 
+function parseReport(json: string | null): MessageReport | null {
+  if (!json) return null;
+  try {
+    return JSON.parse(json) as MessageReport;
+  } catch {
+    return null;
+  }
+}
+
 const toMessage = (row: MessageRow): Message => ({
   id: row.id,
   conversationId: row.conversation_id,
@@ -52,6 +62,7 @@ const toMessage = (row: MessageRow): Message => ({
   status: row.status === 'insufficient' || row.status === 'error' ? row.status : 'done',
   references: parseReferences(row.refs_json),
   saved: row.saved === 1,
+  report: parseReport(row.report_json),
   createdAt: row.created_at,
 });
 
@@ -226,11 +237,12 @@ export async function saveMessages(conversationId: string, messages: Message[]):
     );
     for (const message of messages) {
       await tx.run(
-        `INSERT INTO messages(id, conversation_id, role, content, status, refs_json, saved, created_at)
-         VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO messages(id, conversation_id, role, content, status, refs_json, saved, report_json, created_at)
+         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            content = excluded.content, status = excluded.status, refs_json = excluded.refs_json,
-           saved = CASE WHEN ? THEN excluded.saved ELSE messages.saved END`,
+           saved = CASE WHEN ? THEN excluded.saved ELSE messages.saved END,
+           report_json = CASE WHEN ? THEN excluded.report_json ELSE messages.report_json END`,
         [
           message.id,
           conversationId,
@@ -239,8 +251,10 @@ export async function saveMessages(conversationId: string, messages: Message[]):
           message.status,
           JSON.stringify(message.references ?? []),
           message.saved ? 1 : 0,
+          message.report ? JSON.stringify(message.report) : null,
           message.createdAt,
           typeof message.saved === 'boolean' ? 1 : 0,
+          message.report !== undefined ? 1 : 0,
         ],
       );
       if (message.content.trim() !== '') {
@@ -284,6 +298,58 @@ export async function listLocalSaved(limit: number, offset: number): Promise<{ i
   );
   const total = (await executor.first<{ n: number }>('SELECT COUNT(*) AS n FROM messages WHERE saved = 1'))?.n ?? 0;
   return { items: rows.map(toMessage), total };
+}
+
+// ---------- Signalements ----------
+export async function setLocalReport(messageId: string, report: MessageReport): Promise<void> {
+  await (await db()).run('UPDATE messages SET report_json = ? WHERE id = ?', [JSON.stringify(report), messageId]);
+}
+
+export async function hideLocalReport(messageId: string, hidden: boolean): Promise<void> {
+  await (await db()).run(
+    `UPDATE messages SET report_json = json_set(report_json, '$.hidden', json(?))
+      WHERE id = ? AND report_json IS NOT NULL`,
+    [hidden ? 'true' : 'false', messageId],
+  );
+}
+
+// Retraits faits hors ligne, pas encore envoyés : le serveur renvoie encore ces signalements.
+export async function reportsWaitingToHide(): Promise<string[]> {
+  const rows = await (await db()).all<{ target_id: string }>(
+    `SELECT target_id FROM pending_actions WHERE kind = 'hide_report'`,
+  );
+  return rows.map((row) => row.target_id);
+}
+
+// La liste du serveur est complète : un signalement retiré par l'administration disparaît aussi du téléphone.
+// Ceux qui attendent le réseau, ou que l'étudiant a retirés de sa liste, sont gardés.
+export async function forgetReportsExcept(ids: string[]): Promise<void> {
+  const marks = ids.map(() => '?').join(', ');
+  await (await db()).run(
+    `UPDATE messages SET report_json = NULL
+      WHERE report_json IS NOT NULL
+        AND id NOT IN (SELECT target_id FROM pending_actions WHERE kind = 'report')
+        AND json_extract(report_json, '$.hidden') IS NOT 1
+        ${ids.length > 0 ? `AND id NOT IN (${marks})` : ''}`,
+    ids,
+  );
+}
+
+export async function listLocalReports(): Promise<ReportedAnswer[]> {
+  const rows = await (await db()).all<MessageRow & { question: string | null; conversation_title: string | null }>(
+    `SELECT m.*, c.title AS conversation_title,
+            (SELECT q.content FROM messages q
+              WHERE q.conversation_id = m.conversation_id AND q.role = 'user' AND q.created_at < m.created_at
+              ORDER BY q.created_at DESC LIMIT 1) AS question
+       FROM messages m LEFT JOIN conversations c ON c.id = m.conversation_id
+      WHERE m.report_json IS NOT NULL`,
+  );
+  return rows
+    .flatMap((row) => {
+      const report = parseReport(row.report_json);
+      return report && !report.hidden ? [{ ...toMessage(row), report, question: row.question, conversationTitle: row.conversation_title }] : [];
+    })
+    .sort((a, b) => b.report.reportedAt.localeCompare(a.report.reportedAt));
 }
 
 export async function removeMessageIndex(messageId: string): Promise<void> {

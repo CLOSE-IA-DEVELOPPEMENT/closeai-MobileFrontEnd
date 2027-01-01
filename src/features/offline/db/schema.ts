@@ -143,6 +143,19 @@ export const MIGRATIONS: Migration[] = [
        END`,
     ],
   },
+
+  // ---- v3 : signalement d'une réponse et message de l'administration ----
+  {
+    statements: ['ALTER TABLE messages ADD COLUMN report_json TEXT'],
+  },
+
+  // ---- v4 : groupes qui donnent accès aux espaces et aux documents ----
+  {
+    statements: [
+      'ALTER TABLE spaces ADD COLUMN groups_json TEXT',
+      'ALTER TABLE documents ADD COLUMN groups_json TEXT',
+    ],
+  },
 ];
 
 // Tables vidées quand un autre compte se connecte sur le même téléphone.

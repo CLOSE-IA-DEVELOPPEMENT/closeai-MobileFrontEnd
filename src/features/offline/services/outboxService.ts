@@ -7,7 +7,7 @@ import {
   getConversation,
   updateConversation,
 } from '@/features/chat/services/conversationService';
-import { sendReport, sendSave, sendUnsave } from '@/features/chat/services/messageActionService';
+import { sendHideReport, sendReport, sendSave, sendUnsave } from '@/features/chat/services/messageActionService';
 import { DEFAULT_TITLE, titleFromQuestion } from '@/features/chat/utils/title';
 import { isChatError } from '@/features/chat/models/chat.types';
 import { getLocalConversation, promoteConversation, saveMessages, patchLocalConversation } from '../repositories/chat';
@@ -195,6 +195,7 @@ async function flushActions(): Promise<void> {
     try {
       if (action.kind === 'save') await sendSave(action.targetId);
       else if (action.kind === 'unsave') await sendUnsave(action.targetId);
+      else if (action.kind === 'hide_report') await sendHideReport(action.targetId);
       else await sendReport(action.targetId, action.payload ?? undefined);
       await deleteAction(action.id);
     } catch (error) {

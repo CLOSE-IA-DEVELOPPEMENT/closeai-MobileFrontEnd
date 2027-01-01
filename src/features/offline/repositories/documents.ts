@@ -1,4 +1,5 @@
 import type { DocumentItem, DocumentStatus } from '@/features/documents/models/document.type';
+import { parseGroupNames } from '@/shared/utils/groupNames';
 import { db, transaction } from '../db/database';
 import { indexItem, unindex } from './search';
 
@@ -14,6 +15,7 @@ type Row = {
   file_uri: string | null;
   file_bytes: number;
   file_version: string | null;
+  groups_json: string | null;
 };
 
 const toDocument = (row: Row): DocumentItem => ({
@@ -26,6 +28,7 @@ const toDocument = (row: Row): DocumentItem => ({
   createdAt: row.created_at,
   version: row.version,
   availableOffline: row.file_uri !== null,
+  groups: parseGroupNames(row.groups_json),
 });
 
 // Remplace la liste des documents d'un espace par celle du serveur.
@@ -37,13 +40,14 @@ export async function saveDocuments(spaceId: string, documents: DocumentItem[]):
       (await tx.first<{ name: string }>('SELECT name FROM spaces WHERE id = ?', [spaceId]))?.name ?? '';
     for (const doc of documents) {
       await tx.run(
-        `INSERT INTO documents(id, space_id, name, mime_type, size_bytes, status, created_at, version)
-         VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO documents(id, space_id, name, mime_type, size_bytes, status, created_at, version, groups_json)
+         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            space_id = excluded.space_id, name = excluded.name, mime_type = excluded.mime_type,
            size_bytes = excluded.size_bytes, status = excluded.status, created_at = excluded.created_at,
-           version = COALESCE(excluded.version, documents.version)`,
-        [doc.id, spaceId, doc.name, doc.mimeType, doc.sizeBytes, doc.status, doc.createdAt, doc.version ?? null],
+           version = COALESCE(excluded.version, documents.version),
+           groups_json = excluded.groups_json`,
+        [doc.id, spaceId, doc.name, doc.mimeType, doc.sizeBytes, doc.status, doc.createdAt, doc.version ?? null, JSON.stringify(doc.groups ?? [])],
       );
       await indexItem(tx, { kind: 'document', refId: doc.id, spaceId, title: doc.name, body: spaceName });
     }

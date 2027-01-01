@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getInitials } from '../utils/initials';
 
 // Données de l'accueil. Tout est relu à chaque retour sur l'écran (et en tirant la liste vers le bas) :
-// les discussions, les espaces et le profil (rôle, groupes) ne restent jamais figés.
+// les discussions, les espaces et le profil (rôle) ne restent jamais figés.
 export function useHomeViewModel() {
   const t = useStrings();
   const { user, refreshProfile } = useAuth();
@@ -65,7 +65,6 @@ export function useHomeViewModel() {
   }, [refreshSpaces, loadConversations, refreshProfile]);
 
   const displayName = user?.name?.trim() || user?.email.split('@')[0] || null;
-  const groups = user?.groups ?? [];
   const recentSpaces = [...spaces]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 2);
@@ -75,7 +74,6 @@ export function useHomeViewModel() {
     initials: getInitials(displayName),
     photo: user?.photo ?? null,
     roleLabel: user?.role ? t.roles[user.role] : null,
-    groupLabel: groups.length === 0 ? null : groups.length === 1 ? t.home.group(groups[0]) : t.home.groups(groups.join(', ')),
     connection,
     loading: isLoading && conversationsLoading,
     refreshing: isRefreshing,

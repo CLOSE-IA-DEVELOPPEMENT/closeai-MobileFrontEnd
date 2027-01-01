@@ -14,7 +14,7 @@ export type PendingQuestion = {
   lastError: string | null;
 };
 
-export type PendingActionKind = 'save' | 'unsave' | 'report';
+export type PendingActionKind = 'save' | 'unsave' | 'report' | 'hide_report';
 
 export type ReportReason =
   | 'incorrect'

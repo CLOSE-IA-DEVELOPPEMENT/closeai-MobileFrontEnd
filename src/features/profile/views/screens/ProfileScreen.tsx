@@ -1,6 +1,6 @@
 import { useDrawer } from '@/features/menu';
 import { useStrings } from '@/i18n';
-import { AppText, Card, Screen, ScreenHeader } from '@/shared/ui';
+import { AppText, Card, GroupTags, Screen, ScreenHeader } from '@/shared/ui';
 import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -89,6 +89,18 @@ export function ProfileScreen() {
                 ) : null}
               </View>
             </View>
+          </Card>
+        </Section>
+
+        <Section title={t.groups.mine}>
+          <Card style={styles.card}>
+            {vm.groups.length > 0 ? (
+              <GroupTags names={vm.groups} max={vm.groups.length} />
+            ) : (
+              <AppText variant="caption" style={styles.rowSub}>
+                {t.groups.none}
+              </AppText>
+            )}
           </Card>
         </Section>
 

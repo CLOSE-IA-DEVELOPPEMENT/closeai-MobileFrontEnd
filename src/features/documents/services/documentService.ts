@@ -3,6 +3,7 @@ import { isOnline } from '@/features/connection/services/connectionStore';
 import { listLocalDocuments, saveDocuments } from '@/features/offline/repositories/documents';
 import { quietly } from '@/features/offline/services/network';
 import { removeFiles } from '@/features/offline/services/offlineFiles';
+import { groupNames } from '@/shared/utils/groupNames';
 import axios from 'axios';
 import { createDocumentsError, type DocumentItem, type DocumentStatus } from '../models/document.type';
 import { createUploadError, type PickedFile, type UploadError } from '../models/import.types';
@@ -50,6 +51,7 @@ function mapApiDocument(raw: any, spaceId: string): DocumentItem {
     status: mapApiStatus(String(raw.status)),
     createdAt: String(raw.createdAt),
     version: versionOf(raw),
+    groups: groupNames(raw.groups),
   };
 }
 

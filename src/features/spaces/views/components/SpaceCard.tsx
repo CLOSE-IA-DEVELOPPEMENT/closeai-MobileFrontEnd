@@ -1,5 +1,5 @@
 import { useStrings } from '@/i18n';
-import { AppText, Card } from '@/shared/ui';
+import { AppText, Card, GroupTags } from '@/shared/ui';
 import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
@@ -51,6 +51,7 @@ export function SpaceCard({ space, tone, onPress }: Props) {
             <Meta icon="globe-outline" text={t.spaces.language[space.language]} />
           </View>
           <Meta icon="lock-closed-outline" text={t.spaces.visibility[space.visibility]} />
+          <GroupTags names={space.groups ?? []} max={2} />
         </View>
 
         {space.availableOffline ? (

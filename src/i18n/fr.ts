@@ -74,8 +74,6 @@ export const fr = {
     ask: 'Poser une question à Close IA',
     recent: 'Espaces récents',
     recentDiscussions: 'Reprendre une discussion',
-    group: (name: string) => `Groupe : ${name}`,
-    groups: (names: string) => `Groupes : ${names}`,
     seeAll: 'Tout voir',
     camera: 'Ouvrir l’assistance caméra',
     notifications: 'Notifications',
@@ -107,6 +105,8 @@ export const fr = {
     home: 'Accueil',
     spaces: 'Mes espaces',
     conversations: 'Conversations',
+    reports: 'Mes signalements',
+    newReplies: (count: number) => (count === 1 ? '1 réponse' : `${count} réponses`),
     history: 'Historique',
     profile: 'Profil',
     offline: 'Hors ligne et synchronisation',
@@ -420,6 +420,22 @@ export const fr = {
     failedToast: 'Certaines questions n’ont pas pu partir. Réessayez dans un instant.',
   },
 
+  reports: {
+    title: 'Mes signalements',
+    pending: 'Signalement en attente',
+    handled: 'Vérifié par l’administration',
+    handledOn: (date: string) => `Traité · ${date}`,
+    already: 'Vous avez déjà signalé cette réponse.',
+    remove: 'Supprimer ce signalement',
+    removeTitle: 'Supprimer ce signalement ?',
+    removeMessage: 'Il disparaîtra de votre liste. La réponse de l’administration restera visible dans la conversation.',
+    removeConfirm: 'Supprimer',
+    removed: 'Signalement supprimé',
+    loadError: 'Impossible de charger vos signalements. Vérifiez votre connexion.',
+    emptyTitle: 'Aucun signalement',
+    emptyMessage: 'Touchez « Signaler » sous une réponse incorrecte. La réponse de l’administration apparaîtra ici.',
+  },
+
   report: {
     title: 'Signaler cette réponse',
     close: 'Fermer',
@@ -632,12 +648,21 @@ export const fr = {
     },
     visibility: {
       school: 'École',
+      groups: 'Groupes',
       private: 'Privé',
     },
     detail: {
       importAction: 'Importer',
       back: 'Retour aux espaces',
     },
+  },
+
+  groups: {
+    mine: 'Mes groupes',
+    all: 'Tous',
+    label: (names: string) => `Groupes : ${names}`,
+    empty: (name: string) => `Aucun espace pour le groupe « ${name} » pour le moment.`,
+    none: 'Vous n’appartenez à aucun groupe.',
   },
 
   dates: {

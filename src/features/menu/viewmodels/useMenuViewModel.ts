@@ -1,4 +1,5 @@
 import { useAuth } from '@/features/auth';
+import { useNewReportReplies } from '@/features/chat/viewmodels/useNewReportReplies';
 import { useConnectionStatus } from '@/features/connection';
 import { useOutboxCounts } from '@/features/offline/viewmodels/useOffline';
 import { useStrings } from '@/i18n';
@@ -24,10 +25,20 @@ export function useMenuViewModel() {
   const outbox = useOutboxCounts();
   const pendingSync = outbox.questions + outbox.actions;
 
+  const newReplies = useNewReportReplies();
+
   const items: MenuItem[] = [
     { key: 'home', label: t.menu.home, icon: 'home-outline', href: routes.home, active: pathname === '/home' },
     { key: 'spaces', label: t.menu.spaces, icon: 'folder-open-outline', href: routes.spaces, active: pathname.startsWith('/spaces') },
     { key: 'conversations', label: t.menu.conversations, icon: 'chatbubbles-outline', href: routes.conversations, active: pathname.startsWith('/conversations') },
+    {
+      key: 'reports',
+      label: t.menu.reports,
+      icon: 'flag-outline',
+      href: routes.reports,
+      active: pathname.startsWith('/reports'),
+      badge: newReplies > 0 ? t.menu.newReplies(newReplies) : undefined,
+    },
     { key: 'history', label: t.menu.history, icon: 'time-outline', href: routes.history, active: false },
     { key: 'profile', label: t.menu.profile, icon: 'person-outline', href: routes.profile, active: pathname.startsWith('/profile') },
     {

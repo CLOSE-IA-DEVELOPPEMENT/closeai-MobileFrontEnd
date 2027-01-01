@@ -1,4 +1,5 @@
 import type { Space } from '@/features/spaces/models/space.type';
+import { parseGroupNames } from '@/shared/utils/groupNames';
 import { db, transaction } from '../db/database';
 import { unindexWhere } from './search';
 
@@ -12,6 +13,7 @@ type Row = {
   document_count: number | null;
   processing_count: number | null;
   offline: number;
+  groups_json: string | null;
 };
 
 const toSpace = (row: Row): Space => ({
@@ -19,10 +21,11 @@ const toSpace = (row: Row): Space => ({
   name: row.name,
   description: row.description,
   language: row.language === 'en' ? 'en' : 'fr',
-  visibility: row.visibility === 'private' ? 'private' : 'school',
+  visibility: row.visibility === 'private' || row.visibility === 'groups' ? row.visibility : 'school',
   createdAt: row.created_at,
   documentCount: row.document_count,
   processingCount: row.processing_count,
+  groups: parseGroupNames(row.groups_json),
   availableOffline: row.offline === 1,
 });
 
@@ -35,12 +38,13 @@ export async function saveSpaces(spaces: Space[]): Promise<{ removedFileUris: st
     const keep = spaces.map((space) => space.id);
     for (const [position, space] of spaces.entries()) {
       await tx.run(
-        `INSERT INTO spaces(id, name, description, language, visibility, created_at, document_count, processing_count, position)
-         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO spaces(id, name, description, language, visibility, created_at, document_count, processing_count, position, groups_json)
+         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            name = excluded.name, description = excluded.description, language = excluded.language,
            visibility = excluded.visibility, document_count = excluded.document_count,
-           processing_count = excluded.processing_count, position = excluded.position`,
+           processing_count = excluded.processing_count, position = excluded.position,
+           groups_json = excluded.groups_json`,
         [
           space.id,
           space.name,
@@ -51,6 +55,7 @@ export async function saveSpaces(spaces: Space[]): Promise<{ removedFileUris: st
           space.documentCount,
           space.processingCount,
           position,
+          JSON.stringify(space.groups ?? []),
         ],
       );
     }
