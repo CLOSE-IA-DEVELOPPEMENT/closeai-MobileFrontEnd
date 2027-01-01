@@ -2,7 +2,7 @@ import axios from 'axios';
 import { Linking, Platform } from 'react-native';
 import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
 import { DEMO_PLACES } from '../data/demoCampus';
-import { sceneViewerIntent, type Model3D } from '../data/models3d';
+import { sceneViewerUrl, type Model3D } from '../data/models3d';
 import type { ArPlace, ScanResult } from '../models/ar.types';
 
 export type ScanError = 'offline' | 'network' | 'server' | 'unknown';
@@ -94,7 +94,7 @@ export function findPlace(places: ArPlace[], code: string): ArPlace | null {
 export async function openModelInAr(model: Model3D, title: string): Promise<'opened' | 'unsupported' | 'failed'> {
   if (Platform.OS !== 'android') return 'unsupported';
   try {
-    await Linking.openURL(sceneViewerIntent(model.url, title));
+    await Linking.openURL(sceneViewerUrl(model.url, title));
     return 'opened';
   } catch {
     return 'failed';

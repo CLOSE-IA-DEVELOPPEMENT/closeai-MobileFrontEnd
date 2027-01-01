@@ -39,7 +39,15 @@ export const routes = {
     },
   }),
 
-  assistanceAR: '/ar',
+  // Scan de documents, codes QR, guide des lieux et objets 3D.
+  scannerAR: '/ar',
+  // Assistance sur un équipement : QR code, étapes, preuves et intervention.
+  assistanceAR: '/assistance',
+  assistanceHistory: '/assistance/history',
+  assistance: (spaceId: string, equipmentId?: string): Href => ({
+    pathname: '/assistance/[spaceId]',
+    params: equipmentId ? { spaceId, equipmentId } : { spaceId },
+  }),
   profile: '/profile',
   search: '/search',
   conversations: '/conversations',

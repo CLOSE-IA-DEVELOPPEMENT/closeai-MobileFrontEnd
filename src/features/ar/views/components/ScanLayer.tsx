@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   hintText: { color: OVERLAY.text, textAlign: 'center' },
   shutterOuter: { width: 74, height: 74, borderRadius: 37, backgroundColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#FFFFFF' },
-  centerOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+  centerOverlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   analyzing: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.xl },
   row: { flexDirection: 'row', gap: 8 },
   photo: { flex: 0.42 },

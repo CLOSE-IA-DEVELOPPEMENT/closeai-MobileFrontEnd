@@ -1,13 +1,17 @@
+import { parseEquipmentCode } from '@/features/assistance/utils/equipmentCode';
+
 // Contenu des codes QR collés dans l'établissement.
 //   closeia://place/<code>                      un lieu (salle, bureau…) : « vous êtes ici »
 //   closeia://doc/<spaceId>/<documentId>?name=&kind=pdf|image   ouvre un document
 //   closeia://ask?q=<question>&space=<spaceId>  pose une question à l'assistant
+//   closeia:equipment:<id>                      un équipement : étapes, preuves, intervention
 //   https://…                                   un lien
 // Tout autre texte est affiché tel quel.
 export type ArPayload =
   | { type: 'place'; code: string }
   | { type: 'document'; spaceId: string; documentId: string; name: string; kind: 'pdf' | 'image' }
   | { type: 'ask'; question: string; spaceId: string | null }
+  | { type: 'equipment'; equipmentId: string }
   | { type: 'link'; url: string }
   | { type: 'text'; text: string };
 
@@ -33,6 +37,8 @@ function parseQuery(query: string): Record<string, string> {
 
 export function parseArPayload(raw: string): ArPayload {
   const value = (raw ?? '').trim();
+  const equipmentId = parseEquipmentCode(value);
+  if (equipmentId) return { type: 'equipment', equipmentId };
   if (value.toLowerCase().startsWith(SCHEME)) {
     const body = value.slice(SCHEME.length);
     const [path, query = ''] = body.split('?');

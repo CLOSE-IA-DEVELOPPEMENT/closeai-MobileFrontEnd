@@ -15,14 +15,9 @@ export const MODELS_3D: Model3D[] = [
   { key: 'duck', url: `${BASE}/Duck/glTF-Binary/Duck.glb`, icon: 'water-outline' },
 ];
 
-// Lien qui ouvre la visionneuse « Scene Viewer » de Google (réalité augmentée via ARCore).
+// Lien de la visionneuse « Scene Viewer » de Google (réalité augmentée via ARCore).
+// Android le confie à l'application Google. React Native ne sait pas ouvrir la forme « intent:// ».
 // Sans ARCore, la visionneuse affiche simplement l'objet en 3D.
-export function sceneViewerIntent(url: string, title: string): string {
-  const query = `file=${encodeURIComponent(url)}&mode=ar_preferred&title=${encodeURIComponent(title)}`;
-  const fallback = encodeURIComponent(`https://arvr.google.com/scene-viewer/1.0?${query}`);
-  return (
-    `intent://arvr.google.com/scene-viewer/1.0?${query}#Intent;scheme=https;` +
-    `package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;` +
-    `S.browser_fallback_url=${fallback};end;`
-  );
+export function sceneViewerUrl(url: string, title: string): string {
+  return `https://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(url)}&mode=ar_preferred&title=${encodeURIComponent(title)}`;
 }

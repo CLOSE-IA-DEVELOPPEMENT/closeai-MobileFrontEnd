@@ -34,7 +34,7 @@ export function HomeScreen() {
         photo={vm.photo}
         connection={vm.connection}
         onMenu={openMenu}
-        onCamera={() => router.push(routes.assistanceAR)}
+        onCamera={() => router.push(routes.scannerAR)}
         onNotifications={() => router.push(routes.notifications)}
         unreadNotifications={unread}
         onProfile={() => router.push(routes.profile)}

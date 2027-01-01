@@ -9,6 +9,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ArMode } from '../../models/ar.types';
 import { loadCamera } from '../../services/nativeModules';
+import { findPlace } from '../../services/arService';
+import { parseArPayload } from '../../utils/payload';
 import { useArSession } from '../../viewmodels/useArSession';
 import { OVERLAY } from '../components/ArOverlay';
 import { CodeLayer } from '../components/CodeLayer';
@@ -65,7 +67,7 @@ function Stage({ cam }: { cam: NonNullable<ReturnType<typeof loadCamera>> }) {
   const params = useLocalSearchParams<{ mode?: string }>();
   const initial = MODES.includes(params.mode as ArMode) ? (params.mode as ArMode) : 'scan';
   const session = useArSession(initial);
-  const { mode, setMode } = session;
+  const { mode, setMode, places, destination, arriveAt } = session;
   const [permission, requestPermission] = cam.useCameraPermissions();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const cameraRef = useRef<any>(null);
@@ -95,8 +97,20 @@ function Stage({ cam }: { cam: NonNullable<ReturnType<typeof loadCamera>> }) {
     const now = Date.now();
     if (!data || (data === lastScan.current.value && now - lastScan.current.at < 2000)) return;
     lastScan.current = { value: data, at: now };
-    setCode(data);
-  }, []);
+    if (mode !== 'guide') {
+      setCode(data);
+      return;
+    }
+    // Pendant le guidage, le code d'un lieu recale la position sans quitter l'écran.
+    const payload = parseArPayload(data);
+    const place = payload.type === 'place' ? findPlace(places, payload.code) : null;
+    if (!place) {
+      showToast(payload.type === 'place' ? t.ar.code.placeNotFound : t.ar.code.unknown);
+      return;
+    }
+    showToast(place.id === destination?.id ? t.ar.guide.arrived : t.ar.code.youAreHere(place.name));
+    arriveAt(place);
+  }, [mode, places, destination?.id, arriveAt, showToast, t]);
 
   if (!permission) return <Shell />;
   if (!permission.granted) {

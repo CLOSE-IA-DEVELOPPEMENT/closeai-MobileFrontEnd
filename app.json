@@ -61,6 +61,15 @@
       "@react-native-google-signin/google-signin",
       "expo-secure-store",
       "react-native-blob-util",
+      [
+        "@reactvision/react-viro",
+        {
+          "telemetry": false,
+          "android": {
+            "xRMode": ["AR"]
+          }
+        }
+      ],
       "expo-sharing",
       "@config-plugins/react-native-pdf",
       "expo-sqlite",

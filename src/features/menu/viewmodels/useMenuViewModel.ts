@@ -68,7 +68,14 @@ export function useMenuViewModel() {
     label: t.menu.ar,
     icon: 'scan-outline',
     href: routes.assistanceAR,
-    active: pathname.startsWith('/ar'),
+    active: pathname.startsWith('/assistance'),
+  };
+  const scannerItem: MenuItem = {
+    key: 'scanner',
+    label: t.menu.scanner,
+    icon: 'camera-outline',
+    href: routes.scannerAR,
+    active: pathname === '/ar',
   };
 
   return {
@@ -80,6 +87,7 @@ export function useMenuViewModel() {
     connection,
     items,
     arItem,
+    scannerItem,
     version: Constants.expoConfig?.version ?? '',
   };
 }

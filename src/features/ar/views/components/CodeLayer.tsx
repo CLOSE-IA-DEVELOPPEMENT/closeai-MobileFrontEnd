@@ -1,4 +1,6 @@
 import { logActivity } from '@/features/history/services/activityLog';
+import { assistanceErrorKind, type Equipment } from '@/features/assistance/models/assistance.type';
+import { getEquipment } from '@/features/assistance/services/assistanceService';
 import { copyToClipboard } from '@/features/chat/services/clipboardService';
 import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
@@ -6,7 +8,7 @@ import { AppText } from '@/shared/ui';
 import { radius, spacing } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import type { ArPlace } from '../../models/ar.types';
 import { findPlace } from '../../services/arService';
@@ -29,9 +31,34 @@ export function CodeLayer({ raw, places, onArrive, onGuide, onReset, onToast }: 
   const payload = useMemo(() => (raw ? parseArPayload(raw) : null), [raw]);
   const place = payload?.type === 'place' ? findPlace(places, payload.code) : null;
 
+  const equipmentId = payload?.type === 'equipment' ? payload.equipmentId : null;
+  const [equipment, setEquipment] = useState<Equipment | null>(null);
+  const [equipmentError, setEquipmentError] = useState<string | null>(null);
+
+  // La fiche donne le nom à afficher et l'espace où l'ouvrir ; le serveur vérifie le droit d'accès.
+  useEffect(() => {
+    if (!equipmentId) return;
+    let active = true;
+    getEquipment(equipmentId)
+      .then((found) => {
+        if (!active) return;
+        setEquipment(found);
+        void logActivity({ kind: 'qr', title: found.name.slice(0, 80), subtitle: t.history.kinds.qr, target: { type: 'qr', payload: raw ?? '' } });
+      })
+      .catch((error) => {
+        if (active) setEquipmentError(t.assistance.notices[assistanceErrorKind(error)]);
+      });
+    return () => {
+      active = false;
+      setEquipment(null);
+      setEquipmentError(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [equipmentId]);
+
   // Une fois par code : position de l'élève et trace dans l'historique.
   useEffect(() => {
-    if (!raw || !payload) return;
+    if (!raw || !payload || payload.type === 'equipment') return;
     if (payload.type === 'place' && place) onArrive(place);
     const title =
       payload.type === 'place' ? (place?.name ?? payload.code) : payload.type === 'document' ? payload.name : payload.type === 'ask' ? payload.question : payload.type === 'link' ? payload.url : payload.text;
@@ -101,6 +128,17 @@ export function CodeLayer({ raw, places, onArrive, onGuide, onReset, onToast }: 
         onPress={() => router.push({ pathname: '/conversations/[id]', params: { id: 'new', q: payload.question, ...(payload.spaceId ? { spaceId: payload.spaceId } : {}) } })}
       />
     );
+  } else if (payload.type === 'equipment') {
+    icon = equipmentError ? 'alert-circle-outline' : 'construct-outline';
+    title = equipment?.name ?? equipmentError ?? t.assistance.loading;
+    body = equipment ? [equipment.location, equipment.description].filter(Boolean).join(' · ') || null : null;
+    actions = equipment ? (
+      <OverlayButton
+        label={t.ar.code.openEquipment}
+        icon="open-outline"
+        onPress={() => router.push(routes.assistance(equipment.spaceId, equipment.id))}
+      />
+    ) : null;
   } else if (payload.type === 'link') {
     icon = 'link-outline';
     title = payload.url;
