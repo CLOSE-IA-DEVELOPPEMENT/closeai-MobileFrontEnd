@@ -50,7 +50,12 @@ export function SpacePickerSheet({ visible, currentSpaceId, onClose, onPick }: P
       ) : null}
       <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
         {(spaces ?? []).map((space) => (
-          <SheetRow key={space.id} label={space.name} onPress={() => onPick(space.id, space.name)}>
+          <SheetRow
+            key={space.id}
+            label={space.name}
+            detail={space.groups?.length ? t.groups.label(space.groups.join(', ')) : undefined}
+            onPress={() => onPick(space.id, space.name)}
+          >
             {check(currentSpaceId === space.id)}
           </SheetRow>
         ))}

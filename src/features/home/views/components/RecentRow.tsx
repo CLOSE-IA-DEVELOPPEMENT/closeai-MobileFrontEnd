@@ -15,7 +15,7 @@ export function RecentRow({ space, tone, onPress }: Props) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
   const palette = colors.folder[tone];
-  const details = spaceDetailsLine(space);
+  const details = spaceDetailsLine(space, { showGroups: false });
 
   return (
     <Pressable

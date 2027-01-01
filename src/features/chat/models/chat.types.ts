@@ -1,3 +1,4 @@
+import type { ReportReason } from '@/features/offline/models/offline.types';
 import type { Reference } from '@/features/references';
 
 // Conversation telle que renvoyée par GET /api/conversations (contrat d'API, section « Conversation »).
@@ -20,6 +21,25 @@ export type MessageStatus =
   | 'insufficient'
   | 'error';
 
+// Signalement d'une réponse et, une fois traité, message de l'administration.
+export type MessageReport = {
+  status: 'pending' | 'handled';
+  reason: ReportReason | null;
+  comment: string | null;
+  reportedAt: string;
+  reply: string | null;
+  handledAt: string | null;
+  // Retiré de « Mes signalements » ; la correction reste visible dans la conversation.
+  hidden?: boolean;
+};
+
+// Élément de « Mes signalements ».
+export type ReportedAnswer = Message & {
+  report: MessageReport;
+  question: string | null;
+  conversationTitle: string | null;
+};
+
 export type Message = {
   id: string;
   conversationId: string;
@@ -29,6 +49,8 @@ export type Message = {
   references: Reference[];
   // Réponse enregistrée par l'utilisateur (absent = inconnu).
   saved?: boolean;
+  // null = jamais signalée (absent = inconnu).
+  report?: MessageReport | null;
   createdAt: string;
 };
 

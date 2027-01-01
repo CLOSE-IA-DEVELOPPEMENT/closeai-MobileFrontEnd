@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { ChatMessage } from '../../models/chatState';
 import { MessageActions } from './MessageActions';
 import { MessageText } from './MessageText';
+import { ReportStatus } from './ReportStatus';
 import { StreamingDots } from './StreamingDots';
 import { formatClock } from '../../utils/groupByDate';
 
@@ -151,6 +152,8 @@ function AssistantBubble({
             {formatClock(message.createdAt)}
           </AppText>
         ) : null}
+
+        {message.report ? <ReportStatus report={message.report} /> : null}
 
         {finished && !insufficient ? (
           <MessageActions

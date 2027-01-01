@@ -18,6 +18,8 @@ export type DocumentItem = {
   version?: string | null;
   // Le fichier est gardé sur le téléphone.
   availableOffline?: boolean;
+  // Noms de mes groupes auxquels ce document est destiné (vide : toute l'école ou document privé).
+  groups?: string[];
 };
 
 // Un document « disponible » ou « en erreur » ne changera plus de statut :

@@ -77,8 +77,6 @@ export const en: Strings = {
     ask: 'Ask Close IA a question',
     recent: 'Recent spaces',
     recentDiscussions: 'Resume a discussion',
-    group: (name) => `Group: ${name}`,
-    groups: (names) => `Groups: ${names}`,
     seeAll: 'See all',
     camera: 'Open camera assistance',
     notifications: 'Notifications',
@@ -110,6 +108,8 @@ export const en: Strings = {
     home: 'Home',
     spaces: 'My spaces',
     conversations: 'Conversations',
+    reports: 'My reports',
+    newReplies: (count) => (count === 1 ? '1 reply' : `${count} replies`),
     history: 'History',
     notifications: 'Notifications',
     profile: 'Profile',
@@ -418,6 +418,22 @@ export const en: Strings = {
     failedToast: 'Some questions could not be sent. Try again in a moment.',
   },
 
+  reports: {
+    title: 'My reports',
+    pending: 'Report pending',
+    handled: 'Checked by the administration',
+    handledOn: (date) => `Handled · ${date}`,
+    already: 'You have already reported this answer.',
+    remove: 'Delete this report',
+    removeTitle: 'Delete this report?',
+    removeMessage: 'It will disappear from your list. The administration’s reply will stay visible in the conversation.',
+    removeConfirm: 'Delete',
+    removed: 'Report deleted',
+    loadError: 'Unable to load your reports. Check your connection.',
+    emptyTitle: 'No reports',
+    emptyMessage: 'Tap “Report” under an incorrect answer. The administration’s reply will appear here.',
+  },
+
   report: {
     title: 'Report this answer',
     close: 'Close',
@@ -623,12 +639,21 @@ export const en: Strings = {
     },
     visibility: {
       school: 'School',
+      groups: 'Groups',
       private: 'Private',
     },
     detail: {
       importAction: 'Import',
       back: 'Back to spaces',
     },
+  },
+
+  groups: {
+    mine: 'My groups',
+    all: 'All',
+    label: (names) => `Groups: ${names}`,
+    empty: (name) => `No space for the “${name}” group yet.`,
+    none: 'You do not belong to any group.',
   },
 
   dates: {

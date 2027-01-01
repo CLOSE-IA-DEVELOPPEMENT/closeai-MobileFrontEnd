@@ -1,5 +1,5 @@
 export type SpaceLanguage = 'fr' | 'en';
-export type SpaceVisibility = 'school' | 'private';
+export type SpaceVisibility = 'school' | 'groups' | 'private';
 export type FolderTone = 'bordeaux' | 'orange' | 'jaune' | 'brun';
 
 
@@ -13,6 +13,8 @@ export type Space = {
   
   documentCount: number | null;
   processingCount: number | null;
+  // Noms de mes groupes qui donnent accès à des documents de cet espace.
+  groups?: string[];
   // Les documents de cet espace sont gardés sur le téléphone (lisibles sans réseau).
   availableOffline?: boolean;
 };

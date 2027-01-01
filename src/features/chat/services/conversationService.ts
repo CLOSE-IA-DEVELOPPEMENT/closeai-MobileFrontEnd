@@ -3,12 +3,15 @@ import { isOnline } from '@/features/connection/services/connectionStore';
 import {
   createLocalConversation as createLocalConversationRow,
   deleteLocalConversation,
+  forgetReportsExcept,
   getLocalConversation,
   listLocalConversations,
   listLocalMessages,
+  listLocalReports,
   listLocalSaved,
   localOnlyConversations,
   patchLocalConversation,
+  reportsWaitingToHide,
   resolveConversationId,
   saveConversations,
   saveMessages,
@@ -23,7 +26,9 @@ import {
   type ChatError,
   type Conversation,
   type Message,
+  type MessageReport,
   type Page,
+  type ReportedAnswer,
 } from '../models/chat.types';
 
 // Données simulées : chargées seulement en développement, jamais dans l'application publiée.
@@ -53,6 +58,20 @@ function mapConversation(raw: Raw): Conversation {
   };
 }
 
+function mapReport(value: unknown): MessageReport | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const raw = value as Raw;
+  return {
+    status: raw.status === 'handled' ? 'handled' : 'pending',
+    reason: asString(raw.reason) as MessageReport['reason'],
+    comment: asString(raw.comment),
+    reportedAt: asString(raw.reportedAt) ?? new Date(0).toISOString(),
+    reply: asString(raw.reply),
+    handledAt: asString(raw.handledAt),
+    hidden: raw.hidden === true,
+  };
+}
+
 function mapMessage(raw: Raw): Message {
   const status = ['done', 'insufficient', 'error'].includes(String(raw.status))
     ? (raw.status as Message['status'])
@@ -71,6 +90,8 @@ function mapMessage(raw: Raw): Message {
       : [],
     createdAt: asString(raw.createdAt) ?? new Date(0).toISOString(),
     ...(typeof raw.saved === 'boolean' ? { saved: raw.saved } : {}),
+    // Absent : ancien serveur, on ne touche pas à ce que le téléphone connaît.
+    ...('report' in raw ? { report: mapReport(raw.report) } : {}),
   };
 }
 
@@ -370,6 +391,30 @@ export async function listSavedMessages(params: ListParams = {}): Promise<Page<M
       const page = await fromPhone(0);
       if (page.items.length > 0) return page;
     }
+    throw failure;
+  }
+}
+
+// GET /api/messages/reported : mes signalements, du plus récent au plus ancien (100 au plus).
+// Réseau d'abord ; sans réseau, ceux gardés sur le téléphone.
+export async function listMyReports(): Promise<ReportedAnswer[]> {
+  if (!isApiConfigured) return [];
+  if (!isOnline()) return listLocalReports();
+  try {
+    const { data } = await httpClient.get<{ items?: Raw[] }>('/messages/reported');
+    const waiting = new Set((await quietly(reportsWaitingToHide())) ?? []);
+    const items = (data.items ?? []).flatMap((raw) => {
+      const report = mapReport(raw.report);
+      return report && !waiting.has(String(raw.id))
+        ? [{ ...mapMessage(raw), report, question: asString(raw.question), conversationTitle: asString(raw.conversationTitle) }]
+        : [];
+    });
+    for (const item of items) await quietly(saveMessages(item.conversationId, [item]));
+    await quietly(forgetReportsExcept(items.map((item) => item.id)));
+    return items;
+  } catch (error) {
+    const failure = toChatError(error);
+    if (failure.kind === 'network') return listLocalReports();
     throw failure;
   }
 }

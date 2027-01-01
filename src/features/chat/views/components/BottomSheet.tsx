@@ -32,12 +32,15 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
 
 export function SheetRow({
   label,
+  detail,
   icon,
   onPress,
   danger = false,
   children,
 }: {
   label: string;
+  // Précision affichée sous le libellé (ex. groupes de l'espace).
+  detail?: string;
   icon?: ReactNode;
   onPress: () => void;
   danger?: boolean;
@@ -48,13 +51,20 @@ export function SheetRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={detail ? `${label}, ${detail}` : label}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       {icon}
-      <AppText variant="button" style={[styles.rowText, danger && styles.danger]}>
-        {label}
-      </AppText>
+      <View style={styles.rowText}>
+        <AppText variant="button" style={[styles.rowLabel, danger && styles.danger]}>
+          {label}
+        </AppText>
+        {detail ? (
+          <AppText variant="caption" style={styles.rowDetail} numberOfLines={1}>
+            {detail}
+          </AppText>
+        ) : null}
+      </View>
       {children}
     </Pressable>
   );
@@ -88,7 +98,9 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
   },
-  rowText: { flex: 1, textAlign: 'left' },
+  rowText: { flex: 1 },
+  rowLabel: { textAlign: 'left' },
+  rowDetail: { textAlign: 'left', color: colors.textSecondary },
   pressed: { backgroundColor: colors.surfaceTint },
   danger: { color: colors.danger },
 });

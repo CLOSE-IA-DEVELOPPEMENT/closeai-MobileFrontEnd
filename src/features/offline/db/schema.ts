@@ -158,6 +158,19 @@ export const MIGRATIONS: Migration[] = [
       `CREATE INDEX IF NOT EXISTS idx_activity_created ON activity(created_at DESC)`,
     ],
   },
+
+  // ---- v4 : signalement d'une réponse et message de l'administration ----
+  {
+    statements: ['ALTER TABLE messages ADD COLUMN report_json TEXT'],
+  },
+
+  // ---- v5 : groupes qui donnent accès aux espaces et aux documents ----
+  {
+    statements: [
+      'ALTER TABLE spaces ADD COLUMN groups_json TEXT',
+      'ALTER TABLE documents ADD COLUMN groups_json TEXT',
+    ],
+  },
 ];
 
 // Tables vidées quand un autre compte se connecte sur le même téléphone.

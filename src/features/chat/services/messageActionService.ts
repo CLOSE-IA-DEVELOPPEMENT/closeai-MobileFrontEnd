@@ -1,5 +1,5 @@
 import { isOnline } from '@/features/connection/services/connectionStore';
-import { setLocalSaved } from '@/features/offline/repositories/chat';
+import { hideLocalReport, setLocalReport, setLocalSaved } from '@/features/offline/repositories/chat';
 import { enqueueAction } from '@/features/offline/repositories/outbox';
 import type { ReportPayload } from '@/features/offline/models/offline.types';
 import { notifyOutboxChanged } from '@/features/offline/services/outboxStore';
@@ -10,7 +10,7 @@ import { isAxiosError } from 'axios';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const mock: typeof import('../mocks/conversationMock') | null = __DEV__ ? require('../mocks/conversationMock') : null;
 
-import { createChatError, type ChatError } from '../models/chat.types';
+import { createChatError, type ChatError, type MessageReport } from '../models/chat.types';
 
 function toChatError(error: unknown): ChatError {
   if (isAxiosError(error)) {
@@ -44,11 +44,19 @@ export async function sendUnsave(messageId: string): Promise<void> {
   }
 }
 
-// POST /api/messages/:id/report. Le motif et le commentaire accompagnent la demande ;
-// le serveur actuel ne les lit pas encore (il enregistre seulement le signalement).
+// POST /api/messages/:id/report. Le motif et le commentaire sont lus par l'administration.
 export async function sendReport(messageId: string, payload?: ReportPayload): Promise<void> {
   try {
     await httpClient.post(`/messages/${encodeURIComponent(messageId)}/report`, payload ?? {});
+  } catch (error) {
+    throw toChatError(error);
+  }
+}
+
+// DELETE /api/messages/:id/report : retire un signalement traité de « Mes signalements ».
+export async function sendHideReport(messageId: string): Promise<void> {
+  try {
+    await httpClient.delete(`/messages/${encodeURIComponent(messageId)}/report`);
   } catch (error) {
     throw toChatError(error);
   }
@@ -123,13 +131,41 @@ export async function unsaveMessage(messageId: string): Promise<ActionResult> {
   }
 }
 
+// Signalement tel qu'il s'affiche avant la réponse de l'administration.
+export const newReport = (payload: ReportPayload): MessageReport => ({
+  status: 'pending',
+  reason: payload.reason,
+  comment: payload.comment || null,
+  reportedAt: new Date().toISOString(),
+  reply: null,
+  handledAt: null,
+});
+
 export async function reportMessage(messageId: string, payload: ReportPayload): Promise<ActionResult> {
   if (!isApiConfigured) return { queued: false };
-  return withQueue(
+  const result = await withQueue(
     () => sendReport(messageId, payload),
     async () => {
       await enqueueAction('report', messageId, payload);
       notifyOutboxChanged();
     },
   );
+  await quietly(setLocalReport(messageId, newReport(payload)));
+  return result;
+}
+
+export async function hideReport(messageId: string): Promise<ActionResult> {
+  await quietly(hideLocalReport(messageId, true));
+  try {
+    return await withQueue(
+      () => sendHideReport(messageId),
+      async () => {
+        await enqueueAction('hide_report', messageId);
+        notifyOutboxChanged();
+      },
+    );
+  } catch (error) {
+    await quietly(hideLocalReport(messageId, false)); // refus du serveur : il revient dans la liste
+    throw error;
+  }
 }
