@@ -73,7 +73,6 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  pressed: { opacity: 0.75 },
   icon: {
     width: 44,
     height: 44,

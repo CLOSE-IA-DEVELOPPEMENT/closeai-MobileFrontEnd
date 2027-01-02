@@ -308,7 +308,7 @@ export function ChatScreen({ conversationId, initialSpaceId, initialQuestion = n
                       </AppText>
                     )}
                   </Pressable>
-                ) : null
+                ) : undefined
               }
               contentContainerStyle={styles.list}
               onScroll={onScroll}

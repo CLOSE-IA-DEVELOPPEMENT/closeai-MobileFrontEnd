@@ -2,7 +2,7 @@
   "expo": {
     "name": "Close IA",
     "slug": "DevMobile",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "devmobile",
@@ -49,8 +49,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Close IA accède à vos photos uniquement pour importer vos documents.",
-          "cameraPermission": "Close IA utilise l’appareil photo uniquement pour photographier vos documents."
+          "photosPermission": "Close IA accède à vos photos pour importer vos documents et choisir votre photo de profil.",
+          "cameraPermission": "Close IA utilise l’appareil photo pour photographier vos documents et votre photo de profil."
         }
       ],
       "expo-image",
@@ -101,15 +101,15 @@
         }
       },
       "eas": {
-        "projectId": "051f9d80-7bf6-4ace-b330-8acb422204ec"
+        "projectId": "6a54e04d-2f80-430a-bf74-0e8bd09678f1"
       }
     },
-    "owner": "ruchnelle",
+    "owner": "dossivil-2",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/051f9d80-7bf6-4ace-b330-8acb422204ec"
+      "url": "https://u.expo.dev/6a54e04d-2f80-430a-bf74-0e8bd09678f1"
     }
   }
 }

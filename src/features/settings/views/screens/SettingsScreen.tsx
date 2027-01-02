@@ -1,4 +1,5 @@
 import { useDrawer } from '@/features/menu';
+import { ProfilePhotoEditor } from '@/features/profile';
 import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, Screen, ScreenHeader } from '@/shared/ui';
@@ -44,6 +45,10 @@ export function SettingsScreen() {
     <Screen edges={['left', 'right']}>
       <ScreenHeader title={t.settings.title} onMenu={openMenu} menuLabel={t.settings.menu} />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <SettingsSection title={t.profilePhoto.title}>
+          <ProfilePhotoEditor />
+        </SettingsSection>
+
         <SettingsSection title={t.settings.appearance}>
           <SettingsLabel>{t.settings.theme}</SettingsLabel>
           <View style={styles.tiles} accessibilityRole="radiogroup">

@@ -5,12 +5,14 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import type { AuthUser } from '../models/auth.user';
 import { isAuthError, type AuthErrorKind } from '../models/auth.errors';
 import {
+  getAccessToken,
   isApiConfigured,
   setAccessToken,
   setUnauthorizedHandler,
@@ -21,7 +23,7 @@ import {
   verifySessionWithBackend,
 } from '../services/authService';
 import { signOutGoogle } from '../services/googleSignInService';
-import { clearSession, loadLastLogin, loadSession, saveLastLogin } from '../services/sessionStore';
+import { clearSession, loadLastLogin, loadSession, saveLastLogin, saveSession } from '../services/sessionStore';
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -33,6 +35,8 @@ type AuthContextValue = {
   signOut: () => void;
   /** Relit le profil sur le serveur (rôle, groupes…). Silencieux : une erreur réseau ne déconnecte pas. */
   refreshProfile: () => Promise<void>;
+  /** Affiche et enregistre le profil renvoyé par le serveur après une modification (ex. photo). */
+  updateUser: (user: AuthUser) => Promise<void>;
   /** Date ISO de l'ouverture de la session en cours (ou de la dernière connue). */
   lastLoginAt: string | null;
   /** Le jeton a expiré ou a été révoqué : l'écran reste affiché, une fenêtre propose de se reconnecter. */
@@ -140,6 +144,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const currentUserId = useRef<string | null>(null);
+  useEffect(() => {
+    currentUserId.current = user?.id ?? null;
+  }, [user]);
+
+  const updateUser = useCallback(async (next: AuthUser) => {
+    // Déconnexion ou changement de compte pendant l'envoi : ce profil n'est plus le bon.
+    if (currentUserId.current !== next.id) return;
+    setUser(next);
+    const accessToken = getAccessToken();
+    if (!accessToken) return;
+    try {
+      await saveSession({ accessToken, user: next });
+    } catch {
+      // Le profil sera relu sur le serveur au prochain démarrage.
+    }
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -165,6 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void signOutGoogle();
       },
       refreshProfile,
+      updateUser,
       lastLoginAt,
       sessionExpired,
       confirmSessionExpired: () => {
@@ -177,7 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accessChanged,
       dismissAccessChanged: () => setAccessChanged(false),
     }),
-    [user, isReady, authError, refreshProfile, lastLoginAt, sessionExpired, accessChanged],
+    [user, isReady, authError, refreshProfile, updateUser, lastLoginAt, sessionExpired, accessChanged],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
