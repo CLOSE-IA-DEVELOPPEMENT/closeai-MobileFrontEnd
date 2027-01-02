@@ -15,7 +15,7 @@ const BACKEND_CODES: Record<string, AuthErrorKind> = {
   GOOGLE_WORKSPACE_REQUIRED: 'domain_not_allowed',
   EMAIL_DOMAIN_UNKNOWN: 'domain_not_allowed',
   EMAIL_FORMAT_INVALID: 'domain_not_allowed',
-  SCHOOL_INACTIVE: 'domain_not_allowed',
+  SCHOOL_INACTIVE: 'school_inactive',
   SESSION_EXPIRED: 'session_expired',
   SESSION_REVOKED: 'session_expired',
   UNAUTHENTICATED: 'session_expired',
@@ -44,6 +44,9 @@ type SessionPayload = {
     avatarUrl?: unknown;
     roles?: unknown;
     schoolId?: unknown;
+    groups?: unknown;
+    group?: unknown;
+    groupName?: unknown;
   };
 };
 
@@ -57,6 +60,9 @@ type ProfilePayload = {
   roles?: unknown;
   school?: { id?: unknown; name?: unknown } | null;
   status?: unknown;
+  groups?: unknown;
+  group?: unknown;
+  groupName?: unknown;
 };
 
 function mapRole(roles: unknown): UserRole | null {
@@ -75,6 +81,26 @@ function mapRole(roles: unknown): UserRole | null {
   return null;
 }
 
+// Le serveur peut envoyer « groups: [{ id, name }] » ou « groups: ["L3 Info"] » (ou un seul « group »).
+// On ne garde que des noms non vides, sans doublon.
+function mapGroups(payload: { groups?: unknown; group?: unknown; groupName?: unknown }): string[] {
+  const names: string[] = [];
+  const add = (value: unknown) => {
+    const name =
+      typeof value === 'string'
+        ? value
+        : typeof value === 'object' && value !== null && typeof (value as { name?: unknown }).name === 'string'
+          ? (value as { name: string }).name
+          : '';
+    const trimmed = name.trim();
+    if (trimmed && !names.includes(trimmed)) names.push(trimmed);
+  };
+  if (Array.isArray(payload.groups)) payload.groups.forEach(add);
+  add(payload.group);
+  add(payload.groupName);
+  return names;
+}
+
 function mapSessionUser(payload: SessionPayload): AuthUser {
   const user = payload.user;
   if (!user || typeof user.id !== 'string' || typeof user.email !== 'string') {
@@ -87,6 +113,7 @@ function mapSessionUser(payload: SessionPayload): AuthUser {
     photo: typeof user.avatarUrl === 'string' ? user.avatarUrl : null,
     role: mapRole(user.roles),
     schoolId: typeof user.schoolId === 'string' ? user.schoolId : null,
+    groups: mapGroups(user),
   };
 }
 
@@ -111,6 +138,7 @@ function mapProfileUser(payload: ProfilePayload): AuthUser {
     role: mapRole(payload.roles),
     schoolId: typeof payload.school?.id === 'string' ? payload.school.id : null,
     schoolName: typeof payload.school?.name === 'string' ? payload.school.name : null,
+    groups: mapGroups(payload),
   };
 }
 

@@ -21,4 +21,4 @@ export function GoogleLogo({ size = 22 }: { size?: number }) {
       />
     </Svg>
   );
-}
+}

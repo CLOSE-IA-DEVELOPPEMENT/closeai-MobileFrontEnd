@@ -3,6 +3,7 @@ export type AuthErrorKind =
   | 'account_not_found'
   | 'account_suspended'
   | 'domain_not_allowed'
+  | 'school_inactive'
   | 'session_expired'
   | 'play_services'
   | 'google_config'
@@ -19,4 +20,4 @@ export function createAuthError(kind: AuthErrorKind, detail?: string): AuthError
 
 export function isAuthError(value: unknown): value is AuthError {
   return typeof value === 'object' && value !== null && 'kind' in value;
-}
+}

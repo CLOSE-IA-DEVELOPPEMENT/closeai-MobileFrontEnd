@@ -1,4 +1,4 @@
-import { colors, softShadow } from '@/themes';
+import { softShadow, useColors } from '@/themes';
 import { Image, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -9,6 +9,7 @@ type Props = {
 };
 
 export function Logo({ size = 76, disc }: Props) {
+  const colors = useColors();
   const box = disc ? size * 1.55 : size;
   const glow = box * 2.2;
   const offset = -(glow - box) / 2;

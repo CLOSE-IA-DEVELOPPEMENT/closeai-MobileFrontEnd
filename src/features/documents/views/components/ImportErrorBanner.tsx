@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { radius, spacing, statusColors } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import { MAX_FILE_SIZE_MB } from '../../config/importRules';
@@ -14,12 +14,15 @@ type Props = {
 };
 
 export function ImportErrorBanner({ kind, actionLabel, onAction }: Props) {
-  const message = fr.documents.importScreen.errors[kind].replace('{size}', String(MAX_FILE_SIZE_MB));
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
+  const message = t.documents.importScreen.errors[kind].replace('{size}', String(MAX_FILE_SIZE_MB));
 
   return (
     <View style={styles.box} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <View style={styles.row}>
-        <Ionicons name="alert-circle" size={22} color={statusColors.danger.text} />
+        <Ionicons name="alert-circle" size={22} color={colors.status.danger.text} />
         <AppText variant="caption" style={styles.message}>
           {message}
         </AppText>
@@ -29,15 +32,15 @@ export function ImportErrorBanner({ kind, actionLabel, onAction }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   box: {
     gap: spacing.xs,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: statusColors.danger.background,
+    backgroundColor: colors.status.danger.background,
     borderLeftWidth: 4,
-    borderLeftColor: statusColors.danger.text,
+    borderLeftColor: colors.status.danger.text,
   },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  message: { flex: 1, color: statusColors.danger.text },
+  message: { flex: 1, color: colors.status.danger.text },
 });

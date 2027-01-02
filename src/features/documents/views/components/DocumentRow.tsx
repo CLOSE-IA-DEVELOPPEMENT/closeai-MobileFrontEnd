@@ -1,32 +1,41 @@
-import { fr } from '@/i18n';
-import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { useStrings } from '@/i18n';
+import { AppText, GroupTags } from '@/shared/ui';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { DocumentItem } from '../../models/document.type';
 import { formatDate, formatFileSize } from '../../utils/format';
 import { StatusBadge } from './StatusBadge';
 
-export function DocumentRow({ item, onPress }: { item: DocumentItem; onPress?: () => void }) {
+type Props = { item: DocumentItem; onPress?: (item: DocumentItem) => void };
+
+export function DocumentRow({ item, onPress }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const isImage = item.mimeType.startsWith('image/');
+  const statusLabel = t.documents.status[item.status];
+  // Un document encore en traitement ou en erreur n'est pas encore lisible.
+  const metaLine = [item.author ? t.documents.byAuthor(item.author) : null, item.documentDate ? formatDate(item.documentDate) : null]
+    .filter(Boolean)
+    .join(' · ');
   const canOpen = item.status === 'available' && Boolean(onPress);
-  const statusLabel = fr.documents.status[item.status];
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={canOpen ? () => onPress?.(item) : undefined}
       disabled={!canOpen}
-      accessibilityRole={canOpen ? 'button' : undefined}
-      accessibilityHint={canOpen ? fr.documents.viewer.openHint : undefined}
-      style={({ pressed }) => [styles.row, pressed && canOpen && styles.pressed]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessible
-      accessibilityLabel={`${item.name}, ${fr.documents.statusLabel} : ${statusLabel}${canOpen ? `, ${fr.documents.viewer.open}` : ''}`}
+      accessibilityRole={canOpen ? 'button' : undefined}
+      accessibilityLabel={`${item.name}, ${t.documents.statusLabel} : ${statusLabel}${metaLine ? `, ${metaLine}` : ''}${item.groups?.length ? `, ${t.groups.label(item.groups.join(', '))}` : ''}`}
+      accessibilityHint={canOpen ? t.documents.openHint : undefined}
     >
       <View style={[styles.icon, isImage && styles.iconImage]}>
         <Ionicons
           name={isImage ? 'image-outline' : 'document-text-outline'}
           size={22}
-          color={isImage ? colors.onAccent : colors.primary}
+          color={isImage ? colors.onAccent : colors.primaryText}
         />
       </View>
       <View style={styles.texts}>
@@ -36,13 +45,24 @@ export function DocumentRow({ item, onPress }: { item: DocumentItem; onPress?: (
         <AppText variant="caption">
           {formatFileSize(item.sizeBytes)} · {formatDate(item.createdAt)}
         </AppText>
+        {metaLine ? (
+          <AppText variant="caption" numberOfLines={1}>
+            {metaLine}
+          </AppText>
+        ) : null}
+        {item.tags?.length ? (
+          <AppText variant="caption" numberOfLines={1} style={styles.tags}>
+            {item.tags.map((tag) => `#${tag}`).join('  ')}
+          </AppText>
+        ) : null}
+        <GroupTags names={item.groups ?? []} max={2} />
         <StatusBadge status={item.status} />
       </View>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -64,5 +84,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconImage: { backgroundColor: colors.proof },
+  pressed: { opacity: 0.9 },
   texts: { flex: 1, gap: spacing.xs },
+  tags: { color: colors.primaryText },
 });

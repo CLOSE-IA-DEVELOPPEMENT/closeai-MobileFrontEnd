@@ -1,29 +1,32 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText, Card } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 type Props = {
   icon: keyof typeof Ionicons.glyphMap;
   iconColor?: string;
-  value: number;
+  value: number | string;
   label: string;
   onPress: () => void;
 };
 
 // Bloc de chiffre clé : sert aussi de raccourci vers l'écran correspondant.
-export function StatCard({ icon, iconColor = colors.primary, value, label, onPress }: Props) {
+export function StatCard({ icon, iconColor, value, label, onPress }: Props) {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={fr.home.statLabel(value, label)}
+      accessibilityLabel={t.home.statLabel(value, label)}
       style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
     >
       <Card style={styles.card}>
         <View style={styles.iconCircle}>
-          <Ionicons name={icon} size={18} color={iconColor} />
+          <Ionicons name={icon} size={18} color={iconColor ?? colors.primaryText} />
         </View>
         <AppText style={styles.value}>{value}</AppText>
         <AppText variant="caption" numberOfLines={1}>
@@ -34,7 +37,7 @@ export function StatCard({ icon, iconColor = colors.primary, value, label, onPre
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   pressable: { flex: 1 },
   pressed: { opacity: 0.9 },
   card: { padding: spacing.md, gap: 4, borderRadius: 20 },
@@ -47,5 +50,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 2,
   },
-  value: { fontSize: 28, fontWeight: '700', color: colors.primary, lineHeight: 36 },
+  value: { fontSize: 28, fontWeight: '700', color: colors.primaryText, lineHeight: 36 },
 });

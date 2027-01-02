@@ -1,23 +1,30 @@
+import { useNotifications } from '@/features/notifications';
+import { ConnectionBadge } from '@/features/connection';
+import { useDrawer } from '@/features/menu';
 import { toneFor } from '@/features/spaces';
-import { fr } from '@/i18n';
-import { useConfirmSignOut } from '@/features/auth';
+import { useStrings } from '@/i18n';
 import { routes } from '@/shared/navigation/routes';
 import { AppText, Screen } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { ConnectionBadge } from '@/features/connection';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useHomeViewModel } from '../../viewmodels/useHomeViewModel';
 import { HomeHeader } from '../components/HomeHeader';
+import { RecentConversationRow } from '../components/RecentConversationRow';
 import { RecentRow } from '../components/RecentRow';
 import { SearchBar } from '../components/SearchBar';
 import { StatCard } from '../components/StatCard';
 
-// Accueil : chaque zone mène à un écran (voir shared/navigation/routes.ts).
+// Accueil : qui je suis (rôle), l'action principale (poser une question),
+// puis de quoi reprendre : mes dernières discussions et mes espaces.
 export function HomeScreen() {
+  const t = useStrings();
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const router = useRouter();
-  const confirmSignOut = useConfirmSignOut();
+  const unread = useNotifications().unreadCount;
+  const { open: openMenu } = useDrawer();
   const vm = useHomeViewModel();
 
   return (
@@ -26,83 +33,111 @@ export function HomeScreen() {
         initials={vm.initials}
         photo={vm.photo}
         connection={vm.connection}
-        onMenu={confirmSignOut}
-        onCamera={() => router.push(routes.assistanceAR)}
+        onMenu={openMenu}
+        onCamera={() => router.push(routes.scannerAR)}
         onNotifications={() => router.push(routes.notifications)}
+        unreadNotifications={unread}
         onProfile={() => router.push(routes.profile)}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={vm.refreshing}
+            onRefresh={() => void vm.refresh()}
+            tintColor={colors.primaryText}
+            colors={[colors.primaryText]}
+          />
+        }
+      >
         <View style={styles.chips}>
           {vm.roleLabel ? (
-            <View style={styles.roleChip}>
-              <Ionicons name="school-outline" size={14} color={colors.primary} />
-              <AppText variant="caption" style={styles.roleText}>
+            <View style={styles.chip}>
+              <Ionicons name="school-outline" size={14} color={colors.primaryText} />
+              <AppText variant="caption" style={styles.chipText}>
                 {vm.roleLabel}
               </AppText>
             </View>
           ) : null}
-          <ConnectionBadge status={vm.connection} />
+          {/* L'état de la connexion n'est signalé que s'il y a un problème : le point de l'avatar suffit sinon. */}
+          {vm.connection !== 'stable' ? <ConnectionBadge status={vm.connection} /> : null}
         </View>
 
         <View style={styles.greeting}>
           <AppText variant="title" style={styles.greetingTitle} accessibilityRole="header">
-            {vm.displayName ? fr.home.greeting(vm.displayName) : fr.home.greetingAnonymous}
+            {vm.displayName ? t.home.greeting(vm.displayName) : t.home.greetingAnonymous}
           </AppText>
           <AppText variant="body" style={styles.left}>
-            {fr.home.ready}
+            {t.home.ready}
           </AppText>
-        </View>
-
-        <SearchBar onPress={() => router.push(routes.search)} />
-
-        <View style={styles.section}>
-          <AppText variant="caption" style={styles.sectionTitle}>
-            {fr.home.glance}
-          </AppText>
-          <View style={styles.stats}>
-            <StatCard
-              icon="document-text-outline"
-              value={vm.stats.documents}
-              label={fr.home.documents}
-              onPress={() => router.push(routes.spaces)}
-            />
-            <StatCard
-              icon="chatbubbles-outline"
-              value={vm.stats.discussions}
-              label={fr.home.discussions}
-              onPress={() => router.push(routes.conversations)}
-            />
-            <StatCard
-              icon="cloud-done-outline"
-              iconColor={colors.success}
-              value={vm.stats.offline}
-              label={fr.home.offline}
-              onPress={() => router.push(routes.offlineSync)}
-            />
-          </View>
         </View>
 
         <Pressable
           onPress={() => router.push(routes.newConversation)}
           accessibilityRole="button"
-          accessibilityLabel={fr.home.ask}
+          accessibilityLabel={t.home.ask}
           style={({ pressed }) => [styles.ask, pressed && styles.askPressed]}
         >
           <Ionicons name="sparkles-outline" size={20} color={colors.onAccent} />
           <AppText variant="button" style={styles.askText}>
-            {fr.home.ask}
+            {t.home.ask}
           </AppText>
         </Pressable>
+
+        <SearchBar onPress={() => router.push(routes.search)} />
+
+        <View style={styles.stats}>
+          <StatCard
+            icon="document-text-outline"
+            value={vm.stats.documents}
+            label={t.home.documents}
+            onPress={() => router.push(routes.spaces)}
+          />
+          <StatCard
+            icon="chatbubbles-outline"
+            value={vm.stats.discussions}
+            label={t.home.discussions}
+            onPress={() => router.push(routes.conversations)}
+          />
+          <StatCard
+            icon="cloud-done-outline"
+            iconColor={colors.success}
+            value={vm.stats.offline}
+            label={t.home.offline}
+            onPress={() => router.push(routes.offlineSync)}
+          />
+        </View>
+
+        {vm.recentConversations.length > 0 ? (
+          <View style={styles.section}>
+            <View style={styles.sectionRow}>
+              <AppText variant="caption" style={styles.sectionTitle}>
+                {t.home.recentDiscussions}
+              </AppText>
+              <Pressable onPress={() => router.push(routes.conversations)} hitSlop={8} accessibilityRole="link">
+                <AppText variant="link">{t.home.seeAll}</AppText>
+              </Pressable>
+            </View>
+            {vm.recentConversations.map((conversation) => (
+              <RecentConversationRow
+                key={conversation.id}
+                conversation={conversation}
+                onPress={() => router.push(routes.conversation(conversation.id, conversation.spaceId ?? undefined))}
+              />
+            ))}
+          </View>
+        ) : null}
 
         {vm.recentSpaces.length > 0 ? (
           <View style={styles.section}>
             <View style={styles.sectionRow}>
               <AppText variant="caption" style={styles.sectionTitle}>
-                {fr.home.recent}
+                {t.home.recent}
               </AppText>
               <Pressable onPress={() => router.push(routes.spaces)} hitSlop={8} accessibilityRole="link">
-                <AppText variant="link">{fr.home.seeAll}</AppText>
+                <AppText variant="link">{t.home.seeAll}</AppText>
               </Pressable>
             </View>
             {vm.recentSpaces.map((space, index) => (
@@ -120,10 +155,10 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg - 4 },
-  chips: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  roleChip: {
+  chips: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
+  chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -131,8 +166,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: radius.pill,
     backgroundColor: colors.peach,
+    maxWidth: '100%',
   },
-  roleText: { color: colors.primary, fontWeight: '600' },
+  chipText: { color: colors.primaryText, fontWeight: '600', flexShrink: 1 },
   greeting: { gap: 4 },
   greetingTitle: { textAlign: 'left', fontSize: 24 },
   left: { textAlign: 'left' },

@@ -1,6 +1,6 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { Card } from '@/shared/ui';
-import { colors, spacing } from '@/themes';
+import { spacing, useThemedStyles, type ThemeColors } from '@/themes';
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
@@ -8,6 +8,7 @@ const SKELETON_COUNT = 4;
 
 // Carte « fantôme » affichée pendant le chargement de la liste.
 export function SpaceCardSkeleton() {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Card style={styles.card}>
       <View style={styles.tile} />
@@ -22,6 +23,8 @@ export function SpaceCardSkeleton() {
 
 
 export function SpacesSkeletonList() {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -39,7 +42,7 @@ export function SpacesSkeletonList() {
     <Animated.View
       style={[styles.list, { opacity }]}
       accessible
-      accessibilityLabel={fr.spaces.subtitleLoading}
+      accessibilityLabel={t.spaces.subtitleLoading}
       importantForAccessibility="yes"
     >
       {Array.from({ length: SKELETON_COUNT }, (_, index) => (
@@ -49,7 +52,7 @@ export function SpacesSkeletonList() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   list: { padding: spacing.md, gap: spacing.md },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
   tile: { width: 52, height: 52, borderRadius: 14, backgroundColor: colors.neutralSurface },

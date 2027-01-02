@@ -11,6 +11,8 @@ export type AuthUser = {
   role?: UserRole | null;
   schoolId?: string | null;
   schoolName?: string | null;
+  // Noms des groupes de l'utilisateur dans son école (ex. « L3 Informatique »). Vide = aucun groupe.
+  groups?: string[];
 };
 
 // Seuls les administrateurs ont la permission « spaces.write » côté serveur :

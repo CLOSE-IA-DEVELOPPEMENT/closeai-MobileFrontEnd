@@ -1,5 +1,5 @@
 import { AppText, TAB_BAR_TOTAL_HEIGHT } from '@/shared/ui';
-import { colors, radius, spacing, typography } from '@/themes';
+import { radius, spacing, typography, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
@@ -18,6 +18,8 @@ type Props = {
 
 // Bouton pilule orange (texte bordeaux très foncé), ancré en bas à droite (« + Nouvel espace », « + Importer »).
 export function FloatingButton({ label, icon, onPress, disabled = false, aboveTabBar = false }: Props) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   return (
     <Pressable
@@ -43,7 +45,7 @@ export function FloatingButton({ label, icon, onPress, disabled = false, aboveTa
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   button: {
     position: 'absolute',
     right: spacing.md,

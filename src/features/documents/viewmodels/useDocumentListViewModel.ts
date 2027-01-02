@@ -79,4 +79,4 @@ export function useDocumentListViewModel(spaceId: string) {
   }, [load]);
 
   return { items, isLoading, isRefreshing, error, refresh, retry };
-}
+}

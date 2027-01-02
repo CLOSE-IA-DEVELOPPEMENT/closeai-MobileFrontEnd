@@ -1,4 +1,4 @@
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
@@ -34,6 +34,7 @@ export function ScreenHeader({
   compact = false,
   children,
 }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const hasLeft = Boolean(onBack || onMenu);
   const centered = align === 'center';
@@ -75,27 +76,39 @@ export function RoundButton({
   icon,
   label,
   onPress,
+  badge = 0,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label?: string;
   onPress: () => void;
+  // Pastille rouge avec le nombre d'éléments non lus (0 = aucune).
+  badge?: number;
 }) {
+  const colors = useColors();
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       onPress={onPress}
       hitSlop={6}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={badge > 0 ? `${label ?? ''} (${badge})` : label}
       style={({ pressed }) => [styles.round, pressed && styles.pressed]}
     >
       <Ionicons name={icon} size={24} color={colors.white} />
+      {badge > 0 ? (
+        <View style={styles.badge}>
+          <AppText variant="caption" style={styles.badgeText}>
+            {badge > 9 ? '9+' : String(badge)}
+          </AppText>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   band: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.band,
     borderBottomLeftRadius: radius.band,
     borderBottomRightRadius: radius.band,
     paddingHorizontal: spacing.lg,
@@ -112,11 +125,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
   pressed: { opacity: 0.8 },
+  badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.dangerFill, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.band },
+  badgeText: { color: '#FFFFFF', fontSize: 10, lineHeight: 12, fontWeight: '700' },
   spacer: { width: 44, height: 44 },
   titles: { flex: 1, gap: 2 },
   titlesCentered: { alignItems: 'center' },
   title: { fontSize: 24, color: colors.white },
   titleCompact: { fontSize: 22, fontWeight: '600' },
   textCentered: { textAlign: 'center' },
-  subtitle: { color: colors.peach },
+  subtitle: { color: colors.onBandMuted },
 });

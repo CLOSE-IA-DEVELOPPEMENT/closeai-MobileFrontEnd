@@ -2,16 +2,18 @@
   "expo": {
     "name": "Close IA",
     "slug": "DevMobile",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "devmobile",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
-        }
+        },
+        "NSSpeechRecognitionUsageDescription": "Close IA transforme votre voix en texte.",
+        "NSMicrophoneUsageDescription": "Close IA utilise le micro pour vos questions vocales."
       }
     },
     "android": {
@@ -23,9 +25,12 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.hilphasteam.DevMobile",
+      "googleServicesFile": "./google-services.json",
       "usesCleartextTraffic": true,
       "permissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_NETWORK_STATE"
       ]
     },
     "web": {
@@ -55,8 +60,34 @@
       "expo-web-browser",
       "@react-native-google-signin/google-signin",
       "expo-secure-store",
-      "@config-plugins/react-native-blob-util",
-      "@config-plugins/react-native-pdf"
+      "react-native-blob-util",
+      [
+        "@reactvision/react-viro",
+        {
+          "telemetry": false,
+          "android": {
+            "xRMode": ["AR"]
+          }
+        }
+      ],
+      "expo-sharing",
+      "@config-plugins/react-native-pdf",
+      "expo-sqlite",
+      
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Close IA utilise le micro pour vos questions vocales.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Close IA utilise le micro pour vos questions vocales.",
+          "speechRecognitionPermission": "Close IA transforme votre voix en texte."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -69,9 +100,15 @@
         }
       },
       "eas": {
-        "projectId": "575fa877-5a77-43d4-8c31-74d381ddf19a"
+        "projectId": "051f9d80-7bf6-4ace-b330-8acb422204ec"
       }
     },
-    "owner": "dossivil"
+    "owner": "ruchnelle",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/051f9d80-7bf6-4ace-b330-8acb422204ec"
+    }
   }
 }

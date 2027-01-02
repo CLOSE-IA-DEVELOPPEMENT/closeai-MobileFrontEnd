@@ -1,11 +1,13 @@
-import { fr } from '@/i18n';
+import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
-import { colors, radius, spacing } from '@/themes';
+import { radius, spacing, useThemedStyles, type ThemeColors } from '@/themes';
 import { StyleSheet, View } from 'react-native';
 
 export function UploadProgress({ progress }: { progress: number }) {
+  const t = useStrings();
+  const styles = useThemedStyles(makeStyles);
   const percent = Math.round(Math.min(Math.max(progress, 0), 1) * 100);
-  const label = fr.documents.importScreen.sending;
+  const label = t.documents.importScreen.sending;
 
   return (
     <View
@@ -25,7 +27,7 @@ export function UploadProgress({ progress }: { progress: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: { gap: spacing.sm },
   track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.peach, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.accent },

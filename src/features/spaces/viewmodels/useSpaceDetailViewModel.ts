@@ -32,4 +32,4 @@ export function useSpaceDetailViewModel(spaceId: string) {
   );
 
   return { space, loading, error };
-}
+}

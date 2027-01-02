@@ -1,18 +1,16 @@
 import { httpClient, isApiConfigured } from '@/shared/api/httpClient';
+import { isOnline } from '@/features/connection/services/connectionStore';
+import { getLocalSpace, listLocalSpaces, offlineSpaceIds, saveSpaces } from '@/features/offline/repositories/spaces';
+import { removeFiles } from '@/features/offline/services/offlineFiles';
+import { quietly } from '@/features/offline/services/network';
+import { groupNames } from '@/shared/utils/groupNames';
 import axios from 'axios';
-import { createSpacesError, type Space, type SpacesErrorKind } from '../models/space.type';
+import { createSpacesError, type Space } from '../models/space.type';
 
-// ---------- Réglages de simulation (développement seulement) ----------
-const MOCK_ERROR = process.env.EXPO_PUBLIC_MOCK_SPACES_ERROR as SpacesErrorKind | undefined;
-const MOCK_EMPTY = process.env.EXPO_PUBLIC_MOCK_SPACES_EMPTY === 'true';
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const MOCK_SPACES: Space[] = [
-  { id: 'space-1', name: 'Règlement intérieur', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-02T09:00:00Z', documentCount: 3, processingCount: 0 },
-  { id: 'space-2', name: 'Mathématiques 4ème année', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-05T10:30:00Z', documentCount: 12, processingCount: 2 },
-  { id: 'space-3', name: 'Procédures d’atelier', description: '', language: 'fr', visibility: 'school', createdAt: '2026-11-09T14:00:00Z', documentCount: 5, processingCount: 0 },
-  { id: 'space-4', name: 'English for engineers', description: '', language: 'en', visibility: 'private', createdAt: '2026-11-12T08:15:00Z', documentCount: 0, processingCount: 0 },
-];
+// Données simulées : chargées en développement seulement, jamais dans l'application publiée.
+// Elles vivent dans ../mocks et ne servent que si EXPO_PUBLIC_API_URL n'est pas renseignée.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const mock: typeof import('../mocks/spaceMock') | null = __DEV__ ? require('../mocks/spaceMock') : null;
 
 // ---------- Conversion de la réponse du serveur ----------
 // Seul endroit à adapter quand le contrat de l'API sera définitif.
@@ -23,10 +21,11 @@ function mapApiSpace(raw: Record<string, unknown>): Space {
     description: typeof raw.description === 'string' ? raw.description : '',
     language: raw.language === 'en' ? 'en' : 'fr',
     // Le serveur envoie « privacy » : PRIVATE, SCHOOL ou GROUPS (espace d'école réservé à des groupes).
-    visibility: raw.privacy === 'PRIVATE' ? 'private' : 'school',
+    visibility: raw.privacy === 'PRIVATE' ? 'private' : raw.privacy === 'GROUPS' ? 'groups' : 'school',
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date(0).toISOString(),
     documentCount: typeof raw.documentCount === 'number' ? raw.documentCount : null,
     processingCount: typeof raw.processingCount === 'number' ? raw.processingCount : null,
+    groups: groupNames(raw.groups),
   };
 }
 
@@ -44,37 +43,49 @@ function toSpacesError(error: unknown) {
 
 // Les espaces de l'école de l'utilisateur. L'école n'est jamais envoyée par le mobile :
 // le serveur la déduit du jeton de session et ne renvoie que les espaces autorisés.
+// Réseau d'abord ; sans réseau (ou si le serveur ne répond pas), la copie gardée sur le téléphone.
 export async function listSpaces(): Promise<Space[]> {
   if (!isApiConfigured) {
-    if (!__DEV__) throw createSpacesError('unknown');
-    await wait(900);
-    if (MOCK_ERROR) throw createSpacesError(MOCK_ERROR);
-    return MOCK_EMPTY ? [] : MOCK_SPACES;
+    if (!mock) throw createSpacesError('unknown');
+    return mock.listSpacesMock();
+  }
+
+  if (!isOnline()) {
+    const local = await listLocalSpaces();
+    if (local.length > 0) return local;
   }
 
   try {
     const { data } = await httpClient.get<Record<string, unknown>[]>('/spaces');
-    return data.map(mapApiSpace);
+    const spaces = data.map(mapApiSpace);
+    const saved = await quietly(saveSpaces(spaces));
+    if (saved) removeFiles(saved.removedFileUris);
+    const offline = new Set((await quietly(offlineSpaceIds())) ?? []);
+    return spaces.map((space) => ({ ...space, availableOffline: offline.has(space.id) }));
   } catch (error) {
-    throw toSpacesError(error);
+    const failure = toSpacesError(error);
+    if (failure.kind === 'network') {
+      const local = await listLocalSpaces();
+      if (local.length > 0) return local;
+    }
+    throw failure;
   }
 }
 
 // Renvoie null si l'espace n'existe pas ou n'est pas accessible à cet utilisateur.
 export async function getSpace(spaceId: string): Promise<Space | null> {
   if (!isApiConfigured) {
-    if (!__DEV__) throw createSpacesError('unknown');
-    await wait(300);
-    if (MOCK_ERROR) throw createSpacesError(MOCK_ERROR);
-    return MOCK_EMPTY ? null : (MOCK_SPACES.find((space) => space.id === spaceId) ?? null);
+    if (!mock) throw createSpacesError('unknown');
+    return mock.getSpaceMock(spaceId);
   }
-
-  // Le serveur n'a pas de route « un seul espace » : on le cherche dans la liste autorisée.
+  // Le serveur n'a pas de route « un seul espace » : on le cherche dans la liste autorisée
+  // (ou, sans réseau, dans la copie locale).
   try {
-    const { data } = await httpClient.get<Record<string, unknown>[]>('/spaces');
-    const found = data.find((raw) => String(raw.id) === spaceId);
-    return found ? mapApiSpace(found) : null;
+    const spaces = await listSpaces();
+    return spaces.find((space) => space.id === spaceId) ?? null;
   } catch (error) {
-    throw toSpacesError(error);
+    const local = await getLocalSpace(spaceId);
+    if (local) return local;
+    throw error;
   }
 }

@@ -1,6 +1,7 @@
-import { fr } from '@/i18n';
+import { useAuth } from '@/features/auth';
+import { useStrings } from '@/i18n';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { isSpacesError, type Space, type SpacesErrorKind } from '../models/space.type';
 import { listSpaces } from '../services/spaceService';
 
@@ -8,6 +9,9 @@ import { listSpaces } from '../services/spaceService';
 type LoadMode = 'initial' | 'pull' | 'silent';
 
 export function useSpacesViewModel() {
+  const t = useStrings();
+  const { user } = useAuth();
+  const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -60,11 +64,23 @@ export function useSpacesViewModel() {
     void load('initial');
   }, [load]);
 
+  // Tous mes groupes, même ceux qui n'ouvrent encore aucun espace (compteur à 0).
+  const groups = useMemo(() => {
+    const names = new Set([...(user?.groups ?? []), ...spaces.flatMap((space) => space.groups ?? [])]);
+    return [...names]
+      .sort((a, b) => a.localeCompare(b))
+      .map((name) => ({ name, count: spaces.filter((space) => space.groups?.includes(name)).length }));
+  }, [user?.groups, spaces]);
+
+  // Un groupe quitté entre-temps ne doit pas laisser un filtre invisible.
+  const group = groups.some(({ name }) => name === selectedGroup) ? selectedGroup : null;
+  const visibleSpaces = group ? spaces.filter((space) => space.groups?.includes(group)) : spaces;
+
   const subtitle = isLoading
-    ? fr.spaces.subtitleLoading
+    ? t.spaces.subtitleLoading
     : error && spaces.length === 0
       ? ''
-      : fr.spaces.subtitle(spaces.length);
+      : t.spaces.subtitle(visibleSpaces.length);
 
-  return { spaces, subtitle, isLoading, isRefreshing, error, refresh, retry };
-}
+  return { spaces, visibleSpaces, groups, group, setGroup: setSelectedGroup, subtitle, isLoading, isRefreshing, error, refresh, retry };
+}
