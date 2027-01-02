@@ -2,16 +2,24 @@ import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { radius, spacing, useThemedStyles, type ThemeColors } from '@/themes';
 import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Props = { visible: boolean; title?: string; onClose: () => void; children: ReactNode };
+type Props = {
+  visible: boolean;
+  title?: string;
+  onClose: () => void;
+  children: ReactNode;
+  // Contenu long : la feuille prend au plus 80 % de l'écran et son contenu défile.
+  scrollable?: boolean;
+};
 
 // Feuille du bas (fond assombri, glisse depuis le bas). Se ferme en touchant le fond.
-export function BottomSheet({ visible, title, onClose, children }: Props) {
+export function BottomSheet({ visible, title, onClose, children, scrollable = false }: Props) {
   const t = useStrings();
   const styles = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.root}>
@@ -23,7 +31,13 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
               {title}
             </AppText>
           ) : null}
-          {children}
+          {scrollable ? (
+            <ScrollView style={{ maxHeight: height * 0.62 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator>
+              {children}
+            </ScrollView>
+          ) : (
+            children
+          )}
         </View>
       </View>
     </Modal>
@@ -89,6 +103,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.borderStrong,
     marginBottom: spacing.sm,
   },
+  scrollContent: { gap: spacing.sm, paddingBottom: spacing.sm },
   title: { fontSize: 20, textAlign: 'center', marginBottom: spacing.sm },
   row: {
     minHeight: 52,

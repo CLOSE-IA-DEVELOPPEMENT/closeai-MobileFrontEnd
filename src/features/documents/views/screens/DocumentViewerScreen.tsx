@@ -7,10 +7,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useDocumentViewerViewModel } from '../../viewmodels/useDocumentViewerViewModel';
+import { useProofViewModel } from '../../viewmodels/useProofViewModel';
 import { clampPage, nextScale, primaryAction } from '../../utils/viewerNav';
 import { DocumentErrorState } from '../components/DocumentErrorState';
 import { ImageViewer } from '../components/ImageViewer';
 import { PdfViewer, type PdfViewerHandle } from '../components/PdfViewer';
+import { ProofViewer } from '../components/ProofViewer';
 
 type Props = { target: DocumentTarget };
 
@@ -23,6 +25,19 @@ export function DocumentViewerScreen({ target }: Props) {
   const { state, pageInfo, retry, goBack, onRenderError, onPdfLoaded, onPageChanged, openElsewhere } =
     useDocumentViewerViewModel(target);
   const pdf = useRef<PdfViewerHandle>(null);
+  const proofState = useProofViewModel({
+    documentId: target.documentId,
+    spaceId: target.spaceId,
+    kind: target.kind,
+    version: target.version,
+    page: target.page,
+    excerpt: target.excerpt,
+  });
+  // Vue « passage surligné » (image de la page avec le passage entouré) ou document complet.
+  const [fullDocument, setFullDocument] = useState(false);
+  const [proofScale, setProofScale] = useState(1);
+  const proof = proofState.status === 'ready' && proofState.proof.count > 0 ? proofState.proof : null;
+  const proofActive = proof !== null && !fullDocument;
 
   // Garde une trace du document consulté dans l'historique.
   useEffect(() => {
@@ -48,6 +63,21 @@ export function DocumentViewerScreen({ target }: Props) {
     if (total > 0) pdf.current?.goToPage(clampPage(page, total));
   };
 
+  const toggle = proof ? (
+    <Pressable
+      onPress={() => setFullDocument((value) => !value)}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
+    >
+      <Ionicons name={fullDocument ? 'scan-outline' : 'document-text-outline'} size={18} color={colors.primaryText} />
+      <AppText variant="button" style={styles.toggleText}>
+        {fullDocument ? t.viewer.proofOn : t.viewer.proofOff}
+      </AppText>
+    </Pressable>
+  ) : null;
+  const banner =
+    proofState.status === 'loading' ? t.viewer.locating : proofState.status === 'ready' && proofState.proof.count === 0 ? t.viewer.notLocated : null;
+
   return (
     <Screen edges={['left', 'right', 'bottom']}>
       <ScreenHeader
@@ -57,7 +87,13 @@ export function DocumentViewerScreen({ target }: Props) {
         compact
         right={
           <View style={styles.headerRight}>
-            {isPdf && pageInfo ? (
+            {proofActive && isPdf && proof ? (
+              <View style={styles.chip} accessibilityLiveRegion="polite">
+                <AppText variant="caption" style={styles.chipText}>
+                  {t.viewer.pageChip(proof.page, proof.pageCount)}
+                </AppText>
+              </View>
+            ) : isPdf && pageInfo ? (
               <View style={styles.chip} accessibilityLiveRegion="polite">
                 <AppText variant="caption" style={styles.chipText}>
                   {t.viewer.pageChip(pageInfo.current, pageInfo.total)}
@@ -71,7 +107,46 @@ export function DocumentViewerScreen({ target }: Props) {
         }
       />
 
-      {state.status === 'loading' ? (
+      {!proofActive && banner ? (
+        <View style={styles.banner} accessibilityLiveRegion="polite">
+          <AppText variant="caption" style={styles.bannerText}>
+            {banner}
+          </AppText>
+        </View>
+      ) : null}
+
+      {proofActive && proof ? (
+        <>
+          <View style={styles.viewer}>
+            <ProofViewer uri={proof.uri} label={target.name} scale={proofScale} focusY={proof.focusY} />
+            <View style={styles.zoom} pointerEvents="box-none">
+              <ZoomButton icon="add" label={t.viewer.zoomIn} onPress={() => setProofScale((value) => nextScale(value, 1))} />
+              <ZoomButton icon="remove" label={t.viewer.zoomOut} onPress={() => setProofScale((value) => nextScale(value, -1))} />
+            </View>
+          </View>
+          {target.excerpt ? (
+            <Pressable
+              onPress={() => setPassageOpen((open) => !open)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: passageOpen }}
+              style={styles.passage}
+            >
+              <View style={styles.passageTag}>
+                <AppText variant="caption" style={styles.passageTagText}>
+                  {t.viewer.passage(target.marker ?? null)}
+                </AppText>
+                <Ionicons name={passageOpen ? 'chevron-down' : 'chevron-up'} size={14} color={colors.white} />
+              </View>
+              {passageOpen ? (
+                <AppText numberOfLines={4} style={styles.passageText}>
+                  {target.excerpt}
+                </AppText>
+              ) : null}
+            </Pressable>
+          ) : null}
+          <View style={styles.footer}>{toggle}</View>
+        </>
+      ) : state.status === 'loading' ? (
         <View style={styles.center} accessibilityLiveRegion="polite">
           <ActivityIndicator color={colors.primaryText} />
           <AppText variant="caption">
@@ -105,6 +180,8 @@ export function DocumentViewerScreen({ target }: Props) {
               </View>
             ) : null}
           </View>
+
+          {proof ? <View style={styles.footer}>{toggle}</View> : null}
 
           {showPassage ? (
             <Pressable
@@ -276,6 +353,22 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.border,
   },
   navDisabled: { opacity: 0.4 },
+  toggle: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.primaryText,
+    paddingHorizontal: spacing.md,
+    marginHorizontal: spacing.md,
+  },
+  toggleText: { color: colors.primaryText },
+  banner: { backgroundColor: colors.shapes.jauneSoft, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  bannerText: { color: colors.textPrimary, textAlign: 'center' },
   main: {
     flex: 1,
     minHeight: 48,

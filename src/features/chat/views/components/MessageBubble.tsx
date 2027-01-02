@@ -1,13 +1,15 @@
-import { ReferenceCard, type Reference } from '@/features/references';
+import type { Reference } from '@/features/references';
 import { useStrings } from '@/i18n';
 import { AppText } from '@/shared/ui';
 import { radius, spacing, useColors, useThemedStyles, type ThemeColors } from '@/themes';
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ChatMessage } from '../../models/chatState';
 import { MessageActions } from './MessageActions';
 import { MessageText } from './MessageText';
 import { ReportStatus } from './ReportStatus';
+import { SourcesSheet } from './SourcesSheet';
 import { StreamingDots } from './StreamingDots';
 import { formatClock } from '../../utils/groupByDate';
 
@@ -92,6 +94,7 @@ function AssistantBubble({
   const insufficient = message.status === 'insufficient';
   const failed = message.status === 'error';
   const finished = message.status === 'done' || insufficient;
+  const [sourcesOpen, setSourcesOpen] = useState(false);
 
   return (
     <View style={styles.assistantRow}>
@@ -116,14 +119,26 @@ function AssistantBubble({
         ) : null}
 
         {!insufficient && message.references.length > 0 ? (
-          <View style={styles.sources}>
-            <AppText variant="caption" style={styles.sourcesTitle}>
-              {t.chat.sources}
-            </AppText>
-            {message.references.map((reference) => (
-              <ReferenceCard key={reference.id} reference={reference} onPress={onOpenReference} />
-            ))}
-          </View>
+          <>
+            <Pressable
+              onPress={() => setSourcesOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t.chat.viewSources(message.references.length)}
+              style={({ pressed }) => [styles.sourcesButton, pressed && styles.sourcesButtonPressed]}
+            >
+              <Ionicons name="documents-outline" size={18} color={colors.primaryText} />
+              <AppText variant="button" style={styles.sourcesButtonText} numberOfLines={1}>
+                {t.chat.viewSources(message.references.length)}
+              </AppText>
+              <Ionicons name="chevron-up" size={16} color={colors.primaryText} />
+            </Pressable>
+            <SourcesSheet
+              visible={sourcesOpen}
+              references={message.references}
+              onClose={() => setSourcesOpen(false)}
+              onOpen={onOpenReference}
+            />
+          </>
         ) : null}
 
         {insufficient && isLast ? (
@@ -224,8 +239,20 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     padding: spacing.md,
     gap: spacing.sm,
   },
-  sources: { gap: spacing.sm, marginTop: spacing.xs },
-  sourcesTitle: { color: colors.textMuted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
+  sourcesButton: {
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.primaryText,
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.xs,
+  },
+  sourcesButtonPressed: { backgroundColor: colors.surfaceTint },
+  sourcesButtonText: { color: colors.primaryText, flexShrink: 1 },
   insufficient: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
   insufficientText: { flex: 1, color: colors.textPrimary, textAlign: 'left', fontSize: 15, lineHeight: 22 },
   outlineRow: { gap: spacing.sm },
