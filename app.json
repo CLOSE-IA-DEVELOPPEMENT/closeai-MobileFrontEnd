@@ -26,7 +26,6 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.hilphasteam.DevMobile",
       "googleServicesFile": "./google-services.json",
-      "usesCleartextTraffic": true,
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
@@ -66,14 +65,15 @@
         {
           "telemetry": false,
           "android": {
-            "xRMode": ["AR"]
+            "xRMode": [
+              "AR"
+            ]
           }
         }
       ],
       "expo-sharing",
       "@config-plugins/react-native-pdf",
       "expo-sqlite",
-      
       [
         "expo-audio",
         {
@@ -87,7 +87,8 @@
           "microphonePermission": "Close IA utilise le micro pour vos questions vocales.",
           "speechRecognitionPermission": "Close IA transforme votre voix en texte."
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
