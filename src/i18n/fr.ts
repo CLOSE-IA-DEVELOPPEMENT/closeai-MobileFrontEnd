@@ -560,6 +560,7 @@ export const fr = {
   },
 
   documents: {
+    byAuthor: (author: string) => `Par ${author}`,
     statusLabel: 'Statut',
         openHint: 'Ouvre le document',
     loading: 'Chargement des documents',

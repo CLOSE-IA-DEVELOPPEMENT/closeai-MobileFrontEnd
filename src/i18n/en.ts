@@ -553,6 +553,7 @@ export const en: Strings = {
   },
 
   documents: {
+    byAuthor: (author) => `By ${author}`,
     statusLabel: 'Status',
     openHint: 'Opens the document',
     loading: 'Loading documents',

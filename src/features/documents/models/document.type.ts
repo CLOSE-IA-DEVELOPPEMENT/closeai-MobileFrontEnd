@@ -20,6 +20,10 @@ export type DocumentItem = {
   availableOffline?: boolean;
   // Noms de mes groupes auxquels ce document est destiné (vide : toute l'école ou document privé).
   groups?: string[];
+  // Métadonnées saisies à l'import (facultatives).
+  author?: string | null;
+  documentDate?: string | null; // date du document, ex. "2026-09-01"
+  tags?: string[];
 };
 
 // Un document « disponible » ou « en erreur » ne changera plus de statut :
@@ -36,4 +40,4 @@ export function createDocumentsError(kind: DocumentsErrorKind): DocumentsError {
 }
 export function isDocumentsError(value: unknown): value is DocumentsError {
   return typeof value === 'object' && value !== null && 'kind' in value;
-}
+}

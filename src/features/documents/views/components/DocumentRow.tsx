@@ -16,6 +16,9 @@ export function DocumentRow({ item, onPress }: Props) {
   const isImage = item.mimeType.startsWith('image/');
   const statusLabel = t.documents.status[item.status];
   // Un document encore en traitement ou en erreur n'est pas encore lisible.
+  const metaLine = [item.author ? t.documents.byAuthor(item.author) : null, item.documentDate ? formatDate(item.documentDate) : null]
+    .filter(Boolean)
+    .join(' · ');
   const canOpen = item.status === 'available' && Boolean(onPress);
 
   return (
@@ -25,7 +28,7 @@ export function DocumentRow({ item, onPress }: Props) {
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessible
       accessibilityRole={canOpen ? 'button' : undefined}
-      accessibilityLabel={`${item.name}, ${t.documents.statusLabel} : ${statusLabel}${item.groups?.length ? `, ${t.groups.label(item.groups.join(', '))}` : ''}`}
+      accessibilityLabel={`${item.name}, ${t.documents.statusLabel} : ${statusLabel}${metaLine ? `, ${metaLine}` : ''}${item.groups?.length ? `, ${t.groups.label(item.groups.join(', '))}` : ''}`}
       accessibilityHint={canOpen ? t.documents.openHint : undefined}
     >
       <View style={[styles.icon, isImage && styles.iconImage]}>
@@ -42,6 +45,16 @@ export function DocumentRow({ item, onPress }: Props) {
         <AppText variant="caption">
           {formatFileSize(item.sizeBytes)} · {formatDate(item.createdAt)}
         </AppText>
+        {metaLine ? (
+          <AppText variant="caption" numberOfLines={1}>
+            {metaLine}
+          </AppText>
+        ) : null}
+        {item.tags?.length ? (
+          <AppText variant="caption" numberOfLines={1} style={styles.tags}>
+            {item.tags.map((tag) => `#${tag}`).join('  ')}
+          </AppText>
+        ) : null}
         <GroupTags names={item.groups ?? []} max={2} />
         <StatusBadge status={item.status} />
       </View>
@@ -72,4 +85,5 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   iconImage: { backgroundColor: colors.proof },
   pressed: { opacity: 0.9 },
   texts: { flex: 1, gap: spacing.xs },
+  tags: { color: colors.primaryText },
 });

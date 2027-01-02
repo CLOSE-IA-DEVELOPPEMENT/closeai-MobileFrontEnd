@@ -52,6 +52,9 @@ function mapApiDocument(raw: any, spaceId: string): DocumentItem {
     createdAt: String(raw.createdAt),
     version: versionOf(raw),
     groups: groupNames(raw.groups),
+    author: typeof raw.author === 'string' && raw.author.trim() ? raw.author.trim() : null,
+    documentDate: typeof raw.documentDate === 'string' && raw.documentDate ? raw.documentDate : null,
+    tags: Array.isArray(raw.tags) ? raw.tags.filter((tag: unknown): tag is string => typeof tag === 'string' && tag.trim() !== '').slice(0, 8) : [],
   };
 }
 
@@ -148,4 +151,4 @@ export async function uploadDocument(
   } catch (error) {
     throw toUploadError(error);
   }
-}
+}
