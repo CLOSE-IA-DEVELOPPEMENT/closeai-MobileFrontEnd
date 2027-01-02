@@ -9,11 +9,7 @@ import { DocumentRow } from './DocumentRow';
 import { routes } from '@/shared/navigation/routes';
 import { useRouter } from 'expo-router';
 
-type Props = {
-  spaceId: string;
-  canImport?: boolean;
-  onOpenDocument?: (item: DocumentItem) => void;
-};
+type Props = { spaceId: string; canImport?: boolean };
 
 function ErrorMessage({ kind }: { kind: DocumentsErrorKind }) {
   const t = useStrings();

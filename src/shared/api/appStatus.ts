@@ -60,7 +60,8 @@ export function observeResponse(status: number | undefined, data: unknown, url: 
     setMaintenance(false);
     return;
   }
-  // Une erreur 503 de la recherche ou du chat veut dire « RAG indisponible » : ces écrans la gèrent eux-mêmes.
-  const handledLocally = /\/(messages|search)(\/|\?|$)/.test(url);
-  if (status === 503 && !handledLocally && (code === 'MAINTENANCE' || code === undefined)) setMaintenance(true);
+  // Sur ces routes, un 503 sans code vient d'un seul service (RAG, antivirus) : l'écran concerné l'explique lui-même.
+  // Une vraie maintenance du serveur porte toujours le code MAINTENANCE.
+  const handledLocally = /\/(messages|search|locate|analyze|assist|sources|photos?)(\/|\?|$)/.test(url);
+  if (status === 503 && (code === 'MAINTENANCE' || (code === undefined && !handledLocally))) setMaintenance(true);
 }

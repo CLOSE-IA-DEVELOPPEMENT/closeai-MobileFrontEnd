@@ -61,7 +61,7 @@ export function EditQuestionDialog({ visible, initialText, onCancel, onConfirm }
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   root: { flex: 1, justifyContent: 'center', padding: spacing.lg },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.overlay },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
   dialog: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
   title: { fontSize: 20 },
   input: {

@@ -117,7 +117,7 @@ function mapSessionUser(payload: SessionPayload): AuthUser {
   };
 }
 
-function mapProfileUser(payload: ProfilePayload): AuthUser {
+export function mapProfileUser(payload: ProfilePayload): AuthUser {
   if (typeof payload.id !== 'string' || typeof payload.email !== 'string') {
     throw createAuthError('unknown', 'Profil utilisateur invalide du serveur');
   }

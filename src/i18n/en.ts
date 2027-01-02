@@ -692,6 +692,28 @@ export const en: Strings = {
     unknownDevice: 'This device',
   },
 
+  profilePhoto: {
+    title: 'Profile photo',
+    add: 'Add a photo',
+    change: 'Change photo',
+    gallery: 'Choose from gallery',
+    camera: 'Take a photo',
+    remove: 'Remove photo',
+    saving: 'Saving…',
+    saved: 'Your photo is saved.',
+    removed: 'Your photo is removed.',
+    removeTitle: 'Remove photo?',
+    removeMessage: 'Your initials will replace it. Your Google account photo may come back the next time you sign in.',
+    cameraDeniedTitle: 'Camera not allowed',
+    cameraDeniedMessage: 'Allow the camera in your phone settings, or choose a photo from the gallery.',
+    errors: {
+      network: 'Cannot reach the server. Your photo has not changed.',
+      refused: 'This photo was refused. Try another one.',
+      busy: 'The service is busy. Try again in a minute.',
+      unknown: 'The photo could not be changed. Try again.',
+    },
+  },
+
   settings: {
     title: 'Settings',
     menu: 'Menu',
@@ -748,7 +770,7 @@ export const en: Strings = {
       { title: '4. Your account', body: 'You sign in with your school Google account. Close IA never stores your password.' },
     ],
     privacy: [
-      { title: '1. What Close IA keeps', body: 'Your conversations, their references and your imported documents.' },
+      { title: '1. What Close IA keeps', body: 'Your conversations, their references, your imported documents and your profile photo.' },
       { title: '2. Who can see your data', body: 'Your school’s administrators see statistics and reports. Answers are only produced from the documents you are entitled to.' },
       { title: '3. Retention', body: 'Your history is kept for 24 months.' },
       { title: '4. Your requests', body: 'For any request about your data, contact your school.' },

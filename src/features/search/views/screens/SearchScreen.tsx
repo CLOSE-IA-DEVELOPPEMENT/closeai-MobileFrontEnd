@@ -101,7 +101,7 @@ export function SearchScreen() {
         }
         onEndReached={vm.loadMore}
         onEndReachedThreshold={0.4}
-        ListFooterComponent={vm.isLoadingMore ? <ActivityIndicator color={colors.primaryText} style={styles.more} /> : null}
+        ListFooterComponent={vm.isLoadingMore ? <ActivityIndicator color={colors.primaryText} style={styles.more} /> : undefined}
         renderItem={({ item }) => (
           <SearchResultCard result={item} query={vm.searchedTerm} onPress={() => openResult(item)} />
         )}

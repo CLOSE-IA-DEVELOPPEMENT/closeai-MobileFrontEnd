@@ -126,45 +126,6 @@ export async function listDocuments(spaceId: string): Promise<DocumentItem[]> {
   }
 }
 
-export async function getDocumentDownloadUrl(
-  spaceId: string,
-  sourceId: string,
-  version?: number,
-): Promise<{ url: string; expiresIn: number }> {
-  if (!isApiConfigured) throw createDocumentDownloadError('network');
-
-  try {
-    const params = version === undefined ? undefined : { version };
-    const { data } = await httpClient.get<{ url: string; expiresIn: number }>(
-      `/spaces/${encodeURIComponent(spaceId)}/sources/${encodeURIComponent(sourceId)}/download`,
-      { params },
-    );
-    if (!data.url || !Number.isFinite(data.expiresIn) || data.expiresIn <= 0) {
-      throw createDocumentDownloadError('unknown');
-    }
-    return data;
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      if (!error.response) throw createDocumentDownloadError('network');
-      if (error.response.status === 401 || error.response.status === 403) {
-        throw createDocumentDownloadError('forbidden');
-      }
-      if (error.response.status === 404) {
-        throw createDocumentDownloadError('not_found');
-      }
-    }
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'kind' in error &&
-      typeof error.kind === 'string'
-    ) {
-      throw error;
-    }
-    throw createDocumentDownloadError('unknown');
-  }
-}
-
 export async function uploadDocument(
   spaceId: string,
   file: PickedFile,

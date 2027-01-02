@@ -102,8 +102,8 @@ export function PendingQuestionsScreen() {
                   {t.pending.onlineBanner}
                 </AppText>
               </View>
-            ) : null
-          ) : null
+            ) : undefined
+          ) : undefined
         }
         ListEmptyComponent={
           loading ? (
@@ -120,7 +120,7 @@ export function PendingQuestionsScreen() {
             </View>
           )
         }
-        ListFooterComponent={items.length > 0 ? <AppText variant="caption" style={styles.footerNote}>{t.pending.footerNote}</AppText> : null}
+        ListFooterComponent={items.length > 0 ? <AppText variant="caption" style={styles.footerNote}>{t.pending.footerNote}</AppText> : undefined}
         renderItem={({ item }) => {
           const spaceName = item.spaceName ?? (item.spaceId ? spaceNames[item.spaceId] : null) ?? t.pending.allSpaces;
           return (

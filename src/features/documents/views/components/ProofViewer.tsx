@@ -1,6 +1,6 @@
 import { useThemedStyles, type ThemeColors } from '@/themes';
 import { Image } from 'expo-image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 type Props = {
@@ -13,8 +13,8 @@ type Props = {
 // Page (ou image) avec le passage entouré. Défile tout seul jusqu'au passage ; zoom par paliers.
 export function ProofViewer({ uri, label, scale, focusY }: Props) {
   const styles = useThemedStyles(makeStyles);
-  const vertical = useRef<ScrollView>(null);
-  const horizontal = useRef<ScrollView>(null);
+  const vertical = useRef<ComponentRef<typeof ScrollView>>(null);
+  const horizontal = useRef<ComponentRef<typeof ScrollView>>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [ratio, setRatio] = useState<number | null>(null);
 

@@ -568,25 +568,6 @@ export const fr = {
     emptyHint: 'Importez un PDF ou une image pour commencer.',
     emptyHintReadOnly: 'Les documents publiés par votre école apparaîtront ici.',
     retry: 'Réessayer',
-    viewer: {
-      title: 'Document',
-      back: 'Retour aux documents',
-      loading: 'Ouverture du document…',
-      open: 'Lire le PDF',
-      pdfLoading: 'Chargement du PDF…',
-      page: 'Page',
-      pdfWebHint: 'Sur le web, le PDF s’ouvre dans un nouvel onglet.',
-      openHint: 'Ouvre le document disponible',
-      pdfHint: 'Le lecteur PDF intégré n’a pas pu ouvrir ce document.',
-      retry: 'Réessayer',
-      errors: {
-        network: 'Impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.',
-        forbidden: 'Vous n’avez pas l’autorisation d’ouvrir ce document.',
-        not_found: 'Ce document ou cette version n’est plus disponible.',
-        open: 'Le lecteur PDF intégré n’a pas pu ouvrir ce document.',
-        unknown: 'Le document n’a pas pu être ouvert. Réessayez.',
-      },
-    },
     errors: {
       network: 'Impossible de joindre le serveur. Vérifiez votre connexion internet.',
       forbidden: 'Vous n’avez pas accès aux documents de cet espace.',
@@ -721,6 +702,28 @@ export const fr = {
     unknownDevice: 'Cet appareil',
   },
 
+  profilePhoto: {
+    title: 'Photo de profil',
+    add: 'Ajouter une photo',
+    change: 'Changer la photo',
+    gallery: 'Choisir dans la galerie',
+    camera: 'Prendre une photo',
+    remove: 'Retirer la photo',
+    saving: 'Enregistrement…',
+    saved: 'Votre photo est enregistrée.',
+    removed: 'Votre photo est retirée.',
+    removeTitle: 'Retirer la photo ?',
+    removeMessage: 'Vos initiales la remplaceront. La photo de votre compte Google peut revenir à la prochaine connexion.',
+    cameraDeniedTitle: 'Appareil photo non autorisé',
+    cameraDeniedMessage: 'Autorisez l’appareil photo dans les réglages du téléphone, ou choisissez une photo de la galerie.',
+    errors: {
+      network: 'Pas de connexion au serveur. Votre photo n’a pas changé.',
+      refused: 'Cette photo a été refusée. Essayez-en une autre.',
+      busy: 'Le service est occupé. Réessayez dans une minute.',
+      unknown: 'La photo n’a pas pu être modifiée. Réessayez.',
+    },
+  },
+
   settings: {
     title: 'Paramètres',
     menu: 'Menu',
@@ -777,7 +780,7 @@ export const fr = {
       { title: '4. Votre compte', body: 'Vous vous connectez avec votre compte Google d’établissement. Close IA ne stocke jamais votre mot de passe.' },
     ],
     privacy: [
-      { title: '1. Ce que Close IA conserve', body: 'Vos conversations, leurs références et vos documents importés.' },
+      { title: '1. Ce que Close IA conserve', body: 'Vos conversations, leurs références, vos documents importés et votre photo de profil.' },
       { title: '2. Qui peut voir vos données', body: 'Les administrateurs de votre école voient les statistiques et les signalements. Vos réponses ne sont produites qu’à partir des documents auxquels vous avez droit.' },
       { title: '3. Durée de conservation', body: 'Votre historique est conservé 24 mois.' },
       { title: '4. Vos demandes', body: 'Pour toute demande sur vos données, contactez votre établissement.' },
